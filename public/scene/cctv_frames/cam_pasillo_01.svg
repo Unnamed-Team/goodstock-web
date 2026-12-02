@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <rect width="640" height="360" fill="rgb(13, 19, 31)" />
+  <polygon points="0,0 640,0 440,120 200,120" fill="rgb(20, 29, 45)" />
+  <polygon points="200,120 440,120 440,220 200,220" fill="rgb(17, 24, 39)" />
+  <polygon points="200,220 440,220 640,360 0,360" fill="rgb(24, 34, 52)" />
+  <line x1="250" y1="220" x2="100" y2="360" stroke="rgb(51, 65, 85)" stroke-width="1" stroke-dasharray="6,6" />
+  <line x1="320" y1="220" x2="320" y2="360" stroke="rgb(51, 65, 85)" stroke-width="1" stroke-dasharray="6,6" />
+  <line x1="390" y1="220" x2="540" y2="360" stroke="rgb(51, 65, 85)" stroke-width="1" stroke-dasharray="6,6" />
+  <polygon points="0,42 200,120 200,220 0,340" fill="rgb(30, 41, 59)" stroke="rgb(71, 85, 105)" stroke-width="1.5" />
+  <line x1="0" y1="115" x2="200" y2="148" stroke="rgb(100, 116, 139)" stroke-width="2" />
+  <line x1="0" y1="190" x2="200" y2="176" stroke="rgb(100, 116, 139)" stroke-width="2" />
+  <line x1="0" y1="265" x2="200" y2="202" stroke="rgb(100, 116, 139)" stroke-width="2" />
+  <rect x="24" y="88" width="44" height="30" rx="3" fill="rgb(217, 119, 6)" fill-opacity="0.78" />
+  <rect x="78" y="102" width="40" height="26" rx="3" fill="rgb(245, 158, 11)" fill-opacity="0.72" />
+  <rect x="24" y="152" width="52" height="32" rx="3" fill="rgb(234, 179, 8)" fill-opacity="0.65" />
+  <rect x="88" y="150" width="42" height="26" rx="3" fill="rgb(217, 119, 6)" fill-opacity="0.7" />
+  <polygon points="640,42 440,120 440,220 640,340" fill="rgb(30, 41, 59)" stroke="rgb(71, 85, 105)" stroke-width="1.5" />
+  <line x1="640" y1="115" x2="440" y2="148" stroke="rgb(100, 116, 139)" stroke-width="2" />
+  <line x1="640" y1="190" x2="440" y2="176" stroke="rgb(100, 116, 139)" stroke-width="2" />
+  <line x1="640" y1="265" x2="440" y2="202" stroke="rgb(100, 116, 139)" stroke-width="2" />
+  <rect x="462" y="128" width="38" height="22" rx="3" fill="rgb(225, 29, 72)" fill-opacity="0.72" />
+  <rect x="510" y="116" width="46" height="26" rx="3" fill="rgb(244, 63, 94)" fill-opacity="0.68" />
+  <rect x="466" y="162" width="42" height="22" rx="3" fill="rgb(225, 29, 72)" fill-opacity="0.68" />
+  <rect x="14" y="68" width="182" height="228" fill="none" stroke="rgb(56, 189, 248)" stroke-width="1.75" stroke-dasharray="8,4" />
+  <rect x="14" y="50" width="128" height="18" fill="rgb(14, 116, 144)" />
+  <text x="20" y="63" fill="rgb(240, 249, 255)" font-family="monospace" font-size="11" font-weight="bold">BAY-A1 PANADERIA</text>
+  <rect x="448" y="102" width="144" height="136" fill="none" stroke="rgb(16, 185, 129)" stroke-width="1.75" stroke-dasharray="8,4" />
+  <rect x="448" y="84" width="120" height="18" fill="rgb(6, 95, 70)" />
+  <text x="454" y="97" fill="rgb(236, 253, 245)" font-family="monospace" font-size="11" font-weight="bold">BAY-A2 CECINAS</text>
+  <rect x="0" y="0" width="640" height="30" fill="rgb(2, 6, 23)" fill-opacity="0.82" />
+  <circle cx="18" cy="15" r="5" fill="rgb(239, 68, 68)" />
+  <text x="30" y="19" fill="rgb(248, 250, 252)" font-family="monospace" font-size="12" font-weight="bold">CAM-PASILLO-01 · PASILLO 1 · PANADERÍA Y CECINAS</text>
+  <text x="536" y="19" fill="rgb(148, 163, 184)" font-family="monospace" font-size="11">LIVE · 15 FPS</text>
+  <rect x="0" y="334" width="640" height="26" fill="rgb(2, 6, 23)" fill-opacity="0.82" />
+  <text x="14" y="351" fill="rgb(148, 163, 184)" font-family="monospace" font-size="11">LIDER EXPRESS SANTIAGO CENTRO · ROI YOLOV8 ACTIVE</text>
+</svg>
