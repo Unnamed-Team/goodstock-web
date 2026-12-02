@@ -102,11 +102,13 @@ export function buildMainShelf(catalog: readonly EnvironmentProduct[], quantitie
   const live = new THREE.Group();
   const { x, z, slotWidth, depth, levels } = LAYOUT.mainShelf;
   const width = slotWidth * catalog.length;
-  const height = levels[levels.length - 1] + 0.7;
+  const topLevel = levels[levels.length - 1] ?? 1.5;
+  const baseLevel = levels[0] ?? 0.3;
+  const height = topLevel + 0.7;
   const left = x - width / 2;
   const frontZ = z + depth / 2;
 
-  object.add(box(width + 0.1, levels[0] - BOARD, depth, PALETTE.shelfBase, x, (levels[0] - BOARD) / 2, z));
+  object.add(box(width + 0.1, baseLevel - BOARD, depth, PALETTE.shelfBase, x, (baseLevel - BOARD) / 2, z));
   object.add(box(width + 0.1, height, 0.08, PALETTE.shelf, x, height / 2, z - depth / 2 - 0.04));
   object.add(box(width + 0.2, 0.14, 0.2, PALETTE.accent, x, height + 0.07, z - depth / 2 - 0.04));
   for (const y of levels) object.add(box(width + 0.1, BOARD, depth, PALETTE.shelf, x, y - BOARD / 2, z));

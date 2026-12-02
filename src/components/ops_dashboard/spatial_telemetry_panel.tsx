@@ -1,7 +1,10 @@
+import { useState } from "react";
 import type { KeyboardEvent, ReactElement } from "react";
 import {
+  Box,
   Camera,
   CheckCircle2,
+  Map as MapIcon,
   MapPin,
   PackageCheck,
   Radar,
@@ -16,6 +19,9 @@ import type {
   Vec3,
 } from "../../gen/contracts";
 import { useGoodStockStore } from "../../lib/ws_store";
+import { IsometricStoreCanvas } from "./isometric_store_canvas";
+
+type SpatialViewMode = "3d" | "plan";
 
 type BayHealth = "critical" | "warning" | "healthy";
 
@@ -167,6 +173,7 @@ function formatCoord(point: Vec3): string {
 }
 
 export function SpatialTelemetryPanel(): ReactElement {
+  const [viewMode, setViewMode] = useState<SpatialViewMode>("3d");
   const anchors = useGoodStockStore((state) => state.anchors);
   const inventoryBySku = useGoodStockStore((state) => state.inventoryBySku);
   const productsBySku = useGoodStockStore((state) => state.productsBySku);
@@ -311,6 +318,38 @@ export function SpatialTelemetryPanel(): ReactElement {
         </div>
 
         <div className="flex flex-wrap items-center gap-2 text-xs">
+          <div
+            role="group"
+            aria-label="Modo de visualización espacial"
+            className="inline-flex items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-sunken)] p-0.5"
+          >
+            <button
+              type="button"
+              aria-pressed={viewMode === "3d"}
+              onClick={() => setViewMode("3d")}
+              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                viewMode === "3d"
+                  ? "bg-[var(--accent-cobalt)] text-[var(--accent-cobalt-ink)]"
+                  : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+              }`}
+            >
+              <Box className="h-3.5 w-3.5" />
+              3D isométrico
+            </button>
+            <button
+              type="button"
+              aria-pressed={viewMode === "plan"}
+              onClick={() => setViewMode("plan")}
+              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                viewMode === "plan"
+                  ? "bg-[var(--accent-cobalt)] text-[var(--accent-cobalt-ink)]"
+                  : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+              }`}
+            >
+              <MapIcon className="h-3.5 w-3.5" />
+              Plano técnico
+            </button>
+          </div>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-2.5 py-0.5 text-[var(--ink-secondary)]">
             <span className="h-2 w-2 rounded-full bg-[var(--signal-emerald)]" />
             Óptimo
@@ -328,8 +367,11 @@ export function SpatialTelemetryPanel(): ReactElement {
 
       <div
         data-spatial-canvas-host="true"
-        className="overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-sunken)]"
+        className="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-sunken)]"
       >
+        {viewMode === "3d" ? (
+          <IsometricStoreCanvas />
+        ) : (
         <svg
           viewBox={`0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`}
           role="img"
@@ -566,6 +608,7 @@ export function SpatialTelemetryPanel(): ReactElement {
             );
           })}
         </svg>
+        )}
       </div>
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">

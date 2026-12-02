@@ -19,7 +19,8 @@ export function buildFridge(): Built {
     object.add(box(width - 0.1, 0.05, depth - 0.1, PALETTE.shelf, x, y, z));
     for (let i = 0; i < 10; i++) {
       const bx = x - width / 2 + 0.22 + i * ((width - 0.44) / 9);
-      object.add(box(0.12, 0.36, 0.12, DRINKS[(i + level) % DRINKS.length], bx, y + 0.205, front - 0.2));
+      const drinkColor = DRINKS[(i + level) % DRINKS.length] ?? PALETTE.accent;
+      object.add(box(0.12, 0.36, 0.12, drinkColor, bx, y + 0.205, front - 0.2));
     }
   });
   for (const side of [-1, 1]) {

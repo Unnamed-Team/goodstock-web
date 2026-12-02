@@ -22,7 +22,7 @@ export function buildDecorShelves(): Built {
           const d = 0.22 + random() * 0.2;
           if (cursor + d > z + length / 2 - 0.05) break;
           const h = 0.22 + random() * 0.22;
-          const color = FILL[Math.floor(random() * FILL.length)];
+          const color = FILL[Math.floor(random() * FILL.length)] ?? PALETTE.shelf;
           object.add(box(0.3, h, d, color, x + side * 0.24, y + h / 2, cursor + d / 2));
           cursor += d + 0.05;
         }
