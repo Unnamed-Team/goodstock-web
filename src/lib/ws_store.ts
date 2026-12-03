@@ -1,6 +1,4 @@
-import { decode, encode } from "@msgpack/msgpack";
 import { create } from "zustand";
-import { WsEnvelopeSchema } from "../gen/contracts";
 import type {
   ABMetrics,
   HumanResolutionAction,
@@ -11,7 +9,6 @@ import type {
   SkuInventoryState,
   StoreAnchorsContract,
   WsEnvelope,
-  WsInboundTelemetry,
 } from "../gen/contracts";
 import {
   fetchAlerts,
@@ -25,9 +22,11 @@ import {
   postReviewAlert,
   postSimulateRush,
   postStoreEvent,
-} from "./api_client";
+} from "../services/operations_service";
+import { GoodStockWsClient } from "../services/ws_client";
+import type { WsConnectionState } from "../services/ws_client";
 
-export type ConnectionStatus = "connecting" | "live" | "reconnecting" | "offline";
+export type ConnectionStatus = WsConnectionState;
 
 export type GoodStockStoreState = {
   scenarioId: ScenarioId;
@@ -61,19 +60,7 @@ export type GoodStockStoreState = {
   clearError: () => void;
 };
 
-const BASE_BACKOFF_MS = 750;
-const MAX_BACKOFF_MS = 5000;
 const DEFAULT_PHANTOM_SKU = "SKU-PAN-COMPLETO";
-
-let activeSocket: WebSocket | null = null;
-let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
-let reconnectAttempt = 0;
-let manualDisconnect = false;
-let connectionEpoch = 0;
-
-function computeBackoffMs(attempt: number): number {
-  return Math.min(MAX_BACKOFF_MS, BASE_BACKOFF_MS * Math.pow(2, attempt));
-}
 
 function indexProducts(products: ProductSpec[]): Record<string, ProductSpec> {
   const bySku: Record<string, ProductSpec> = {};
@@ -100,148 +87,44 @@ function formatError(error: unknown): string {
   return "Unexpected network error";
 }
 
-function buildWsUrl(scenarioId: ScenarioId, lastSeq: number): string {
-  const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-  return `${protocol}//${window.location.host}/ws/${encodeURIComponent(scenarioId)}?last_seq=${lastSeq}`;
-}
-
-function clearReconnectTimer(): void {
-  if (reconnectTimer !== null) {
-    clearTimeout(reconnectTimer);
-    reconnectTimer = null;
-  }
-}
-
-function closeActiveSocket(): void {
-  clearReconnectTimer();
-  if (activeSocket !== null) {
-    const socket = activeSocket;
-    activeSocket = null;
-    socket.onopen = null;
-    socket.onmessage = null;
-    socket.onerror = null;
-    socket.onclose = null;
-    if (
-      socket.readyState === WebSocket.OPEN ||
-      socket.readyState === WebSocket.CONNECTING
-    ) {
-      socket.close(1000, "client_disconnect");
-    }
-  }
-}
-
 export const useGoodStockStore = create<GoodStockStoreState>((set, get) => {
-  const applyEnvelope = (envelope: WsEnvelope, socket: WebSocket): void => {
-    const currentState = get();
-    if (envelope.scenario_id !== currentState.scenarioId) {
-      return;
-    }
-
-    const currentSeq = currentState.lastSeq;
-    if (
-      envelope.frame_type !== "STATE_SNAPSHOT" &&
-      envelope.frame_type !== "SCENARIO_RESET" &&
-      currentSeq > 0 &&
-      envelope.seq > currentSeq + 1
-    ) {
-      const resyncPayload: WsInboundTelemetry = {
-        kind: "REQUEST_SNAPSHOT",
-        scenario_id: envelope.scenario_id,
-        last_seq: currentSeq,
-      };
-      if (socket.readyState === WebSocket.OPEN) {
-        socket.send(encode(resyncPayload));
-      }
-    }
-
-    const nextSelectedTaskId =
-      currentState.selectedTaskId !== null &&
-      envelope.tasks.some((task) => task.task_id === currentState.selectedTaskId)
-        ? currentState.selectedTaskId
-        : null;
-
-    set({
-      lastSeq: envelope.seq,
-      inventoryBySku: indexInventory(envelope.inventory),
-      tasks: envelope.tasks,
-      alerts: envelope.alerts,
-      metrics: envelope.metrics,
-      selectedTaskId: nextSelectedTaskId,
-      connectionStatus: "live",
-    });
-  };
-
-  const connectSocket = (scenarioId: ScenarioId, epoch: number): void => {
-    if (epoch !== connectionEpoch || manualDisconnect) {
-      return;
-    }
-
-    closeActiveSocket();
-    const url = buildWsUrl(scenarioId, get().lastSeq);
-    const socket = new WebSocket(url);
-    socket.binaryType = "arraybuffer";
-    activeSocket = socket;
-
-    socket.onopen = (): void => {
-      if (epoch !== connectionEpoch) {
-        socket.close(1000, "stale_connection");
+  const wsClient = new GoodStockWsClient({
+    getLastSeq: () => get().lastSeq,
+    getScenarioId: () => get().scenarioId,
+    onStatusChange: (connectionStatus) => set({ connectionStatus }),
+    onEnvelope: (envelope: WsEnvelope): void => {
+      const currentState = get();
+      if (envelope.scenario_id !== currentState.scenarioId) {
         return;
       }
-      reconnectAttempt = 0;
-      set({ connectionStatus: "live" });
-    };
 
-    socket.onmessage = (event: MessageEvent): void => {
-      if (epoch !== connectionEpoch) {
-        return;
+      const currentSeq = currentState.lastSeq;
+      if (
+        envelope.frame_type !== "STATE_SNAPSHOT" &&
+        envelope.frame_type !== "SCENARIO_RESET" &&
+        currentSeq > 0 &&
+        envelope.seq > currentSeq + 1
+      ) {
+        wsClient.sendSnapshotRequest(envelope.scenario_id, currentSeq);
       }
-      if (!(event.data instanceof ArrayBuffer)) {
-        return;
-      }
-      try {
-        const decoded: unknown = decode(new Uint8Array(event.data));
-        const parsed = WsEnvelopeSchema.safeParse(decoded);
-        if (!parsed.success) {
-          return;
-        }
-        applyEnvelope(parsed.data, socket);
-      } catch {
-        return;
-      }
-    };
 
-    socket.onerror = (): void => {
-      if (epoch !== connectionEpoch) {
-        return;
-      }
-      if (!manualDisconnect) {
-        set({ connectionStatus: "reconnecting" });
-      }
-    };
+      const nextSelectedTaskId =
+        currentState.selectedTaskId !== null &&
+        envelope.tasks.some((task) => task.task_id === currentState.selectedTaskId)
+          ? currentState.selectedTaskId
+          : null;
 
-    socket.onclose = (): void => {
-      if (epoch !== connectionEpoch) {
-        return;
-      }
-      if (activeSocket === socket) {
-        activeSocket = null;
-      }
-      if (manualDisconnect) {
-        set({ connectionStatus: "offline" });
-        return;
-      }
-      set({ connectionStatus: "reconnecting" });
-      const delayMs = computeBackoffMs(reconnectAttempt);
-      reconnectAttempt += 1;
-      clearReconnectTimer();
-      reconnectTimer = setTimeout(() => {
-        reconnectTimer = null;
-        if (!manualDisconnect && epoch === connectionEpoch) {
-          connectSocket(get().scenarioId, epoch);
-        }
-      }, delayMs);
-    };
-  };
+      set({
+        lastSeq: envelope.seq,
+        inventoryBySku: indexInventory(envelope.inventory),
+        tasks: envelope.tasks,
+        alerts: envelope.alerts,
+        metrics: envelope.metrics,
+        selectedTaskId: nextSelectedTaskId,
+        connectionStatus: "live",
+      });
+    },
+  });
 
   return {
     scenarioId: "sim_lider",
@@ -261,11 +144,7 @@ export const useGoodStockStore = create<GoodStockStoreState>((set, get) => {
 
     initialize: async (scenarioId?: ScenarioId): Promise<void> => {
       const targetScenario = scenarioId ?? get().scenarioId;
-      connectionEpoch += 1;
-      const epoch = connectionEpoch;
-      manualDisconnect = false;
-      reconnectAttempt = 0;
-      closeActiveSocket();
+      const epoch = wsClient.advanceEpoch();
 
       set({
         scenarioId: targetScenario,
@@ -287,7 +166,7 @@ export const useGoodStockStore = create<GoodStockStoreState>((set, get) => {
               : fetchStoreAnchors(),
           ]);
 
-        if (epoch !== connectionEpoch) {
+        if (epoch !== wsClient.getEpoch()) {
           return;
         }
 
@@ -301,30 +180,23 @@ export const useGoodStockStore = create<GoodStockStoreState>((set, get) => {
           metrics,
         });
       } catch (error: unknown) {
-        if (epoch !== connectionEpoch) {
+        if (epoch !== wsClient.getEpoch()) {
           return;
         }
         set({ errorBanner: formatError(error) });
       }
 
-      if (epoch === connectionEpoch && !manualDisconnect) {
-        connectSocket(targetScenario, epoch);
+      if (epoch === wsClient.getEpoch() && !wsClient.isManualDisconnect()) {
+        wsClient.connect(targetScenario, epoch);
       }
     },
 
     disconnect: (): void => {
-      manualDisconnect = true;
-      connectionEpoch += 1;
-      reconnectAttempt = 0;
-      closeActiveSocket();
-      set({ connectionStatus: "offline" });
+      wsClient.disconnect();
     },
 
     switchScenario: async (nextScenario: ScenarioId): Promise<void> => {
-      connectionEpoch += 1;
-      manualDisconnect = false;
-      reconnectAttempt = 0;
-      closeActiveSocket();
+      wsClient.advanceEpoch();
 
       set({
         scenarioId: nextScenario,

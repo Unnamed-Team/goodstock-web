@@ -1,34 +1,26 @@
-import { useEffect } from "react";
 import type { ReactElement } from "react";
 import { AlertTriangle, X } from "lucide-react";
-import { AbMetricsBar } from "../components/ops_dashboard/ab_metrics_bar";
 import { AlertsReview } from "../components/ops_dashboard/alerts_review";
+import { DevToolsFab } from "../components/ops_dashboard/dev_tools_fab";
 import { PriorityQueue } from "../components/ops_dashboard/priority_queue";
-import { ScenarioControls } from "../components/ops_dashboard/scenario_controls";
 import { SpatialTelemetryPanel } from "../components/ops_dashboard/spatial_telemetry_panel";
+import { OpsHeader } from "../components/ui/ops_header";
+import { useOperationsSession } from "../hooks/use_operations_session";
 import { useGoodStockStore } from "../lib/ws_store";
 
 export function OperacionesPage(): ReactElement {
-  const initialize = useGoodStockStore((state) => state.initialize);
-  const disconnect = useGoodStockStore((state) => state.disconnect);
+  useOperationsSession();
+
   const errorBanner = useGoodStockStore((state) => state.errorBanner);
   const clearError = useGoodStockStore((state) => state.clearError);
-
-  useEffect(() => {
-    void initialize();
-    return (): void => {
-      disconnect();
-    };
-  }, [initialize, disconnect]);
 
   return (
     <div
       style={{ minBlockSize: "100dvh", inlineSize: "100%" }}
       className="grid grid-rows-[auto_1fr] bg-[var(--surface-canvas)] text-[var(--ink-primary)]"
     >
-      <header className="flex w-full flex-col gap-3 border-b border-[var(--border-subtle)] bg-[var(--surface-panel)] px-4 py-3">
-        <ScenarioControls />
-        <AbMetricsBar />
+      <header className="flex w-full flex-col gap-2.5 border-b border-[var(--border-subtle)] bg-[var(--surface-panel)] px-4 py-3">
+        <OpsHeader />
         {errorBanner !== null ? (
           <div
             role="alert"
@@ -50,15 +42,17 @@ export function OperacionesPage(): ReactElement {
         ) : null}
       </header>
 
-      <main className="grid w-full grid-cols-1 gap-4 p-4 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)]">
+      <main className="grid w-full grid-cols-1 items-start gap-4 p-4 pb-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-4">
           <PriorityQueue />
           <AlertsReview />
         </div>
-        <div className="flex min-w-0 flex-col gap-4">
+        <div className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-4 lg:self-start">
           <SpatialTelemetryPanel />
         </div>
       </main>
+
+      <DevToolsFab />
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { buildCarts } from './builders/carts';
 import { buildCheckout } from './builders/checkout';
 import { buildDebugOverlay } from './builders/debugOverlay';
@@ -15,7 +16,7 @@ import type {
 
 const AZIMUTH = Math.PI / 4;
 const ELEVATION = THREE.MathUtils.degToRad(35);
-const ZOOM = { initial: 1, min: 0.8, max: 2.4 };
+const ZOOM = { initial: 1, min: 0.65, max: 6.5 };
 const BAY_ZONE_DEPTH = 1.4;
 const TAG = { width: 2.28, height: 0.43, lift: 0.15, towardCamera: 0.9 };
 const BAY_LABEL_LIFT = 0.45;
@@ -34,6 +35,8 @@ class StoreEnvironment implements EnvironmentHandle {
   private readonly timer = new THREE.Timer();
   private readonly focus = new THREE.Vector3(0, 0.6, 0);
   private target: Vec3 | null = null;
+  private autoFocusActive = false;
+  private controls?: OrbitControls;
   private renderer?: THREE.WebGLRenderer;
   private observer?: ResizeObserver;
   private insets = { right: 0, bottom: 0 };
@@ -75,7 +78,24 @@ class StoreEnvironment implements EnvironmentHandle {
     this.observer = new ResizeObserver(() => this.resize());
     this.observer.observe(el);
     this.resize();
-    renderer.domElement.addEventListener('wheel', this.onWheel, { passive: false });
+    const controls = new OrbitControls(this.camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.enableRotate = true;
+    controls.enablePan = true;
+    controls.enableZoom = true;
+    controls.zoomSpeed = 1.25;
+    controls.rotateSpeed = 0.75;
+    controls.panSpeed = 0.85;
+    controls.minZoom = ZOOM.min;
+    controls.maxZoom = ZOOM.max;
+    controls.minPolarAngle = 0.2;
+    controls.maxPolarAngle = Math.PI / 2 - 0.1;
+    controls.target.copy(this.focus);
+    controls.addEventListener('start', this.onControlStart);
+    controls.update();
+    this.controls = controls;
+    renderer.domElement.addEventListener('dblclick', this.onDoubleClick);
     this.timer.connect(document);
     renderer.setAnimationLoop(this.frame);
   }
@@ -86,9 +106,14 @@ class StoreEnvironment implements EnvironmentHandle {
     this.frameListeners.clear();
     this.observer?.disconnect();
     this.timer.dispose();
+    if (this.controls) {
+      this.controls.removeEventListener('start', this.onControlStart);
+      this.controls.dispose();
+      this.controls = undefined;
+    }
     if (this.renderer) {
       this.renderer.setAnimationLoop(null);
-      this.renderer.domElement.removeEventListener('wheel', this.onWheel);
+      this.renderer.domElement.removeEventListener('dblclick', this.onDoubleClick);
       this.renderer.domElement.remove();
       this.renderer.dispose();
       this.renderer = undefined;
@@ -210,6 +235,7 @@ class StoreEnvironment implements EnvironmentHandle {
 
   setCameraTarget(target: Vec3 | null): void {
     this.target = target;
+    this.autoFocusActive = target !== null;
   }
 
   setViewInsets(right: number, bottom: number): void {
@@ -273,11 +299,32 @@ class StoreEnvironment implements EnvironmentHandle {
   }
 
   private updateCamera(dt: number): void {
-    const follow = THREE.MathUtils.clamp((this.camera.zoom - 1) / 0.6, 0, 1);
-    const alpha = 1 - Math.exp(-6 * dt);
-    this.focus.x += ((this.target?.x ?? 0) * follow - this.focus.x) * alpha;
-    this.focus.z += ((this.target?.z ?? 0) * follow - this.focus.z) * alpha;
-    this.placeCamera();
+    if (!this.controls) {
+      this.placeCamera();
+      return;
+    }
+    if (this.autoFocusActive && this.target !== null) {
+      const alpha = 1 - Math.exp(-6 * dt);
+      const desiredX = this.target.x;
+      const desiredY = 0.6;
+      const desiredZ = this.target.z;
+      const dx = desiredX - this.controls.target.x;
+      const dy = desiredY - this.controls.target.y;
+      const dz = desiredZ - this.controls.target.z;
+      const stepX = dx * alpha;
+      const stepY = dy * alpha;
+      const stepZ = dz * alpha;
+      this.controls.target.x += stepX;
+      this.controls.target.y += stepY;
+      this.controls.target.z += stepZ;
+      this.camera.position.x += stepX;
+      this.camera.position.y += stepY;
+      this.camera.position.z += stepZ;
+      if (Math.hypot(dx, dy, dz) < 0.03) {
+        this.autoFocusActive = false;
+      }
+    }
+    this.controls.update();
   }
 
   private readonly frame = (time: number): void => {
@@ -288,9 +335,20 @@ class StoreEnvironment implements EnvironmentHandle {
     this.renderer?.render(this.scene, this.camera);
   };
 
-  private readonly onWheel = (e: WheelEvent): void => {
-    e.preventDefault();
-    this.camera.zoom = THREE.MathUtils.clamp(this.camera.zoom * Math.exp(-e.deltaY * 0.001), ZOOM.min, ZOOM.max);
+  private readonly onControlStart = (): void => {
+    this.autoFocusActive = false;
+  };
+
+  private readonly onDoubleClick = (): void => {
+    this.autoFocusActive = false;
+    this.target = null;
+    this.focus.set(0, 0.6, 0);
+    this.camera.zoom = ZOOM.initial;
     this.camera.updateProjectionMatrix();
+    this.placeCamera();
+    if (this.controls) {
+      this.controls.target.copy(this.focus);
+      this.controls.update();
+    }
   };
 }
