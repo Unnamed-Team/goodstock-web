@@ -1,9 +1,9 @@
 import { useCallback } from "react";
 import type { ReactElement } from "react";
 import { MapPin } from "lucide-react";
-import { useOpsUi } from "../../context/ops_ui_context";
 import { useActiveBay } from "../../hooks/use_active_bay";
 import { useGoodStockStore } from "../../lib/ws_store";
+import { useOpsUiStore } from "../../stores/ops_ui_store";
 import { CamerasGalleryPanel } from "./cameras_gallery_panel";
 import { FloorplanSvgMap } from "./floorplan_svg_map";
 import { IsometricStoreCanvas } from "./isometric_store_canvas";
@@ -11,17 +11,21 @@ import { SelectedBaySummary } from "./selected_bay_summary";
 import { SpatialTabs } from "./spatial_tabs";
 
 export function SpatialTelemetryPanel(): ReactElement {
-  const { state: uiState, setSpatialTab, selectCamera } = useOpsUi();
+  const spatialTab = useOpsUiStore((state) => state.spatialTab);
+  const manualCameraId = useOpsUiStore((state) => state.manualCameraId);
+  const setSpatialTab = useOpsUiStore((state) => state.setSpatialTab);
+  const selectCamera = useOpsUiStore((state) => state.selectCamera);
 
   const anchors = useGoodStockStore((state) => state.anchors);
   const inventoryBySku = useGoodStockStore((state) => state.inventoryBySku);
   const tasks = useGoodStockStore((state) => state.tasks);
   const pendingAction = useGoodStockStore((state) => state.pendingAction);
   const selectBay = useGoodStockStore((state) => state.selectBay);
-  const completeRestock = useGoodStockStore((state) => state.completeRestock);
+  const dispatchRestock = useGoodStockStore((state) => state.dispatchRestock);
+  const cancelDispatch = useGoodStockStore((state) => state.cancelDispatch);
 
   const { activeBay, activeCamera, activeBaySkus, topDepletedSku } = useActiveBay(
-    uiState.manualCameraId,
+    manualCameraId,
   );
 
   const handleSelectCamera = useCallback(
@@ -58,12 +62,12 @@ export function SpatialTelemetryPanel(): ReactElement {
     >
       <div className="flex flex-col gap-2">
         <h2 className="text-base font-semibold text-[var(--ink-primary)]">Mapa de sala</h2>
-        <SpatialTabs activeTab={uiState.spatialTab} onChangeTab={setSpatialTab} />
+        <SpatialTabs activeTab={spatialTab} onChangeTab={setSpatialTab} />
       </div>
 
       <div
         role="tabpanel"
-        aria-labelledby={`spatial-tab-${uiState.spatialTab}`}
+        aria-labelledby={`spatial-tab-${spatialTab}`}
         className="relative"
       >
         {activeBay !== null ? (
@@ -73,9 +77,9 @@ export function SpatialTelemetryPanel(): ReactElement {
           </div>
         ) : null}
 
-        {uiState.spatialTab === "3d" ? <IsometricStoreCanvas /> : null}
+        {spatialTab === "3d" ? <IsometricStoreCanvas /> : null}
 
-        {uiState.spatialTab === "cameras" ? (
+        {spatialTab === "cameras" ? (
           <CamerasGalleryPanel
             cameras={anchors.cameras}
             activeCamera={activeCamera}
@@ -83,7 +87,7 @@ export function SpatialTelemetryPanel(): ReactElement {
           />
         ) : null}
 
-        {uiState.spatialTab === "plan" ? (
+        {spatialTab === "plan" ? (
           <FloorplanSvgMap
             anchors={anchors}
             activeBay={activeBay}
@@ -99,8 +103,10 @@ export function SpatialTelemetryPanel(): ReactElement {
           bay={activeBay}
           skus={activeBaySkus}
           topDepletedSku={topDepletedSku}
+          tasks={tasks}
           pendingAction={pendingAction}
-          onCompleteRestock={(skuId) => void completeRestock(skuId)}
+          onDispatch={(skuId) => void dispatchRestock(skuId)}
+          onCancelDispatch={(skuId) => void cancelDispatch(skuId)}
         />
       ) : null}
     </section>

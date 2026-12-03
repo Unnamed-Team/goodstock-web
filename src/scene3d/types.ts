@@ -1,4 +1,5 @@
 import type * as THREE from 'three';
+import type { components } from '../gen/openapi';
 
 export type Shape = 'caja-alta' | 'caja-ancha' | 'cilindro';
 
@@ -17,7 +18,7 @@ export const MAX_UNITS = 10;
 
 export type BayStatus = 'ok' | 'low' | 'empty' | 'review';
 
-export type Vec3 = { x: number; y: number; z: number };
+export type Vec3 = components['schemas']['Vec3'];
 
 export type AABB = { minX: number; maxX: number; minZ: number; maxZ: number };
 

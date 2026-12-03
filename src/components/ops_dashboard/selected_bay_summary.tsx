@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import { Package } from "lucide-react";
-import type { BayAnchor } from "../../gen/contracts";
+import type { BayAnchor, RestockTask } from "../../services/api_client";
 import type { BaySkuEntry } from "../../hooks/use_active_bay";
 import { RestockActionButton } from "../ui/restock_action_button";
 
@@ -8,19 +8,30 @@ type SelectedBaySummaryProps = {
   bay: BayAnchor;
   skus: BaySkuEntry[];
   topDepletedSku: BaySkuEntry | null;
+  tasks: RestockTask[];
   pendingAction: string | null;
-  onCompleteRestock: (skuId: string) => void;
+  onDispatch: (skuId: string) => void;
+  onCancelDispatch: (skuId: string) => void;
 };
 
 export function SelectedBaySummary({
   bay,
   skus,
   topDepletedSku,
+  tasks,
   pendingAction,
-  onCompleteRestock,
+  onDispatch,
+  onCancelDispatch,
 }: SelectedBaySummaryProps): ReactElement {
-  const isRestockingTop =
-    topDepletedSku !== null && pendingAction === `restock:${topDepletedSku.skuId}`;
+  const topTask =
+    topDepletedSku !== null
+      ? (tasks.find((item) => item.sku_id === topDepletedSku.skuId) ?? null)
+      : null;
+
+  const isLoadingTop =
+    topDepletedSku !== null &&
+    (pendingAction === `dispatch:${topDepletedSku.skuId}` ||
+      pendingAction === `cancel:${topDepletedSku.skuId}`);
 
   return (
     <div className="flex flex-col gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-3">
@@ -32,12 +43,24 @@ export function SelectedBaySummary({
           </p>
         </div>
 
-        {topDepletedSku !== null ? (
+        {topDepletedSku !== null && topDepletedSku.product !== null && topDepletedSku.inventory !== null ? (
           <RestockActionButton
             size="compact"
-            disabled={isRestockingTop}
-            isLoading={isRestockingTop}
-            onClick={() => onCompleteRestock(topDepletedSku.skuId)}
+            observedStock={topDepletedSku.inventory.observed_shelf_stock}
+            shelfCapacity={topDepletedSku.product.shelf_capacity}
+            backroomStock={topDepletedSku.inventory.backroom_stock}
+            pendingRemovals={topDepletedSku.inventory.pending_removals}
+            storeTotalStock={
+              topDepletedSku.inventory.observed_shelf_stock +
+              topDepletedSku.inventory.pending_removals +
+              topDepletedSku.inventory.backroom_stock
+            }
+            assignmentStatus={topTask?.assignment_status ?? "IDLE"}
+            urgency={topTask?.urgency ?? "MEDIUM"}
+            disabled={isLoadingTop}
+            isLoading={isLoadingTop}
+            onDispatch={() => onDispatch(topDepletedSku.skuId)}
+            onCancel={() => onCancelDispatch(topDepletedSku.skuId)}
           />
         ) : null}
       </div>

@@ -24,9 +24,10 @@ This document establishes general coding standards, UI/UX rules, and contributio
    - Sample or testing data must live in backend seeds or dedicated test fixture files.
    - UI views must consume real backend API responses, handle loading and error states gracefully, and render clean empty states when no data is returned.
 
-5. **Generated API Types & Backend-First Flow**:
-   - Exclusively consume types generated from the backend API contract; never manually duplicate or reimplement backend domain types or DTOs in frontend code.
-   - Backend-First Requirement: if a new UI feature requires data, fields, or operations that do not yet exist, implement and expose them in the backend first, synchronize the generated client types, and only then integrate them in the frontend.
+5. **Generated OpenAPI Types & Layer Order (`DB -> Backend -> OpenAPI -> Frontend`)**:
+   - Respect the mandatory implementation order: **1. DB -> 2. Backend -> 3. OpenAPI -> 4. Frontend**. Never design or mock frontend contracts ahead of upstream layers.
+   - Exclusively consume API types generated from OpenAPI (`src/gen/openapi.d.ts` via `ApiSchemas` and `openapi-fetch`); never re-create `contracts.ts` or manually duplicate backend DTOs, error shapes, or endpoint URLs in frontend code.
+   - If a UI feature requires new fields, states, or endpoints, implement DB -> Backend -> OpenAPI (`just sync-contracts`) first, and only then integrate them in `web/`.
 
 6. **Conventional Commits, Branching & Pull Requests**:
    - All git commit messages must strictly follow the Conventional Commits specification (`feat`, `fix`, `chore`, `refactor`, `test`, `docs`).

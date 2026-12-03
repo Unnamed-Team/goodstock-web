@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import { Clock, Eye, ShieldAlert } from "lucide-react";
-import type { AlertKind, AlertStatus, ReconciliationAlert } from "../../gen/contracts";
+import type { AlertKind, AlertStatus, ReconciliationAlert } from "../../services/api_client";
 
 type StatusPresentation = {
   label: string;

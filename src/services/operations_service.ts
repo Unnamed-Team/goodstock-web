@@ -1,138 +1,197 @@
-import { z } from "zod";
-import {
-  ABMetricsSchema,
-  ProductSpecSchema,
-  ReconciliationAlertSchema,
-  RestockTaskSchema,
-  SkuInventoryStateSchema,
-  StoreAnchorsContractSchema,
-} from "../gen/contracts";
-import type {
-  ABMetrics,
-  AlertReviewRequest,
-  ProductSpec,
-  ReconciliationAlert,
-  RestockCompleteRequest,
-  RestockTask,
-  ScenarioId,
-  SkuInventoryState,
-  StoreAnchorsContract,
-  StoreEventPayload,
-} from "../gen/contracts";
-import {
-  EventIngestResultSchema,
-  RushSimulationResultSchema,
-  ScenarioResetResultSchema,
-  buildPostInit,
-  requestJson,
-} from "./http_client";
-import type {
-  EventIngestResult,
-  RushSimulationResult,
-  ScenarioResetResult,
-} from "./http_client";
+import type { ApiSchemas } from "./api_client";
+import { apiClient, unwrapApiResult } from "./api_client";
+
+function isStoreAnchorsContract(value: unknown): value is ApiSchemas["StoreAnchorsContract"] {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+  const candidate = value as Record<string, unknown>;
+  return (
+    typeof candidate.scene_id === "string" &&
+    typeof candidate.spz_asset_url === "string" &&
+    typeof candidate.backroom_origin === "object" &&
+    candidate.backroom_origin !== null &&
+    Array.isArray(candidate.cameras) &&
+    Array.isArray(candidate.bays)
+  );
+}
+
+export async function fetchApiHealth(): Promise<ApiSchemas["HealthResponse"]> {
+  return unwrapApiResult(await apiClient.GET("/api/health"));
+}
 
 export async function fetchCatalogProducts(
-  scenarioId: ScenarioId,
-): Promise<ProductSpec[]> {
-  return requestJson(
-    `/api/products?scenario_id=${encodeURIComponent(scenarioId)}`,
-    z.array(ProductSpecSchema),
+  scenarioId: ApiSchemas["ScenarioId"],
+): Promise<ApiSchemas["ProductSpec"][]> {
+  return unwrapApiResult(
+    await apiClient.GET("/api/products", {
+      params: { query: { scenario_id: scenarioId } },
+    }),
   );
 }
 
 export async function fetchInventory(
-  scenarioId: ScenarioId,
-): Promise<SkuInventoryState[]> {
-  return requestJson(
-    `/api/inventory?scenario_id=${encodeURIComponent(scenarioId)}`,
-    z.array(SkuInventoryStateSchema),
+  scenarioId: ApiSchemas["ScenarioId"],
+): Promise<ApiSchemas["SkuInventoryState"][]> {
+  return unwrapApiResult(
+    await apiClient.GET("/api/inventory", {
+      params: { query: { scenario_id: scenarioId } },
+    }),
   );
 }
 
 export async function fetchTasks(
-  scenarioId: ScenarioId,
-): Promise<RestockTask[]> {
-  return requestJson(
-    `/api/tasks?scenario_id=${encodeURIComponent(scenarioId)}`,
-    z.array(RestockTaskSchema),
+  scenarioId: ApiSchemas["ScenarioId"],
+): Promise<ApiSchemas["RestockTask"][]> {
+  return unwrapApiResult(
+    await apiClient.GET("/api/tasks", {
+      params: { query: { scenario_id: scenarioId } },
+    }),
   );
 }
 
 export async function fetchAlerts(
-  scenarioId: ScenarioId,
-): Promise<ReconciliationAlert[]> {
-  return requestJson(
-    `/api/alerts?scenario_id=${encodeURIComponent(scenarioId)}`,
-    z.array(ReconciliationAlertSchema),
+  scenarioId: ApiSchemas["ScenarioId"],
+): Promise<ApiSchemas["ReconciliationAlert"][]> {
+  return unwrapApiResult(
+    await apiClient.GET("/api/alerts", {
+      params: { query: { scenario_id: scenarioId } },
+    }),
   );
 }
 
 export async function fetchMetrics(
-  scenarioId: ScenarioId,
-): Promise<ABMetrics> {
-  return requestJson(
-    `/api/metrics?scenario_id=${encodeURIComponent(scenarioId)}`,
-    ABMetricsSchema,
+  scenarioId: ApiSchemas["ScenarioId"],
+): Promise<ApiSchemas["ABMetrics"]> {
+  return unwrapApiResult(
+    await apiClient.GET("/api/metrics", {
+      params: { query: { scenario_id: scenarioId } },
+    }),
   );
 }
 
-export async function fetchStoreAnchors(): Promise<StoreAnchorsContract> {
+export async function fetchStoreAnchors(): Promise<ApiSchemas["StoreAnchorsContract"]> {
   try {
-    return await requestJson("/api/scene/anchors", StoreAnchorsContractSchema);
+    return unwrapApiResult(await apiClient.GET("/api/scene/anchors"));
   } catch {
-    return requestJson("/scene/store_anchors.json", StoreAnchorsContractSchema);
+    const response = await fetch("/scene/store_anchors.json");
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status} ${response.statusText}`);
+    }
+    const raw: unknown = await response.json();
+    if (!isStoreAnchorsContract(raw)) {
+      throw new Error("Invalid fallback store_anchors.json contract");
+    }
+    return raw;
   }
 }
 
 export async function postStoreEvent(
-  payload: StoreEventPayload,
-): Promise<EventIngestResult> {
-  return requestJson(
-    "/api/events",
-    EventIngestResultSchema,
-    buildPostInit(payload),
+  payload: ApiSchemas["StoreEventPayload"],
+): Promise<ApiSchemas["EventIngestResponse"]> {
+  return unwrapApiResult(
+    await apiClient.POST("/api/events", {
+      body: payload,
+    }),
   );
 }
 
 export async function postReviewAlert(
   alertId: string,
-  request: AlertReviewRequest,
-): Promise<ReconciliationAlert> {
-  return requestJson(
-    `/api/alerts/${encodeURIComponent(alertId)}/review`,
-    ReconciliationAlertSchema,
-    buildPostInit(request),
+  request: ApiSchemas["AlertReviewRequest"],
+): Promise<ApiSchemas["ReconciliationAlert"]> {
+  return unwrapApiResult(
+    await apiClient.POST("/api/alerts/{alert_id}/review", {
+      params: { path: { alert_id: alertId } },
+      body: request,
+    }),
   );
 }
 
-export async function postCompleteRestock(
+export async function postDispatchRestock(
   skuId: string,
-  request: RestockCompleteRequest,
-): Promise<EventIngestResult> {
-  return requestJson(
-    `/api/tasks/${encodeURIComponent(skuId)}/restock`,
-    EventIngestResultSchema,
-    buildPostInit(request),
+  request: ApiSchemas["RestockDispatchRequest"],
+): Promise<ApiSchemas["RestockDispatchResponse"]> {
+  return unwrapApiResult(
+    await apiClient.POST("/api/tasks/{sku_id}/dispatch", {
+      params: { path: { sku_id: skuId } },
+      body: request,
+    }),
+  );
+}
+
+export async function postCancelRestockDispatch(
+  skuId: string,
+  request: ApiSchemas["RestockDispatchRequest"],
+): Promise<ApiSchemas["RestockDispatchResponse"]> {
+  return unwrapApiResult(
+    await apiClient.POST("/api/tasks/{sku_id}/cancel-dispatch", {
+      params: { path: { sku_id: skuId } },
+      body: request,
+    }),
   );
 }
 
 export async function postResetScenario(
-  scenarioId: ScenarioId,
-): Promise<ScenarioResetResult> {
-  return requestJson(
-    `/api/scenarios/${encodeURIComponent(scenarioId)}/reset`,
-    ScenarioResetResultSchema,
-    { method: "POST" },
+  scenarioId: ApiSchemas["ScenarioId"],
+): Promise<ApiSchemas["ScenarioResetResponse"]> {
+  return unwrapApiResult(
+    await apiClient.POST("/api/scenarios/{scenario_id}/reset", {
+      params: { path: { scenario_id: scenarioId } },
+    }),
   );
 }
 
 export async function postSimulateRush(
-  scenarioId: ScenarioId,
-): Promise<RushSimulationResult> {
-  return requestJson(
-    `/api/scenarios/${encodeURIComponent(scenarioId)}/simulate-rush`,
-    RushSimulationResultSchema,
-    { method: "POST" },
+  scenarioId: ApiSchemas["ScenarioId"],
+): Promise<ApiSchemas["RushSimulationResponse"]> {
+  return unwrapApiResult(
+    await apiClient.POST("/api/scenarios/{scenario_id}/simulate-rush", {
+      params: { path: { scenario_id: scenarioId } },
+    }),
+  );
+}
+
+export async function fetchMetricsHistory(
+  scenarioId: ApiSchemas["ScenarioId"],
+): Promise<ApiSchemas["MetricsHistoryPoint"][]> {
+  return unwrapApiResult(
+    await apiClient.GET("/api/metrics/history", {
+      params: { query: { scenario_id: scenarioId } },
+    }),
+  );
+}
+
+export async function fetchStoreSettings(
+  scenarioId: ApiSchemas["ScenarioId"],
+): Promise<ApiSchemas["StoreSettings"]> {
+  return unwrapApiResult(
+    await apiClient.GET("/api/settings", {
+      params: { query: { scenario_id: scenarioId } },
+    }),
+  );
+}
+
+export async function updateStoreSettings(
+  payload: ApiSchemas["UpdateStoreSettingsRequest"],
+): Promise<ApiSchemas["StoreSettings"]> {
+  return unwrapApiResult(
+    await apiClient.PUT("/api/settings", {
+      body: payload,
+    }),
+  );
+}
+
+export async function fetchOperatorSession(): Promise<ApiSchemas["OperatorSession"]> {
+  return unwrapApiResult(await apiClient.GET("/api/session"));
+}
+
+export async function updateOperatorSession(
+  payload: ApiSchemas["UpdateSessionRequest"],
+): Promise<ApiSchemas["OperatorSession"]> {
+  return unwrapApiResult(
+    await apiClient.PUT("/api/session", {
+      body: payload,
+    }),
   );
 }

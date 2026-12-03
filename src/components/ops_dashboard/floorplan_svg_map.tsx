@@ -5,7 +5,7 @@ import type {
   RestockTask,
   SkuInventoryState,
   StoreAnchorsContract,
-} from "../../gen/contracts";
+} from "../../services/api_client";
 import {
   FLOORPLAN_HEIGHT,
   FLOORPLAN_WIDTH,

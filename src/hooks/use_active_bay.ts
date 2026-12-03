@@ -4,7 +4,7 @@ import type {
   CameraAnchor,
   ProductSpec,
   SkuInventoryState,
-} from "../gen/contracts";
+} from "../services/api_client";
 import { useGoodStockStore } from "../lib/ws_store";
 
 export type BaySkuEntry = {

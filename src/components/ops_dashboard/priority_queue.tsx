@@ -8,7 +8,8 @@ export function PriorityQueue(): ReactElement {
   const selectedTaskId = useGoodStockStore((state) => state.selectedTaskId);
   const pendingAction = useGoodStockStore((state) => state.pendingAction);
   const selectTask = useGoodStockStore((state) => state.selectTask);
-  const completeRestock = useGoodStockStore((state) => state.completeRestock);
+  const dispatchRestock = useGoodStockStore((state) => state.dispatchRestock);
+  const cancelDispatch = useGoodStockStore((state) => state.cancelDispatch);
 
   return (
     <section
@@ -41,9 +42,13 @@ export function PriorityQueue(): ReactElement {
               key={task.task_id}
               task={task}
               isSelected={selectedTaskId === task.task_id}
-              isRestocking={pendingAction === `restock:${task.sku_id}`}
+              isLoading={
+                pendingAction === `dispatch:${task.sku_id}` ||
+                pendingAction === `cancel:${task.sku_id}`
+              }
               onSelect={selectTask}
-              onRestock={(skuId) => void completeRestock(skuId)}
+              onDispatch={(skuId) => void dispatchRestock(skuId)}
+              onCancelDispatch={(skuId) => void cancelDispatch(skuId)}
             />
           ))}
         </ul>

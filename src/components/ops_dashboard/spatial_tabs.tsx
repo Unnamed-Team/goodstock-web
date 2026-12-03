@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import { Box, Camera, Map as MapIcon } from "lucide-react";
-import type { SpatialTabId } from "../../context/ops_ui_context";
+import type { SpatialTabId } from "../../stores/ops_ui_store";
 
 type SpatialTabsProps = {
   activeTab: SpatialTabId;

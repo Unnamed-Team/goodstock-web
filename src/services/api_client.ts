@@ -1,0 +1,93 @@
+import createClient from "openapi-fetch";
+import type { components, paths } from "../gen/openapi";
+
+export type ApiSchemas = components["schemas"];
+export type ApiError = ApiSchemas["ApiErrorResponse"];
+export type ApiValidationError = ApiSchemas["HTTPValidationError"];
+
+export type ABMetrics = ApiSchemas["ABMetrics"];
+export type AlertKind = ApiSchemas["AlertKind"];
+export type AlertReviewRequest = ApiSchemas["AlertReviewRequest"];
+export type AlertStatus = ApiSchemas["AlertStatus"];
+export type AssignmentStatus = ApiSchemas["AssignmentStatus"];
+export type BayAnchor = ApiSchemas["BayAnchor"];
+export type CameraAnchor = ApiSchemas["CameraAnchor"];
+export type HealthResponse = ApiSchemas["HealthResponse"];
+export type HumanResolutionAction = ApiSchemas["HumanResolutionAction"];
+export type MetricsHistoryPoint = ApiSchemas["MetricsHistoryPoint"];
+export type OperatorRole = ApiSchemas["OperatorRole"];
+export type OperatorSession = ApiSchemas["OperatorSession"];
+export type ProductSpec = ApiSchemas["ProductSpec"];
+export type ReconciliationAlert = ApiSchemas["ReconciliationAlert"];
+export type RestockDispatchRequest = ApiSchemas["RestockDispatchRequest"];
+export type RestockDispatchResponse = ApiSchemas["RestockDispatchResponse"];
+export type RestockTask = ApiSchemas["RestockTask"];
+export type ScenarioId = ApiSchemas["ScenarioId"];
+export type SkuInventoryState = ApiSchemas["SkuInventoryState"];
+export type StoreAnchorsContract = ApiSchemas["StoreAnchorsContract"];
+export type StoreEventPayload = ApiSchemas["StoreEventPayload"];
+export type StoreSettings = ApiSchemas["StoreSettings"];
+export type UpdateSessionRequest = ApiSchemas["UpdateSessionRequest"];
+export type UpdateStoreSettingsRequest = ApiSchemas["UpdateStoreSettingsRequest"];
+export type UrgencyLevel = ApiSchemas["UrgencyLevel"];
+export type Vec3 = ApiSchemas["Vec3"];
+export type WsEnvelope = ApiSchemas["WsEnvelope"];
+export type WsInboundTelemetry = ApiSchemas["WsInboundTelemetry"];
+
+export class GoodStockApiError extends Error {
+  public readonly status: number;
+  public readonly errorCode: string;
+  public readonly details?: ApiError["details"];
+
+  constructor(
+    status: number,
+    errorCode: string,
+    message: string,
+    details?: ApiError["details"],
+  ) {
+    super(message);
+    this.name = "GoodStockApiError";
+    this.status = status;
+    this.errorCode = errorCode;
+    this.details = details;
+  }
+}
+
+export const apiClient = createClient<paths>({ baseUrl: "" });
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function parseApiError(error: unknown, response: Response): GoodStockApiError {
+  if (isRecord(error)) {
+    if (typeof error.error_code === "string" && typeof error.message === "string") {
+      const details = isRecord(error.details)
+        ? (error.details as ApiError["details"])
+        : undefined;
+      return new GoodStockApiError(response.status, error.error_code, error.message, details);
+    }
+    if (Array.isArray(error.detail) && error.detail.length > 0) {
+      const firstIssue = error.detail[0];
+      if (isRecord(firstIssue) && typeof firstIssue.msg === "string") {
+        return new GoodStockApiError(response.status, "VALIDATION_ERROR", firstIssue.msg);
+      }
+    }
+  }
+  return new GoodStockApiError(
+    response.status,
+    "HTTP_ERROR",
+    `HTTP ${response.status} ${response.statusText}`,
+  );
+}
+
+export function unwrapApiResult<T>(result: {
+  data?: T;
+  error?: unknown;
+  response: Response;
+}): T {
+  if (result.data !== undefined) {
+    return result.data;
+  }
+  throw parseApiError(result.error, result.response);
+}

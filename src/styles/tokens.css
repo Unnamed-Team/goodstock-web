@@ -1,0 +1,45 @@
+@theme {
+  --font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  color-scheme: light dark;
+  accent-color: var(--brand-green);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+
+  --brand-green: #22c55e;
+  --brand-green-ink: #09090b;
+  --brand-green-border: #16a34a;
+
+  --surface-canvas: light-dark(#fafafa, #09090b);
+  --surface-panel: light-dark(#ffffff, #111113);
+  --surface-elevated: light-dark(#f4f4f5, #18181b);
+  --surface-sunken: light-dark(#e4e4e7, #050506);
+
+  --border-subtle: light-dark(#e4e4e7, #27272a);
+  --border-strong: light-dark(#a1a1aa, #52525b);
+
+  --ink-primary: light-dark(#09090b, #fafafa);
+  --ink-secondary: light-dark(#52525b, #a1a1aa);
+  --ink-muted: light-dark(#71717a, #71717a);
+
+  --accent-primary: light-dark(#09090b, #fafafa);
+  --accent-primary-ink: light-dark(#ffffff, #09090b);
+
+  --brand-green-text: light-dark(#15803d, #22c55e);
+  --signal-critical: light-dark(#dc2626, #f87171);
+  --signal-amber: light-dark(#b45309, #fbbf24);
+
+  --scrollbar-track: light-dark(#f4f4f5, #111113);
+  --scrollbar-thumb: light-dark(#a1a1aa, #52525b);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}

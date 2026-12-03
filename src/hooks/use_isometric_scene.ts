@@ -1,15 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { RefObject } from "react";
 import * as THREE from "three";
-import { createEnvironment } from "../../prototypes/environment-3d/src/environment";
+import { createEnvironment } from "../scene3d";
 import type {
   BayStatus,
   EnvironmentHandle,
   EnvironmentProduct,
-} from "../../prototypes/environment-3d/src/environment";
+} from "../scene3d";
+import type { AssignmentStatus } from "../services/api_client";
 import { useGoodStockStore } from "../lib/ws_store";
 import { scaleShelfUnits, selectRepresentativeBays } from "../services/spatial_projection";
 import type { BayMappingEntry } from "../services/spatial_projection";
+import { StoreActorsManager } from "../services/store_actors";
 
 type UseIsometricSceneResult = {
   containerRef: RefObject<HTMLDivElement | null>;
@@ -27,16 +29,27 @@ export function useIsometricScene(): UseIsometricSceneResult {
   const alerts = useGoodStockStore((state) => state.alerts);
   const selectedTaskId = useGoodStockStore((state) => state.selectedTaskId);
   const selectedBayId = useGoodStockStore((state) => state.selectedBayId);
+  const lastShelfDrop = useGoodStockStore((state) => state.lastShelfDrop);
   const selectBay = useGoodStockStore((state) => state.selectBay);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const environmentRef = useRef<EnvironmentHandle | null>(null);
+  const actorsRef = useRef<StoreActorsManager | null>(null);
+  const lastDropSeqRef = useRef<number>(0);
   const [webglError, setWebglError] = useState<string | null>(null);
 
   const representativeBays = useMemo(
     (): BayMappingEntry[] => selectRepresentativeBays(products),
     [products],
   );
+
+  const bayIdToRepSku = useMemo((): Map<string, string> => {
+    const map = new Map<string, string>();
+    for (const entry of representativeBays) {
+      map.set(entry.bayId, entry.product.sku_id);
+    }
+    return map;
+  }, [representativeBays]);
 
   const catalogSignature = useMemo(
     (): string => representativeBays.map((entry) => entry.product.sku_id).join("|"),
@@ -67,6 +80,7 @@ export function useIsometricScene(): UseIsometricSceneResult {
     }
 
     let handle: EnvironmentHandle | null = null;
+    let actors: StoreActorsManager | null = null;
     let domElement: HTMLCanvasElement | null = null;
     let pointerDownPos: { x: number; y: number } | null = null;
     const raycaster = new THREE.Raycaster();
@@ -132,7 +146,9 @@ export function useIsometricScene(): UseIsometricSceneResult {
         storeName: "Tienda",
       });
       handle.mount(container);
+      actors = new StoreActorsManager(handle);
       environmentRef.current = handle;
+      actorsRef.current = actors;
       domElement = handle.getDomElement();
       if (domElement !== null) {
         domElement.addEventListener("pointerdown", handlePointerDown);
@@ -146,6 +162,7 @@ export function useIsometricScene(): UseIsometricSceneResult {
           : "No fue posible inicializar el contexto WebGL.";
       setWebglError(message);
       environmentRef.current = null;
+      actorsRef.current = null;
     }
 
     return (): void => {
@@ -153,11 +170,17 @@ export function useIsometricScene(): UseIsometricSceneResult {
         domElement.removeEventListener("pointerdown", handlePointerDown);
         domElement.removeEventListener("pointerup", handlePointerUp);
       }
+      if (actors !== null) {
+        actors.dispose();
+      }
       if (handle !== null) {
         handle.dispose();
       }
       if (environmentRef.current === handle) {
         environmentRef.current = null;
+      }
+      if (actorsRef.current === actors) {
+        actorsRef.current = null;
       }
     };
   }, [catalogSignature, representativeBays, selectBay]);
@@ -232,7 +255,49 @@ export function useIsometricScene(): UseIsometricSceneResult {
     handle.setHighlightedBay(activeSku);
     const anchors = handle.getAnchors();
     handle.setCameraTarget(activeSku !== null ? (anchors[activeSku] ?? null) : null);
-  }, [alerts, inventoryBySku, representativeBays, selectedBayId, selectedTaskId, tasks]);
+
+    const actors = actorsRef.current;
+    if (actors !== null) {
+      const dispatchesByRepSku = new Map<string, AssignmentStatus>();
+      for (const task of tasks) {
+        if (task.assignment_status === "IDLE") {
+          continue;
+        }
+        const repSku = bayIdToRepSku.get(task.bay_id);
+        if (repSku === undefined) {
+          continue;
+        }
+        const prev = dispatchesByRepSku.get(repSku);
+        if (prev !== "RESTOCKING") {
+          dispatchesByRepSku.set(repSku, task.assignment_status);
+        }
+      }
+      actors.syncDispatchedTasks(
+        Array.from(dispatchesByRepSku.entries()).map(([skuId, status]) => ({
+          skuId,
+          status,
+        })),
+        anchors,
+      );
+
+      if (lastShelfDrop !== null && lastShelfDrop.seq > lastDropSeqRef.current) {
+        lastDropSeqRef.current = lastShelfDrop.seq;
+        const dropRepSku = bayIdToRepSku.get(lastShelfDrop.bayId);
+        if (dropRepSku !== undefined) {
+          actors.notifyShelfDrop(dropRepSku, anchors);
+        }
+      }
+    }
+  }, [
+    alerts,
+    bayIdToRepSku,
+    inventoryBySku,
+    lastShelfDrop,
+    representativeBays,
+    selectedBayId,
+    selectedTaskId,
+    tasks,
+  ]);
 
   return {
     containerRef,

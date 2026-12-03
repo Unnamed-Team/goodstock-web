@@ -1,6 +1,35 @@
 import { decode, encode } from "@msgpack/msgpack";
-import { WsEnvelopeSchema } from "../gen/contracts";
-import type { ScenarioId, WsEnvelope, WsInboundTelemetry } from "../gen/contracts";
+import type { ScenarioId, WsEnvelope, WsInboundTelemetry } from "./api_client";
+
+const VALID_FRAME_TYPES = new Set<string>([
+  "STATE_SNAPSHOT",
+  "INVENTORY_UPDATED",
+  "ALERT_UPDATED",
+  "SCENARIO_RESET",
+  "EVENT_ACK",
+]);
+
+const VALID_SCENARIOS = new Set<string>(["sim_lider", "live_camera"]);
+
+function isWsEnvelope(value: unknown): value is WsEnvelope {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+  const candidate = value as Record<string, unknown>;
+  return (
+    typeof candidate.frame_type === "string" &&
+    VALID_FRAME_TYPES.has(candidate.frame_type) &&
+    typeof candidate.scenario_id === "string" &&
+    VALID_SCENARIOS.has(candidate.scenario_id) &&
+    typeof candidate.seq === "number" &&
+    typeof candidate.sent_at_ms === "number" &&
+    Array.isArray(candidate.inventory) &&
+    Array.isArray(candidate.tasks) &&
+    Array.isArray(candidate.alerts) &&
+    typeof candidate.metrics === "object" &&
+    candidate.metrics !== null
+  );
+}
 
 export type WsConnectionState = "connecting" | "live" | "reconnecting" | "offline";
 
@@ -80,11 +109,10 @@ export class GoodStockWsClient {
       }
       try {
         const decoded: unknown = decode(new Uint8Array(event.data));
-        const parsed = WsEnvelopeSchema.safeParse(decoded);
-        if (!parsed.success) {
+        if (!isWsEnvelope(decoded)) {
           return;
         }
-        this.handlers.onEnvelope(parsed.data);
+        this.handlers.onEnvelope(decoded);
       } catch {
         return;
       }

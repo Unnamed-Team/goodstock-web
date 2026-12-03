@@ -1,6 +1,6 @@
 import { useId } from "react";
 import type { ChangeEvent, ReactElement, RefObject, SyntheticEvent } from "react";
-import type { ReconciliationAlert } from "../../gen/contracts";
+import type { ReconciliationAlert } from "../../services/api_client";
 import { ALERT_KIND_LABELS } from "./alert_card";
 
 type AlertReviewDialogProps = {

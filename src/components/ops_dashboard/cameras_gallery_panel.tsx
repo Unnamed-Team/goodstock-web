@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import type { CameraAnchor } from "../../gen/contracts";
+import type { CameraAnchor } from "../../services/api_client";
 import { cleanCameraLabel } from "../../services/spatial_projection";
 
 type CamerasGalleryPanelProps = {

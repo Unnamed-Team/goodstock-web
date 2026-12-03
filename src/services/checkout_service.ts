@@ -1,33 +1,24 @@
-import { CheckoutResponseSchema } from "../gen/contracts";
-import type {
-  AcceptSubstituteRequest,
-  CheckoutRequest,
-  CheckoutResponse,
-} from "../gen/contracts";
-import {
-  AcceptSubstituteResultSchema,
-  buildPostInit,
-  requestJson,
-} from "./http_client";
-import type { AcceptSubstituteResult } from "./http_client";
+import type { ApiSchemas } from "./api_client";
+import { apiClient, unwrapApiResult } from "./api_client";
 
 export async function postCheckout(
-  request: CheckoutRequest,
+  request: ApiSchemas["CheckoutRequest"],
   idempotencyKey: string,
-): Promise<CheckoutResponse> {
-  return requestJson(
-    "/api/orders/checkout",
-    CheckoutResponseSchema,
-    buildPostInit(request, { "Idempotency-Key": idempotencyKey }),
+): Promise<ApiSchemas["CheckoutResponse"]> {
+  return unwrapApiResult(
+    await apiClient.POST("/api/orders/checkout", {
+      params: { header: { "Idempotency-Key": idempotencyKey } },
+      body: request,
+    }),
   );
 }
 
 export async function postAcceptSubstitute(
-  request: AcceptSubstituteRequest,
-): Promise<AcceptSubstituteResult> {
-  return requestJson(
-    "/api/orders/substitute",
-    AcceptSubstituteResultSchema,
-    buildPostInit(request),
+  request: ApiSchemas["AcceptSubstituteRequest"],
+): Promise<ApiSchemas["AcceptSubstituteResponse"]> {
+  return unwrapApiResult(
+    await apiClient.POST("/api/orders/substitute", {
+      body: request,
+    }),
   );
 }

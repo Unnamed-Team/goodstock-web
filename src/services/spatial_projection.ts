@@ -1,11 +1,11 @@
-import type { EnvironmentProduct } from "../../prototypes/environment-3d/src/environment";
+import type { EnvironmentProduct } from "../scene3d";
 import type {
   ProductSpec,
   RestockTask,
   SkuInventoryState,
   StoreAnchorsContract,
   Vec3,
-} from "../gen/contracts";
+} from "./api_client";
 
 export type ProjectedPoint = {
   x: number;

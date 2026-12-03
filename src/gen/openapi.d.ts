@@ -1,0 +1,914 @@
+export type components = {
+  schemas: {
+    ABMetrics: {
+      "scenario_id": components["schemas"]["ScenarioId"];
+      "erp_blind_stockouts": number;
+      "erp_lost_revenue_clp": number;
+      "goodstock_rescued_sales": number;
+      "goodstock_rescued_revenue_clp": number;
+      "prevented_online_oversells": number;
+      "completed_restocks": number;
+      "engine_latency_ms": number;
+    };
+    AcceptSubstituteRequest: {
+      "scenario_id": components["schemas"]["ScenarioId"];
+      "order_id": string;
+      "original_sku_id": string;
+      "substitute_sku_id": string;
+      "quantity": number;
+      "discounted_price_clp": number;
+    };
+    AcceptSubstituteResponse: {
+      "order_id": string;
+      "scenario_id": components["schemas"]["ScenarioId"];
+      "substitute_sku_id": string;
+      "reserved_qty": number;
+      "saved_revenue_clp": number;
+      "seq": number;
+    };
+    AlertKind: "UNRECONCILED_REMOVAL_WINDOW" | "LOW_CONFIDENCE_VISION" | "PHANTOM_STOCK_DETECTED";
+    AlertReviewRequest: {
+      "scenario_id": components["schemas"]["ScenarioId"];
+      "action": components["schemas"]["HumanResolutionAction"];
+      "note"?: string;
+    };
+    AlertStatus: "PENDING_REVIEW" | "APPROVED_ADJUSTMENT" | "RETURNED_TO_SHELF" | "DISMISSED";
+    ApiErrorResponse: {
+      "error_code": string;
+      "message": string;
+      "details": Record<string, string | number>;
+    };
+    AssignmentStatus: "IDLE" | "DISPATCHED" | "RESTOCKING";
+    BackroomOrigin: {
+      "x": number;
+      "y": number;
+      "z": number;
+      "label": string;
+    };
+    BayAnchor: {
+      "bay_id": string;
+      "aisle": string;
+      "camera_id": string;
+      "sku_ids": string[];
+      "bounds_min": components["schemas"]["Vec3"];
+      "bounds_max": components["schemas"]["Vec3"];
+      "camera_focus": components["schemas"]["Vec3"];
+      "route_waypoints": components["schemas"]["Vec3"][];
+    };
+    CameraAnchor: {
+      "camera_id": string;
+      "label": string;
+      "position": components["schemas"]["Vec3"];
+      "look_at": components["schemas"]["Vec3"];
+      "reference_frame_url": string;
+    };
+    CartLineItem: {
+      "sku_id": string;
+      "quantity": number;
+    };
+    CatalogContract: {
+      "store_id": string;
+      "store_name": string;
+      "currency": string;
+      "reconciliation_window_seconds": number;
+      "low_confidence_threshold": number;
+      "products": components["schemas"]["ProductSpec"][];
+      "causal_links": components["schemas"]["CausalLink"][];
+    };
+    CausalLink: {
+      "trigger_sku_id": string;
+      "dependent_sku_id": string;
+      "drop_probability": number;
+      "rationale": string;
+    };
+    CheckoutLineResult: {
+      "sku_id": string;
+      "requested_qty": number;
+      "reserved_qty": number;
+      "status": "RESERVED" | "RESCUE_OFFERED" | "OUT_OF_STOCK";
+      "rescue_offer": components["schemas"]["RescueOffer"] | null;
+    };
+    CheckoutRequest: {
+      "scenario_id": components["schemas"]["ScenarioId"];
+      "items": components["schemas"]["CartLineItem"][];
+    };
+    CheckoutResponse: {
+      "order_id": string;
+      "scenario_id": components["schemas"]["ScenarioId"];
+      "approved": boolean;
+      "results": components["schemas"]["CheckoutLineResult"][];
+      "inventory_seq": number;
+    };
+    EventIngestResponse: {
+      "event_id": string;
+      "deduplicated": boolean;
+      "scenario_id": components["schemas"]["ScenarioId"];
+      "seq": number;
+      "state": components["schemas"]["SkuInventoryState"];
+      "generated_alert": components["schemas"]["ReconciliationAlert"] | null;
+    };
+    EventType: "SHELF_REMOVAL" | "SHELF_RETURN" | "POS_SALE" | "ORDER_RESERVED" | "ORDER_DELIVERED" | "ORDER_CANCELLED" | "RESTOCK_COMPLETED" | "SHELF_REPLENISH" | "HUMAN_ADJUSTMENT" | "PHANTOM_INJECTED";
+    HTTPValidationError: {
+      "detail": components["schemas"]["ValidationError"][];
+    };
+    HealthResponse: {
+      "status": "ok";
+      "scenarios": components["schemas"]["ScenarioId"][];
+      "uptime_ms": number;
+    };
+    HumanResolutionAction: "APPROVE_ADJUSTMENT" | "MARK_RETURNED" | "DISMISS";
+    MetricsHistoryPoint: {
+      "scenario_id": components["schemas"]["ScenarioId"];
+      "seq": number;
+      "ts_ms": number;
+      "erp_blind_stockouts": number;
+      "erp_lost_revenue_clp": number;
+      "goodstock_rescued_revenue_clp": number;
+      "completed_restocks": number;
+      "total_cbar_clp": number;
+    };
+    OperatorRole: "SUPERVISOR" | "RESTOCKER";
+    OperatorSession: {
+      "session_id": string;
+      "operator_name": string;
+      "role": components["schemas"]["OperatorRole"];
+      "store_name": string;
+      "active": boolean;
+      "updated_at_ms": number;
+    };
+    ProductSpec: {
+      "sku_id": string;
+      "name": string;
+      "brand": string;
+      "category": string;
+      "price_clp": number;
+      "unit_margin_clp": number;
+      "shelf_capacity": number;
+      "initial_stock": number;
+      "bay_id": string;
+      "aisle": string;
+      "aisle_distance_m": number;
+      "restock_seconds": number;
+      "hourly_velocity": number;
+      "substitute_sku_ids": string[];
+      "image_slug": string;
+    };
+    ReconciliationAlert: {
+      "alert_id": string;
+      "scenario_id": components["schemas"]["ScenarioId"];
+      "sku_id": string;
+      "product_name": string;
+      "bay_id": string;
+      "alert_kind": components["schemas"]["AlertKind"];
+      "status": components["schemas"]["AlertStatus"];
+      "quantity": number;
+      "confidence": number;
+      "message": string;
+      "created_at_ms": number;
+      "resolved_at_ms": number | null;
+      "resolution_note": string | null;
+    };
+    RescueOffer: {
+      "original_sku_id": string;
+      "substitute_sku_id": string;
+      "substitute_name": string;
+      "original_price_clp": number;
+      "discounted_price_clp": number;
+      "discount_pct": number;
+      "reason": string;
+      "source": components["schemas"]["RescueSource"];
+      "latency_ms": number;
+    };
+    RescueSource: "gemini_flash" | "groq_fast" | "deterministic_ram";
+    RestockDispatchRequest: {
+      "scenario_id": components["schemas"]["ScenarioId"];
+    };
+    RestockDispatchResponse: {
+      "scenario_id": components["schemas"]["ScenarioId"];
+      "sku_id": string;
+      "assignment_status": components["schemas"]["AssignmentStatus"];
+      "seq": number;
+    };
+    RestockTask: {
+      "task_id": string;
+      "scenario_id": components["schemas"]["ScenarioId"];
+      "sku_id": string;
+      "product_name": string;
+      "bay_id": string;
+      "aisle": string;
+      "camera_id": string;
+      "priority_rank": number;
+      "urgency": components["schemas"]["UrgencyLevel"];
+      "units_to_restock": number;
+      "observed_shelf_stock": number;
+      "shelf_capacity": number;
+      "backroom_stock": number;
+      "pending_removals": number;
+      "store_total_stock": number;
+      "assignment_status": components["schemas"]["AssignmentStatus"];
+      "dispatched_at_ms": number | null;
+      "estimated_cart_stock": number;
+      "stockout_probability": number;
+      "direct_loss_clp": number;
+      "cascade_loss_clp": number;
+      "total_cbar_clp": number;
+      "affected_companion_skus": string[];
+      "aisle_distance_m": number;
+      "transport_weight": number;
+    };
+    RushSimulationResponse: {
+      "scenario_id": components["schemas"]["ScenarioId"];
+      "events_applied": number;
+      "seq": number;
+      "top_task_sku_id": string | null;
+    };
+    ScenarioId: "sim_lider" | "live_camera";
+    ScenarioResetResponse: {
+      "scenario_id": components["schemas"]["ScenarioId"];
+      "seq": number;
+      "sku_count": number;
+    };
+    SkuInventoryState: {
+      "scenario_id": components["schemas"]["ScenarioId"];
+      "sku_id": string;
+      "erp_stock": number;
+      "accounting_stock": number;
+      "observed_shelf_stock": number;
+      "pending_removals": number;
+      "backroom_stock": number;
+      "active_reservations": number;
+      "available_online": number;
+      "estimated_cart_stock": number;
+      "stockout_probability": number;
+      "updated_at_ms": number;
+    };
+    StoreAnchorsContract: {
+      "scene_id": string;
+      "spz_asset_url": string;
+      "backroom_origin": components["schemas"]["BackroomOrigin"];
+      "cameras": components["schemas"]["CameraAnchor"][];
+      "bays": components["schemas"]["BayAnchor"][];
+    };
+    StoreEventPayload: {
+      "event_id": string;
+      "scenario_id": components["schemas"]["ScenarioId"];
+      "sku_id": string;
+      "event_type": components["schemas"]["EventType"];
+      "quantity": number;
+      "confidence"?: number;
+      "camera_id"?: string | null;
+      "reservation_id"?: string | null;
+      "timestamp_ms"?: number | null;
+    };
+    StoreSettings: {
+      "scenario_id": components["schemas"]["ScenarioId"];
+      "reconciliation_window_seconds": number;
+      "low_confidence_threshold": number;
+      "shopper_sim_enabled": boolean;
+      "updated_at_ms": number;
+    };
+    UpdateSessionRequest: {
+      "operator_name": string;
+      "role": components["schemas"]["OperatorRole"];
+      "store_name": string;
+      "active"?: boolean;
+    };
+    UpdateStoreSettingsRequest: {
+      "scenario_id": components["schemas"]["ScenarioId"];
+      "reconciliation_window_seconds": number;
+      "low_confidence_threshold": number;
+      "shopper_sim_enabled": boolean;
+    };
+    UrgencyLevel: "CRITICAL" | "HIGH" | "MEDIUM" | "LOW";
+    ValidationError: {
+      "loc": (string | number)[];
+      "msg": string;
+      "type": string;
+      "input": unknown;
+      "ctx": Record<string, unknown>;
+    };
+    Vec3: {
+      "x": number;
+      "y": number;
+      "z": number;
+    };
+    WsEnvelope: {
+      "frame_type": components["schemas"]["WsFrameType"];
+      "scenario_id": components["schemas"]["ScenarioId"];
+      "seq": number;
+      "sent_at_ms": number;
+      "inventory": components["schemas"]["SkuInventoryState"][];
+      "tasks": components["schemas"]["RestockTask"][];
+      "alerts": components["schemas"]["ReconciliationAlert"][];
+      "metrics": components["schemas"]["ABMetrics"];
+      "ack_event_id": string | null;
+    };
+    WsFrameType: "STATE_SNAPSHOT" | "INVENTORY_UPDATED" | "ALERT_UPDATED" | "SCENARIO_RESET" | "EVENT_ACK";
+    WsInboundTelemetry: {
+      "kind": "INGEST_EVENT" | "PING" | "REQUEST_SNAPSHOT";
+      "scenario_id": components["schemas"]["ScenarioId"];
+      "last_seq"?: number;
+      "event"?: components["schemas"]["StoreEventPayload"] | null;
+    };
+  };
+};
+
+export type paths = {
+  "/api/health": {
+    get: operations["get_health"];
+  };
+  "/api/products": {
+    get: operations["list_products"];
+  };
+  "/api/inventory": {
+    get: operations["list_inventory"];
+  };
+  "/api/tasks": {
+    get: operations["list_restock_tasks"];
+  };
+  "/api/alerts": {
+    get: operations["list_reconciliation_alerts"];
+  };
+  "/api/metrics": {
+    get: operations["get_ab_metrics"];
+  };
+  "/api/scene/anchors": {
+    get: operations["get_scene_anchors"];
+  };
+  "/api/events": {
+    post: operations["ingest_store_event"];
+  };
+  "/api/orders/checkout": {
+    post: operations["checkout_order"];
+  };
+  "/api/orders/substitute": {
+    post: operations["accept_order_substitute"];
+  };
+  "/api/alerts/{alert_id}/review": {
+    post: operations["review_reconciliation_alert"];
+  };
+  "/api/tasks/{sku_id}/dispatch": {
+    post: operations["dispatch_restock_task"];
+  };
+  "/api/tasks/{sku_id}/cancel-dispatch": {
+    post: operations["cancel_restock_dispatch"];
+  };
+  "/api/scenarios/{scenario_id}/reset": {
+    post: operations["reset_scenario"];
+  };
+  "/api/scenarios/{scenario_id}/simulate-rush": {
+    post: operations["simulate_rush_scenario"];
+  };
+  "/api/metrics/history": {
+    get: operations["list_metrics_history"];
+  };
+  "/api/settings": {
+    get: operations["get_store_settings"];
+    put: operations["update_store_settings"];
+  };
+  "/api/session": {
+    get: operations["get_operator_session"];
+    put: operations["update_operator_session"];
+  };
+};
+
+export type operations = {
+  get_health: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        content: {
+          "application/json": components["schemas"]["HealthResponse"];
+        };
+      };
+    };
+  };
+  list_products: {
+    parameters: {
+      query?: {
+        "scenario_id"?: components["schemas"]["ScenarioId"];
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        content: {
+          "application/json": components["schemas"]["ProductSpec"][];
+        };
+      };
+      422: {
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_inventory: {
+    parameters: {
+      query?: {
+        "scenario_id"?: components["schemas"]["ScenarioId"];
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        content: {
+          "application/json": components["schemas"]["SkuInventoryState"][];
+        };
+      };
+      404: {
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
+        };
+      };
+      422: {
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_restock_tasks: {
+    parameters: {
+      query?: {
+        "scenario_id"?: components["schemas"]["ScenarioId"];
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        content: {
+          "application/json": components["schemas"]["RestockTask"][];
+        };
+      };
+      422: {
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_reconciliation_alerts: {
+    parameters: {
+      query?: {
+        "scenario_id"?: components["schemas"]["ScenarioId"];
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        content: {
+          "application/json": components["schemas"]["ReconciliationAlert"][];
+        };
+      };
+      404: {
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
+        };
+      };
+      422: {
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_ab_metrics: {
+    parameters: {
+      query?: {
+        "scenario_id"?: components["schemas"]["ScenarioId"];
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        content: {
+          "application/json": components["schemas"]["ABMetrics"];
+        };
+      };
+      404: {
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
+        };
+      };
+      422: {
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_scene_anchors: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        content: {
+          "application/json": components["schemas"]["StoreAnchorsContract"];
+        };
+      };
+    };
+  };
+  ingest_store_event: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["StoreEventPayload"];
+      };
+    };
+    responses: {
+      200: {
+        content: {
+          "application/json": components["schemas"]["EventIngestResponse"];
+        };
+      };
+      404: {
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
+        };
+      };
+      422: {
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
+        };
+      };
+    };
+  };
+  checkout_order: {
+    parameters: {
+      query?: never;
+      header?: {
+        "Idempotency-Key"?: string | null;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CheckoutRequest"];
+      };
+    };
+    responses: {
+      200: {
+        content: {
+          "application/json": components["schemas"]["CheckoutResponse"];
+        };
+      };
+      404: {
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
+        };
+      };
+      422: {
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
+        };
+      };
+    };
+  };
+  accept_order_substitute: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AcceptSubstituteRequest"];
+      };
+    };
+    responses: {
+      200: {
+        content: {
+          "application/json": components["schemas"]["AcceptSubstituteResponse"];
+        };
+      };
+      404: {
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
+        };
+      };
+      422: {
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
+        };
+      };
+    };
+  };
+  review_reconciliation_alert: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        "alert_id": string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AlertReviewRequest"];
+      };
+    };
+    responses: {
+      200: {
+        content: {
+          "application/json": components["schemas"]["ReconciliationAlert"];
+        };
+      };
+      404: {
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
+        };
+      };
+      409: {
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
+        };
+      };
+      422: {
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
+        };
+      };
+    };
+  };
+  dispatch_restock_task: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        "sku_id": string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RestockDispatchRequest"];
+      };
+    };
+    responses: {
+      200: {
+        content: {
+          "application/json": components["schemas"]["RestockDispatchResponse"];
+        };
+      };
+      404: {
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
+        };
+      };
+      422: {
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  cancel_restock_dispatch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        "sku_id": string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RestockDispatchRequest"];
+      };
+    };
+    responses: {
+      200: {
+        content: {
+          "application/json": components["schemas"]["RestockDispatchResponse"];
+        };
+      };
+      404: {
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
+        };
+      };
+      422: {
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  reset_scenario: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        "scenario_id": components["schemas"]["ScenarioId"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        content: {
+          "application/json": components["schemas"]["ScenarioResetResponse"];
+        };
+      };
+      404: {
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
+        };
+      };
+      422: {
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  simulate_rush_scenario: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        "scenario_id": components["schemas"]["ScenarioId"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        content: {
+          "application/json": components["schemas"]["RushSimulationResponse"];
+        };
+      };
+      404: {
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
+        };
+      };
+      422: {
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_metrics_history: {
+    parameters: {
+      query?: {
+        "scenario_id"?: components["schemas"]["ScenarioId"];
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        content: {
+          "application/json": components["schemas"]["MetricsHistoryPoint"][];
+        };
+      };
+      404: {
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
+        };
+      };
+      422: {
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_store_settings: {
+    parameters: {
+      query?: {
+        "scenario_id"?: components["schemas"]["ScenarioId"];
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        content: {
+          "application/json": components["schemas"]["StoreSettings"];
+        };
+      };
+      404: {
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
+        };
+      };
+      422: {
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_store_settings: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateStoreSettingsRequest"];
+      };
+    };
+    responses: {
+      200: {
+        content: {
+          "application/json": components["schemas"]["StoreSettings"];
+        };
+      };
+      404: {
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
+        };
+      };
+      422: {
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_operator_session: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        content: {
+          "application/json": components["schemas"]["OperatorSession"];
+        };
+      };
+    };
+  };
+  update_operator_session: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateSessionRequest"];
+      };
+    };
+    responses: {
+      200: {
+        content: {
+          "application/json": components["schemas"]["OperatorSession"];
+        };
+      };
+      422: {
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+};

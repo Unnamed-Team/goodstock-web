@@ -1,32 +1,52 @@
 import { create } from "zustand";
 import type {
   ABMetrics,
+  HealthResponse,
   HumanResolutionAction,
+  MetricsHistoryPoint,
+  OperatorSession,
   ProductSpec,
   ReconciliationAlert,
   RestockTask,
   ScenarioId,
   SkuInventoryState,
   StoreAnchorsContract,
+  StoreSettings,
+  UpdateSessionRequest,
+  UpdateStoreSettingsRequest,
   WsEnvelope,
-} from "../gen/contracts";
+} from "../services/api_client";
+import { GoodStockApiError } from "../services/api_client";
 import {
   fetchAlerts,
+  fetchApiHealth,
   fetchCatalogProducts,
   fetchInventory,
   fetchMetrics,
+  fetchMetricsHistory,
+  fetchOperatorSession,
   fetchStoreAnchors,
+  fetchStoreSettings,
   fetchTasks,
-  postCompleteRestock,
+  postCancelRestockDispatch,
+  postDispatchRestock,
   postResetScenario,
   postReviewAlert,
   postSimulateRush,
   postStoreEvent,
+  updateOperatorSession,
+  updateStoreSettings,
 } from "../services/operations_service";
 import { GoodStockWsClient } from "../services/ws_client";
 import type { WsConnectionState } from "../services/ws_client";
 
 export type ConnectionStatus = WsConnectionState;
+
+export type ShelfDropPulse = {
+  seq: number;
+  bayId: string;
+  skuId: string;
+};
 
 export type GoodStockStoreState = {
   scenarioId: ScenarioId;
@@ -39,8 +59,13 @@ export type GoodStockStoreState = {
   tasks: RestockTask[];
   alerts: ReconciliationAlert[];
   metrics: ABMetrics | null;
+  metricsHistory: MetricsHistoryPoint[];
+  settings: StoreSettings | null;
+  operatorSession: OperatorSession | null;
+  apiHealth: HealthResponse | null;
   selectedTaskId: string | null;
   selectedBayId: string | null;
+  lastShelfDrop: ShelfDropPulse | null;
   pendingAction: string | null;
   errorBanner: string | null;
   initialize: (scenarioId?: ScenarioId) => Promise<void>;
@@ -48,7 +73,8 @@ export type GoodStockStoreState = {
   switchScenario: (nextScenario: ScenarioId) => Promise<void>;
   selectTask: (taskId: string | null) => void;
   selectBay: (bayId: string | null) => void;
-  completeRestock: (skuId: string, quantity?: number) => Promise<void>;
+  dispatchRestock: (skuId: string) => Promise<void>;
+  cancelDispatch: (skuId: string) => Promise<void>;
   reviewAlert: (
     alertId: string,
     action: HumanResolutionAction,
@@ -57,6 +83,10 @@ export type GoodStockStoreState = {
   triggerRushHour: () => Promise<void>;
   injectPhantomStock: (skuId?: string) => Promise<void>;
   resetScenario: () => Promise<void>;
+  refreshMetricsHistory: () => Promise<void>;
+  refreshApiHealth: () => Promise<void>;
+  saveSettings: (request: UpdateStoreSettingsRequest) => Promise<void>;
+  saveSession: (request: UpdateSessionRequest) => Promise<void>;
   clearError: () => void;
 };
 
@@ -81,6 +111,9 @@ function indexInventory(
 }
 
 function formatError(error: unknown): string {
+  if (error instanceof GoodStockApiError) {
+    return `[${error.errorCode}] ${error.message}`;
+  }
   if (error instanceof Error && error.message.length > 0) {
     return error.message;
   }
@@ -108,19 +141,66 @@ export const useGoodStockStore = create<GoodStockStoreState>((set, get) => {
         wsClient.sendSnapshotRequest(envelope.scenario_id, currentSeq);
       }
 
+      const nextInventoryMap = indexInventory(envelope.inventory);
+      let detectedDrop: ShelfDropPulse | null = currentState.lastShelfDrop;
+      if (envelope.frame_type === "INVENTORY_UPDATED") {
+        for (const nextItem of envelope.inventory) {
+          const prevItem = currentState.inventoryBySku[nextItem.sku_id];
+          if (
+            prevItem !== undefined &&
+            nextItem.observed_shelf_stock < prevItem.observed_shelf_stock
+          ) {
+            const product = currentState.productsBySku[nextItem.sku_id];
+            if (product !== undefined) {
+              detectedDrop = {
+                seq: envelope.seq,
+                bayId: product.bay_id,
+                skuId: nextItem.sku_id,
+              };
+              break;
+            }
+          }
+        }
+      } else if (envelope.frame_type === "SCENARIO_RESET") {
+        detectedDrop = null;
+      }
+
       const nextSelectedTaskId =
         currentState.selectedTaskId !== null &&
         envelope.tasks.some((task) => task.task_id === currentState.selectedTaskId)
           ? currentState.selectedTaskId
           : null;
 
+      const nextTotalCbar = envelope.tasks.reduce((sum, task) => sum + task.total_cbar_clp, 0);
+      const nextHistory =
+        envelope.frame_type === "SCENARIO_RESET"
+          ? []
+          : envelope.seq > currentState.lastSeq
+            ? [
+                ...currentState.metricsHistory,
+                {
+                  scenario_id: envelope.scenario_id,
+                  seq: envelope.seq,
+                  ts_ms: envelope.sent_at_ms,
+                  erp_blind_stockouts: envelope.metrics.erp_blind_stockouts,
+                  erp_lost_revenue_clp: envelope.metrics.erp_lost_revenue_clp,
+                  goodstock_rescued_revenue_clp:
+                    envelope.metrics.goodstock_rescued_revenue_clp,
+                  completed_restocks: envelope.metrics.completed_restocks,
+                  total_cbar_clp: nextTotalCbar,
+                },
+              ].slice(-60)
+            : currentState.metricsHistory;
+
       set({
         lastSeq: envelope.seq,
-        inventoryBySku: indexInventory(envelope.inventory),
+        inventoryBySku: nextInventoryMap,
         tasks: envelope.tasks,
         alerts: envelope.alerts,
         metrics: envelope.metrics,
+        metricsHistory: nextHistory,
         selectedTaskId: nextSelectedTaskId,
+        lastShelfDrop: detectedDrop,
         connectionStatus: "live",
       });
     },
@@ -137,8 +217,13 @@ export const useGoodStockStore = create<GoodStockStoreState>((set, get) => {
     tasks: [],
     alerts: [],
     metrics: null,
+    metricsHistory: [],
+    settings: null,
+    operatorSession: null,
+    apiHealth: null,
     selectedTaskId: null,
     selectedBayId: null,
+    lastShelfDrop: null,
     pendingAction: null,
     errorBanner: null,
 
@@ -154,17 +239,31 @@ export const useGoodStockStore = create<GoodStockStoreState>((set, get) => {
 
       try {
         const existingAnchors = get().anchors;
-        const [products, inventory, tasks, alerts, metrics, anchors] =
-          await Promise.all([
-            fetchCatalogProducts(targetScenario),
-            fetchInventory(targetScenario),
-            fetchTasks(targetScenario),
-            fetchAlerts(targetScenario),
-            fetchMetrics(targetScenario),
-            existingAnchors !== null
-              ? Promise.resolve(existingAnchors)
-              : fetchStoreAnchors(),
-          ]);
+        const [
+          products,
+          inventory,
+          tasks,
+          alerts,
+          metrics,
+          anchors,
+          metricsHistory,
+          settings,
+          operatorSession,
+          apiHealth,
+        ] = await Promise.all([
+          fetchCatalogProducts(targetScenario),
+          fetchInventory(targetScenario),
+          fetchTasks(targetScenario),
+          fetchAlerts(targetScenario),
+          fetchMetrics(targetScenario),
+          existingAnchors !== null
+            ? Promise.resolve(existingAnchors)
+            : fetchStoreAnchors(),
+          fetchMetricsHistory(targetScenario),
+          fetchStoreSettings(targetScenario),
+          fetchOperatorSession(),
+          fetchApiHealth(),
+        ]);
 
         if (epoch !== wsClient.getEpoch()) {
           return;
@@ -178,6 +277,10 @@ export const useGoodStockStore = create<GoodStockStoreState>((set, get) => {
           tasks,
           alerts,
           metrics,
+          metricsHistory,
+          settings,
+          operatorSession,
+          apiHealth,
         });
       } catch (error: unknown) {
         if (epoch !== wsClient.getEpoch()) {
@@ -207,6 +310,7 @@ export const useGoodStockStore = create<GoodStockStoreState>((set, get) => {
         metrics: null,
         selectedTaskId: null,
         selectedBayId: null,
+        lastShelfDrop: null,
         errorBanner: null,
         connectionStatus: "connecting",
       });
@@ -231,12 +335,24 @@ export const useGoodStockStore = create<GoodStockStoreState>((set, get) => {
       set({ selectedBayId: bayId });
     },
 
-    completeRestock: async (skuId: string, quantity?: number): Promise<void> => {
-      set({ pendingAction: `restock:${skuId}`, errorBanner: null });
+    dispatchRestock: async (skuId: string): Promise<void> => {
+      set({ pendingAction: `dispatch:${skuId}`, errorBanner: null });
       try {
-        await postCompleteRestock(skuId, {
+        await postDispatchRestock(skuId, {
           scenario_id: get().scenarioId,
-          quantity: quantity ?? null,
+        });
+      } catch (error: unknown) {
+        set({ errorBanner: formatError(error) });
+      } finally {
+        set({ pendingAction: null });
+      }
+    },
+
+    cancelDispatch: async (skuId: string): Promise<void> => {
+      set({ pendingAction: `cancel:${skuId}`, errorBanner: null });
+      try {
+        await postCancelRestockDispatch(skuId, {
+          scenario_id: get().scenarioId,
         });
       } catch (error: unknown) {
         set({ errorBanner: formatError(error) });
@@ -301,7 +417,54 @@ export const useGoodStockStore = create<GoodStockStoreState>((set, get) => {
       set({ pendingAction: "reset_scenario", errorBanner: null });
       try {
         await postResetScenario(get().scenarioId);
-        set({ selectedTaskId: null, selectedBayId: null });
+        set({
+          selectedTaskId: null,
+          selectedBayId: null,
+          lastShelfDrop: null,
+          metricsHistory: [],
+        });
+      } catch (error: unknown) {
+        set({ errorBanner: formatError(error) });
+      } finally {
+        set({ pendingAction: null });
+      }
+    },
+
+    refreshMetricsHistory: async (): Promise<void> => {
+      try {
+        const metricsHistory = await fetchMetricsHistory(get().scenarioId);
+        set({ metricsHistory });
+      } catch (error: unknown) {
+        set({ errorBanner: formatError(error) });
+      }
+    },
+
+    refreshApiHealth: async (): Promise<void> => {
+      try {
+        const apiHealth = await fetchApiHealth();
+        set({ apiHealth });
+      } catch (error: unknown) {
+        set({ errorBanner: formatError(error) });
+      }
+    },
+
+    saveSettings: async (request: UpdateStoreSettingsRequest): Promise<void> => {
+      set({ pendingAction: "save_settings", errorBanner: null });
+      try {
+        const settings = await updateStoreSettings(request);
+        set({ settings });
+      } catch (error: unknown) {
+        set({ errorBanner: formatError(error) });
+      } finally {
+        set({ pendingAction: null });
+      }
+    },
+
+    saveSession: async (request: UpdateSessionRequest): Promise<void> => {
+      set({ pendingAction: "save_session", errorBanner: null });
+      try {
+        const operatorSession = await updateOperatorSession(request);
+        set({ operatorSession });
       } catch (error: unknown) {
         set({ errorBanner: formatError(error) });
       } finally {
