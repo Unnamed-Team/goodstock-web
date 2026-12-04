@@ -125,6 +125,7 @@ export type components = {
       "status": "ok";
       "scenarios": components["schemas"]["ScenarioId"][];
       "uptime_ms": number;
+      "live_camera_connected": boolean;
     };
     HumanResolutionAction: "APPROVE_ADJUSTMENT" | "MARK_RETURNED" | "DISMISS";
     MetricsHistoryPoint: {

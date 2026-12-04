@@ -1,6 +1,13 @@
 "use client";
 
-import { useCallback, useState, type FormEvent, type ReactElement } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useState,
+  type FormEvent,
+  type ReactElement,
+} from "react";
 import {
   Activity,
   Camera,
@@ -120,8 +127,15 @@ export function ConfiguracionPage(): ReactElement {
 
   const { dialogRef, openDialog, handleDialogClose } =
     useNativeDialog(handleConfirmReset);
+  const liveCameraTooltipId = useId();
+
+  useEffect(() => {
+    void refreshApiHealth();
+  }, [refreshApiHealth]);
 
   const isBusy = pendingAction !== null;
+  const liveCameraConnected = apiHealth?.live_camera_connected ?? false;
+  const liveCameraBlocked = !liveCameraConnected && scenarioId !== "live_camera";
   const automaticTrafficEnabled =
     settings?.scenario_id === "sim_lider" && settings.shopper_sim_enabled;
 
@@ -139,6 +153,9 @@ export function ConfiguracionPage(): ReactElement {
 
   const handleScenarioSwitch = (target: ScenarioId): void => {
     if (target === scenarioId || isBusy) {
+      return;
+    }
+    if (target === "live_camera" && !liveCameraConnected) {
       return;
     }
     void switchScenario(target);
@@ -203,19 +220,34 @@ export function ConfiguracionPage(): ReactElement {
             >
               Sala principal
             </button>
-            <button
-              type="button"
-              disabled={isBusy}
-              onClick={() => handleScenarioSwitch("live_camera")}
-              className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2.5 font-medium transition-colors ${
-                scenarioId === "live_camera"
-                  ? "border-[var(--brand-green-border)] bg-[var(--brand-green)]/12 text-[var(--ink-primary)]"
-                  : "border-[var(--border-subtle)] bg-[var(--surface-canvas)] text-[var(--ink-secondary)]"
-              }`}
-            >
-              <Camera className="size-3.5" />
-              <span>Cámara en vivo</span>
-            </button>
+            <div className="group relative">
+              <button
+                type="button"
+                disabled={isBusy}
+                aria-disabled={liveCameraBlocked || undefined}
+                aria-describedby={liveCameraBlocked ? liveCameraTooltipId : undefined}
+                onClick={() => handleScenarioSwitch("live_camera")}
+                className={`inline-flex w-full items-center gap-2 rounded-lg border px-3 py-2.5 text-left font-medium transition-colors ${
+                  scenarioId === "live_camera"
+                    ? "cursor-pointer border-[var(--brand-green-border)] bg-[var(--brand-green)]/12 text-[var(--ink-primary)]"
+                    : liveCameraBlocked
+                      ? "cursor-default border-[var(--border-subtle)] bg-[var(--surface-canvas)] text-[var(--ink-muted)] opacity-50"
+                      : "cursor-pointer border-[var(--border-subtle)] bg-[var(--surface-canvas)] text-[var(--ink-secondary)]"
+                }`}
+              >
+                <Camera className="size-3.5 shrink-0" />
+                <span>Cámara en vivo</span>
+              </button>
+              {liveCameraBlocked ? (
+                <span
+                  id={liveCameraTooltipId}
+                  role="tooltip"
+                  className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 hidden w-max max-w-56 -translate-x-1/2 rounded-md border border-[var(--border-strong)] bg-[var(--surface-panel)] px-2.5 py-1.5 text-center text-[11px] font-medium text-[var(--ink-secondary)] opacity-0 shadow-md transition-opacity [@media(hover:hover)_and_(pointer:fine)]:md:block [@media(hover:hover)_and_(pointer:fine)]:md:group-hover:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:md:group-focus-within:opacity-100"
+                >
+                  Señal de cámara no disponible en este momento.
+                </span>
+              ) : null}
+            </div>
           </div>
         </section>
 
