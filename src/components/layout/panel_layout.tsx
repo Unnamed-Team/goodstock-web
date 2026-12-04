@@ -3,7 +3,6 @@ import {
   AlertTriangle,
   BarChart3,
   Boxes,
-  ExternalLink,
   PackageCheck,
   PanelLeftClose,
   PanelLeftOpen,
@@ -78,7 +77,7 @@ export function PanelLayout(): ReactElement {
     },
   ];
 
-  const scenarioLabel = scenarioId === "sim_lider" ? "Simulación" : "Cámara en vivo";
+  const scenarioLabel = scenarioId === "sim_lider" ? "Datos simulados" : "Cámara en vivo";
   const statusDotClass =
     connectionStatus === "live"
       ? "bg-[var(--brand-green)]"
@@ -202,14 +201,12 @@ export function PanelLayout(): ReactElement {
 
           <Link
             to={APP_ROUTES.tienda}
-            title={sidebarCollapsed ? "Ir a Tienda" : undefined}
-            className="flex items-center justify-between gap-2 rounded-lg border border-transparent px-2.5 py-2 text-sm font-medium text-[var(--ink-secondary)] transition-colors hover:bg-[var(--surface-elevated)] hover:text-[var(--ink-primary)]"
+            aria-label="Comprar en tienda 3D"
+            title={sidebarCollapsed ? "Comprar en tienda 3D" : undefined}
+            className="flex min-h-11 items-center gap-2.5 rounded-lg border border-transparent px-2.5 py-2 text-sm font-medium text-[var(--ink-secondary)] transition-colors hover:bg-[var(--surface-elevated)] hover:text-[var(--ink-primary)]"
           >
-            <span className="flex items-center gap-2.5">
-              <ShoppingBag className="size-4 shrink-0 text-[var(--brand-green-text)]" />
-              {!sidebarCollapsed ? <span>Vista Tienda</span> : null}
-            </span>
-            {!sidebarCollapsed ? <ExternalLink className="size-3.5 shrink-0" /> : null}
+            <ShoppingBag aria-hidden="true" className="size-4 shrink-0 text-[var(--brand-green-text)]" />
+            {!sidebarCollapsed ? <span>Comprar en tienda 3D</span> : null}
           </Link>
 
           <NavLink

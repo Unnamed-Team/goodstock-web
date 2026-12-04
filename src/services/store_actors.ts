@@ -173,7 +173,7 @@ function advanceAlongQueue(
 
 export class StoreActorsManager {
   private readonly group = new THREE.Group();
-  private readonly handle: EnvironmentHandle;
+  private readonly shopperGroup = new THREE.Group();
   private readonly shoppers: ShopperAgent[] = [];
   private readonly workers = new Map<string, WorkerAgent>();
   private readonly disposeFromScene: () => void;
@@ -182,14 +182,15 @@ export class StoreActorsManager {
   private browseCursor = 0;
 
   constructor(handle: EnvironmentHandle) {
-    this.handle = handle;
     this.disposeFromScene = handle.addToScene(this.group);
+    this.shopperGroup.visible = false;
+    this.group.add(this.shopperGroup);
 
     for (let idx = 0; idx < SHOPPER_SHIRTS.length; idx++) {
       const start = BROWSE_SPOTS[idx % BROWSE_SPOTS.length] ?? { x: 2.0, z: 2.4 };
       const shirt = SHOPPER_SHIRTS[idx] ?? "#3D7DCA";
       const mesh = buildPersonMesh(shirt, "shopper", start);
-      this.group.add(mesh.root);
+      this.shopperGroup.add(mesh.root);
       this.shoppers.push({
         mesh,
         queue: [],
@@ -202,6 +203,10 @@ export class StoreActorsManager {
     }
 
     this.disposeFrameListener = handle.onFrame((dt) => this.update(dt));
+  }
+
+  public setShoppersActive(active: boolean): void {
+    this.shopperGroup.visible = active;
   }
 
   public syncDispatchedTasks(
@@ -265,7 +270,7 @@ export class StoreActorsManager {
 
   public notifyShelfDrop(skuId: string, anchorsBySku: Record<string, Vec3>): void {
     const anchor = anchorsBySku[skuId];
-    if (anchor === undefined || this.shoppers.length === 0) {
+    if (!this.shopperGroup.visible || anchor === undefined || this.shoppers.length === 0) {
       return;
     }
     const shopper = this.shoppers[this.shopperCursor % this.shoppers.length];
@@ -289,8 +294,7 @@ export class StoreActorsManager {
     this.workers.clear();
   }
 
-  private update(dt: number): void {
-    void this.handle;
+  private updateShoppers(dt: number): void {
     for (const shopper of this.shoppers) {
       if (shopper.queue.length === 0) {
         shopper.pauseSeconds -= dt;
@@ -315,6 +319,10 @@ export class StoreActorsManager {
       shopper.phase = next.phase;
       shopper.swing = next.swing;
     }
+  }
+
+  private update(dt: number): void {
+    if (this.shopperGroup.visible) this.updateShoppers(dt);
 
     for (const [skuId, worker] of Array.from(this.workers.entries())) {
       const faceShelfYaw = !worker.returning && worker.queue.length === 0 ? Math.PI : null;

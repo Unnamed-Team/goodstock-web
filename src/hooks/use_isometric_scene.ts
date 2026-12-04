@@ -12,6 +12,7 @@ import { useGoodStockStore } from "../lib/ws_store";
 import { scaleShelfUnits, selectRepresentativeBays } from "../services/spatial_projection";
 import type { BayMappingEntry } from "../services/spatial_projection";
 import { StoreActorsManager } from "../services/store_actors";
+import { SIMULATOR_SCENARIO } from "../stores/store_simulator";
 
 type UseIsometricSceneResult = {
   containerRef: RefObject<HTMLDivElement | null>;
@@ -30,6 +31,11 @@ export function useIsometricScene(): UseIsometricSceneResult {
   const selectedTaskId = useGoodStockStore((state) => state.selectedTaskId);
   const selectedBayId = useGoodStockStore((state) => state.selectedBayId);
   const lastShelfDrop = useGoodStockStore((state) => state.lastShelfDrop);
+  const shoppersActive = useGoodStockStore((state) =>
+    state.scenarioId === SIMULATOR_SCENARIO &&
+    state.settings?.scenario_id === SIMULATOR_SCENARIO &&
+    state.settings.shopper_sim_enabled,
+  );
   const selectBay = useGoodStockStore((state) => state.selectBay);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -258,6 +264,7 @@ export function useIsometricScene(): UseIsometricSceneResult {
 
     const actors = actorsRef.current;
     if (actors !== null) {
+      actors.setShoppersActive(shoppersActive);
       const dispatchesByRepSku = new Map<string, AssignmentStatus>();
       for (const task of tasks) {
         if (task.assignment_status === "IDLE") {
@@ -293,6 +300,7 @@ export function useIsometricScene(): UseIsometricSceneResult {
     bayIdToRepSku,
     inventoryBySku,
     lastShelfDrop,
+    shoppersActive,
     representativeBays,
     selectedBayId,
     selectedTaskId,

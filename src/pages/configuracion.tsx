@@ -1,10 +1,13 @@
 import { useCallback, useState, type FormEvent, type ReactElement } from "react";
 import { Activity, Camera, Flame, Ghost, Monitor, Moon, RotateCcw, Save, Sun } from "lucide-react";
+import { Link } from "react-router";
 import { ConfirmDialog } from "../components/ui/confirm_dialog";
 import { useNativeDialog } from "../hooks/use_native_dialog";
 import { useGoodStockStore } from "../lib/ws_store";
+import { APP_ROUTES } from "../routes_config";
 import type { ScenarioId, StoreSettings } from "../services/api_client";
 import { useOpsUiStore } from "../stores/ops_ui_store";
+import { SIMULATOR_SCENARIO } from "../stores/store_simulator";
 
 type SettingsFormProps = {
   settings: StoreSettings;
@@ -12,7 +15,6 @@ type SettingsFormProps = {
   onSave: (
     reconciliationWindowSeconds: number,
     lowConfidenceThreshold: number,
-    shopperSimEnabled: boolean,
   ) => Promise<void>;
 };
 
@@ -23,13 +25,12 @@ function StoreSettingsForm({ settings, isBusy, onSave }: SettingsFormProps): Rea
   const [confidenceThreshold, setConfidenceThreshold] = useState(
     String(settings.low_confidence_threshold),
   );
-  const [shopperSimEnabled, setShopperSimEnabled] = useState(settings.shopper_sim_enabled);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
     const parsedWindow = Math.min(3600, Math.max(5, Number(windowSeconds) || 60));
     const parsedConfidence = Math.min(0.99, Math.max(0.05, Number(confidenceThreshold) || 0.6));
-    void onSave(parsedWindow, parsedConfidence, shopperSimEnabled);
+    void onSave(parsedWindow, parsedConfidence);
   };
 
   return (
@@ -64,23 +65,6 @@ function StoreSettingsForm({ settings, isBusy, onSave }: SettingsFormProps): Rea
           />
         </label>
       </div>
-
-      <label className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-canvas)] px-3.5 py-2.5 text-xs">
-        <div>
-          <p className="font-medium text-[var(--ink-primary)]">
-            Simulación de clientes comprando en sala
-          </p>
-          <p className="text-[var(--ink-muted)]">
-            Genera extracciones, compras POS y devoluciones en el escenario simulado.
-          </p>
-        </div>
-        <input
-          type="checkbox"
-          checked={shopperSimEnabled}
-          onChange={(event) => setShopperSimEnabled(event.target.checked)}
-          className="size-4 accent-[var(--brand-green)]"
-        />
-      </label>
 
       <div className="flex justify-end">
         <button
@@ -283,17 +267,22 @@ export function ConfiguracionPage(): ReactElement {
             key={`${settings.scenario_id}:${settings.updated_at_ms}`}
             settings={settings}
             isBusy={isBusy}
-            onSave={(reconciliationWindowSeconds, lowConfidenceThreshold, shopperSimEnabled) =>
+            onSave={(reconciliationWindowSeconds, lowConfidenceThreshold) =>
               saveSettings({
                 scenario_id: scenarioId,
                 reconciliation_window_seconds: reconciliationWindowSeconds,
                 low_confidence_threshold: lowConfidenceThreshold,
-                shopper_sim_enabled: shopperSimEnabled,
+                shopper_sim_enabled: settings.shopper_sim_enabled,
               })
             }
           />
         ) : (
           <p className="text-xs text-[var(--ink-muted)]">Cargando configuración de escenario...</p>
+        )}
+        {scenarioId === SIMULATOR_SCENARIO && (
+          <Link to={APP_ROUTES.reposiciones} className="w-fit text-sm font-medium underline">
+            Controlar las compras automáticas en Reposiciones
+          </Link>
         )}
       </section>
 
