@@ -39,6 +39,7 @@ import {
 } from "../services/operations_service";
 import { GoodStockWsClient } from "../services/ws_client";
 import type { WsConnectionState } from "../services/ws_client";
+import { SIMULATOR_SCENARIO, useStoreSimulator } from "../stores/store_simulator";
 
 export type ConnectionStatus = WsConnectionState;
 
@@ -163,6 +164,9 @@ export const useGoodStockStore = create<GoodStockStoreState>((set, get) => {
         }
       } else if (envelope.frame_type === "SCENARIO_RESET") {
         detectedDrop = null;
+        if (envelope.scenario_id === SIMULATOR_SCENARIO) {
+          useStoreSimulator.getState().reset();
+        }
       }
 
       const nextSelectedTaskId =

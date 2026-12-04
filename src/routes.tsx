@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 import { createBrowserRouter, Navigate, Outlet, type RouteObject } from "react-router";
 import { PanelLayout } from "./components/layout/panel_layout";
+import { useOperationsSession } from "./hooks/use_operations_session";
 import { AlertasPage } from "./pages/alertas";
 import { ConfiguracionPage } from "./pages/configuracion";
 import { EstadisticasPage } from "./pages/estadisticas";
@@ -13,6 +14,7 @@ import { APP_ROUTES } from "./routes_config";
 export { APP_ROUTES };
 
 function RootLayout(): ReactElement {
+  useOperationsSession();
   return <Outlet />;
 }
 

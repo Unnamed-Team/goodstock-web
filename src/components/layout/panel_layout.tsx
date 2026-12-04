@@ -14,7 +14,6 @@ import {
   X,
 } from "lucide-react";
 import { Link, NavLink, Outlet } from "react-router";
-import { useOperationsSession } from "../../hooks/use_operations_session";
 import { useGoodStockStore } from "../../lib/ws_store";
 import { APP_ROUTES } from "../../routes_config";
 import { useOpsUiStore } from "../../stores/ops_ui_store";
@@ -28,8 +27,6 @@ type NavItem = {
 };
 
 export function PanelLayout(): ReactElement {
-  useOperationsSession();
-
   const sidebarCollapsed = useOpsUiStore((state) => state.sidebarCollapsed);
   const toggleSidebar = useOpsUiStore((state) => state.toggleSidebar);
 

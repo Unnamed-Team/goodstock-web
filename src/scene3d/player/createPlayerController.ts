@@ -60,6 +60,9 @@ export function createPlayerController(
     if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) {
       return;
     }
+    if (event.code === 'Space' && target?.closest('button, a')) {
+      return;
+    }
     if (isMovementKey(event.code)) {
       event.preventDefault();
       pressed.add(event.code);
