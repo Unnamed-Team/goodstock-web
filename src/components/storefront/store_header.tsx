@@ -2,12 +2,9 @@ import { useEffect, useId, useRef, useState, type ReactElement } from "react";
 import {
   Check,
   ChevronDown,
-  MapPin,
   Search,
   ShoppingCart,
-  Store,
   Tag,
-  Truck,
   UserCircle2,
   X,
 } from "lucide-react";
@@ -20,12 +17,10 @@ export type StoreHeaderProps = {
   selectedCategory: string | null;
   dealsOnly: boolean;
   searchQuery: string;
-  fulfillmentMode: "pickup" | "delivery";
   cartCount: number;
   onSelectCategory: (cat: string | null) => void;
   onToggleDeals: () => void;
   onSearchChange: (q: string) => void;
-  onFulfillmentChange: (m: "pickup" | "delivery") => void;
   onGoHome: () => void;
 };
 
@@ -35,12 +30,10 @@ export function StoreHeader({
   selectedCategory,
   dealsOnly,
   searchQuery,
-  fulfillmentMode,
   cartCount,
   onSelectCategory,
   onToggleDeals,
   onSearchChange,
-  onFulfillmentChange,
   onGoHome,
 }: StoreHeaderProps): ReactElement {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -87,53 +80,6 @@ export function StoreHeader({
 
   return (
     <header className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--surface-panel)]/95 backdrop-blur-md">
-      <div className="border-b border-[var(--border-subtle)] bg-[var(--surface-sunken)]">
-        <div className="mx-auto flex max-w-[90rem] flex-wrap items-center justify-between gap-2 px-4 py-1.5 text-xs sm:px-6">
-          <div className="flex items-center gap-1.5 text-[var(--ink-secondary)]">
-            <MapPin
-              aria-hidden="true"
-              className="size-3.5 shrink-0 text-[var(--cuadra-accent)]"
-            />
-            <span className="font-medium text-[var(--ink-primary)]">
-              {storeName} · Sucursal Centro
-            </span>
-          </div>
-
-          <div
-            role="group"
-            aria-label="Modalidad de entrega"
-            className="inline-flex items-center rounded-full border border-[var(--border-subtle)] bg-[var(--surface-panel)] p-0.5"
-          >
-            <button
-              type="button"
-              aria-pressed={fulfillmentMode === "pickup"}
-              onClick={() => onFulfillmentChange("pickup")}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors ${
-                fulfillmentMode === "pickup"
-                  ? "bg-[var(--ink-primary)] text-[var(--surface-panel)]"
-                  : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
-              }`}
-            >
-              <Store aria-hidden="true" className="size-3" />
-              <span>Retiro en tienda</span>
-            </button>
-            <button
-              type="button"
-              aria-pressed={fulfillmentMode === "delivery"}
-              onClick={() => onFulfillmentChange("delivery")}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors ${
-                fulfillmentMode === "delivery"
-                  ? "bg-[var(--ink-primary)] text-[var(--surface-panel)]"
-                  : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
-              }`}
-            >
-              <Truck aria-hidden="true" className="size-3" />
-              <span>Despacho</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
       <div className="mx-auto flex max-w-[90rem] flex-wrap items-center gap-3 px-4 py-3 sm:px-6 lg:flex-nowrap lg:gap-4">
         <div className="flex items-center gap-3 sm:gap-4">
           <button

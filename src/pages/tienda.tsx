@@ -39,7 +39,6 @@ export function TiendaPage(): ReactElement {
 
   const addItem = useStorefrontStore((state) => state.addItem);
   const setQuantity = useStorefrontStore((state) => state.setQuantity);
-  const setFulfillmentMode = useStorefrontStore((state) => state.setFulfillmentMode);
   const setSelectedCategory = useStorefrontStore((state) => state.setSelectedCategory);
   const setSearchQuery = useStorefrontStore((state) => state.setSearchQuery);
   const setDealsOnly = useStorefrontStore((state) => state.setDealsOnly);
@@ -179,7 +178,6 @@ export function TiendaPage(): ReactElement {
         selectedCategory={selectedCategory}
         dealsOnly={dealsOnly}
         searchQuery={searchQuery}
-        fulfillmentMode={fulfillmentMode}
         cartCount={cartCount}
         onSelectCategory={(cat) => {
           setDealsOnly(false);
@@ -190,7 +188,6 @@ export function TiendaPage(): ReactElement {
           setDealsOnly(!dealsOnly);
         }}
         onSearchChange={setSearchQuery}
-        onFulfillmentChange={setFulfillmentMode}
         onGoHome={handleGoHome}
       />
 

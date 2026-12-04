@@ -7,7 +7,6 @@ import {
   Minus,
   Plus,
   ShoppingCart,
-  Store,
   Trash2,
   Truck,
   X,
@@ -30,7 +29,6 @@ export function TiendaCarritoPage(): ReactElement {
   const inventoryBySku = useGoodStockStore((state) => state.inventoryBySku);
 
   const items = useStorefrontStore((state) => state.items);
-  const fulfillmentMode = useStorefrontStore((state) => state.fulfillmentMode);
   const selectedCategory = useStorefrontStore((state) => state.selectedCategory);
   const searchQuery = useStorefrontStore((state) => state.searchQuery);
   const dealsOnly = useStorefrontStore((state) => state.dealsOnly);
@@ -42,7 +40,6 @@ export function TiendaCarritoPage(): ReactElement {
   const setQuantity = useStorefrontStore((state) => state.setQuantity);
   const removeItem = useStorefrontStore((state) => state.removeItem);
   const clearCart = useStorefrontStore((state) => state.clearCart);
-  const setFulfillmentMode = useStorefrontStore((state) => state.setFulfillmentMode);
   const setSelectedCategory = useStorefrontStore((state) => state.setSelectedCategory);
   const setSearchQuery = useStorefrontStore((state) => state.setSearchQuery);
   const setDealsOnly = useStorefrontStore((state) => state.setDealsOnly);
@@ -83,7 +80,6 @@ export function TiendaCarritoPage(): ReactElement {
         selectedCategory={selectedCategory}
         dealsOnly={dealsOnly}
         searchQuery={searchQuery}
-        fulfillmentMode={fulfillmentMode}
         cartCount={cartCount}
         onSelectCategory={(cat) => {
           setDealsOnly(false);
@@ -101,7 +97,6 @@ export function TiendaCarritoPage(): ReactElement {
             void navigate(APP_ROUTES.tienda);
           }
         }}
-        onFulfillmentChange={setFulfillmentMode}
         onGoHome={() => {
           setSelectedCategory(null);
           setSearchQuery("");
@@ -144,10 +139,7 @@ export function TiendaCarritoPage(): ReactElement {
                     Pedido confirmado
                   </h2>
                   <p className="font-mono text-xs text-[var(--ink-secondary)]">
-                    Orden #{lastOrder.order_id} ·{" "}
-                    {fulfillmentMode === "pickup"
-                      ? "Retiro en Sucursal Centro"
-                      : "Despacho a domicilio"}
+                    Orden #{lastOrder.order_id} · Despacho a domicilio
                   </p>
                 </div>
               </div>
@@ -248,15 +240,9 @@ export function TiendaCarritoPage(): ReactElement {
             >
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-3">
                 <div className="flex items-center gap-2">
-                  {fulfillmentMode === "pickup" ? (
-                    <Store aria-hidden="true" className="size-4 text-[var(--cuadra-accent)]" />
-                  ) : (
-                    <Truck aria-hidden="true" className="size-4 text-[var(--cuadra-accent)]" />
-                  )}
+                  <Truck aria-hidden="true" className="size-4 text-[var(--cuadra-accent)]" />
                   <h2 className="text-sm font-semibold text-[var(--ink-primary)]">
-                    {fulfillmentMode === "pickup"
-                      ? "Retiro en tienda · Sucursal Centro"
-                      : "Despacho a domicilio · Hoy"}
+                    Despacho a domicilio · Hoy
                   </h2>
                 </div>
 
@@ -268,33 +254,6 @@ export function TiendaCarritoPage(): ReactElement {
                 >
                   <Trash2 aria-hidden="true" className="size-3.5" />
                   <span>Vaciar carrito</span>
-                </button>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => setFulfillmentMode("pickup")}
-                  className={`flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 text-xs font-semibold transition-colors ${
-                    fulfillmentMode === "pickup"
-                      ? "border-[var(--cuadra-accent)] bg-[var(--cuadra-accent-soft)] text-[var(--ink-primary)]"
-                      : "border-[var(--border-subtle)] bg-[var(--surface-canvas)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)]"
-                  }`}
-                >
-                  <Store aria-hidden="true" className="size-4" />
-                  <span>Retiro en tienda (Gratis)</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setFulfillmentMode("delivery")}
-                  className={`flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 text-xs font-semibold transition-colors ${
-                    fulfillmentMode === "delivery"
-                      ? "border-[var(--cuadra-accent)] bg-[var(--cuadra-accent-soft)] text-[var(--ink-primary)]"
-                      : "border-[var(--border-subtle)] bg-[var(--surface-canvas)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)]"
-                  }`}
-                >
-                  <Truck aria-hidden="true" className="size-4" />
-                  <span>Despacho hoy (Gratis)</span>
                 </button>
               </div>
 
@@ -333,9 +292,7 @@ export function TiendaCarritoPage(): ReactElement {
                               ? "Sin stock disponible en este momento"
                               : exceedsStock
                                 ? `Solo quedan ${available} un. disponibles`
-                                : fulfillmentMode === "pickup"
-                                  ? `Listo para retiro hoy · ${available} disponibles`
-                                  : `Despacho disponible hoy · ${available} disponibles`}
+                                : `Despacho disponible hoy · ${available} disponibles`}
                           </p>
 
                           <div className="mt-1 flex items-center gap-2">
@@ -428,7 +385,7 @@ export function TiendaCarritoPage(): ReactElement {
                     </dd>
                   </div>
                   <div className="flex items-center justify-between text-[var(--ink-secondary)]">
-                    <dt>{fulfillmentMode === "pickup" ? "Retiro en tienda" : "Despacho"}</dt>
+                    <dt>Despacho</dt>
                     <dd className="font-semibold text-[var(--ink-primary)]">Gratis</dd>
                   </div>
                   <div className="mt-2 flex items-center justify-between border-t border-[var(--border-subtle)] pt-3 text-sm font-bold text-[var(--ink-primary)]">

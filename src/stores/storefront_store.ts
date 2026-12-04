@@ -110,7 +110,7 @@ function formatCheckoutError(error: unknown): string {
 
 export const useStorefrontStore = create<StorefrontState>((set, get) => ({
   items: [],
-  fulfillmentMode: "pickup",
+  fulfillmentMode: "delivery",
   selectedCategory: null,
   searchQuery: "",
   dealsOnly: false,
