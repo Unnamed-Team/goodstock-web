@@ -38,7 +38,7 @@ export function ProductDetailDrawer({
   const maxQty = Math.max(1, availableOnline);
   const effectiveQty = Math.min(Math.max(1, rawQty), maxQty);
   const isOutOfStock = availableOnline <= 0;
-  const isLowStock = availableOnline > 0 && availableOnline <= 4;
+  const isLowStock = availableOnline > 0 && availableOnline <= 5;
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -91,8 +91,8 @@ export function ProductDetailDrawer({
   const stockLabel = isOutOfStock
     ? "Agotado"
     : isLowStock
-      ? `Últimas ${availableOnline} un. disponibles`
-      : `Disponible · ${availableOnline} un. en línea`;
+      ? "Pocas unidades"
+      : "Disponible";
 
   const stockBadgeClass = isOutOfStock
     ? "border-[var(--signal-critical)]/40 bg-[var(--signal-critical)]/12 text-[var(--signal-critical)]"

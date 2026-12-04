@@ -289,10 +289,12 @@ export function TiendaCarritoPage(): ReactElement {
                             }`}
                           >
                             {available <= 0
-                              ? "Sin stock disponible en este momento"
+                              ? "Agotado en este momento"
                               : exceedsStock
-                                ? `Solo quedan ${available} un. disponibles`
-                                : `Despacho disponible hoy · ${available} disponibles`}
+                                ? "Cantidad supera el stock disponible"
+                                : available <= 5
+                                  ? "Pocas unidades · Despacho hoy"
+                                  : "Disponible · Despacho hoy"}
                           </p>
 
                           <div className="mt-1 flex items-center gap-2">

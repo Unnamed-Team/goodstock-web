@@ -73,12 +73,12 @@ export function ProductCard({
   featuredBadge,
 }: ProductCardProps): ReactElement {
   const isOutOfStock = availableOnline <= 0;
-  const isLowStock = availableOnline > 0 && availableOnline <= 4;
+  const isLowStock = availableOnline > 0 && availableOnline <= 5;
 
   const availabilityLabel = isOutOfStock
     ? "Agotado"
     : isLowStock
-      ? `Últimas ${availableOnline} un.`
+      ? "Pocas unidades"
       : "Disponible";
 
   const availabilityDotClass = isOutOfStock
