@@ -1,28 +1,30 @@
 import { useEffect, useId, useRef, type ReactElement } from "react";
-import { CheckCircle2, Plus, Store, Truck, X } from "lucide-react";
+import { CheckCircle2, Minus, Plus, Truck, X } from "lucide-react";
 import { Link } from "react-router";
 import type { ProductSpec, SkuInventoryState } from "../../services/api_client";
 import { formatClp, ProductImageBox } from "./product_card";
 
 export type AddedToCartDrawerProps = {
   product: ProductSpec | null;
-  fulfillmentMode: "pickup" | "delivery";
   cartCount: number;
   subtotalClp: number;
+  cartQtyBySku: Record<string, number>;
   companions: ProductSpec[];
   inventoryBySku: Record<string, SkuInventoryState>;
   onClose: () => void;
+  onChangeQty: (skuId: string, qty: number) => void;
   onAddCompanion: (product: ProductSpec) => void;
 };
 
 export function AddedToCartDrawer({
   product,
-  fulfillmentMode,
   cartCount,
   subtotalClp,
+  cartQtyBySku,
   companions,
   inventoryBySku,
   onClose,
+  onChangeQty,
   onAddCompanion,
 }: AddedToCartDrawerProps): ReactElement {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
@@ -30,6 +32,11 @@ export function AddedToCartDrawer({
   onCloseRef.current = onClose;
   const titleId = useId();
   const isOpen = product !== null;
+  const productAvailable =
+    product !== null
+      ? (inventoryBySku[product.sku_id]?.available_online ?? product.initial_stock)
+      : 0;
+  const productQty = product !== null ? (cartQtyBySku[product.sku_id] ?? 0) : 0;
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -140,16 +147,47 @@ export function AddedToCartDrawer({
               paddingClassName="p-2"
               iconClassName="size-7 text-zinc-400"
             />
-            <div className="min-w-0 flex-1 space-y-1">
+            <div className="min-w-0 flex-1 space-y-1.5">
               <p className="text-xs font-medium text-[var(--ink-secondary)]">
                 {product.brand}
               </p>
               <p className="line-clamp-2 text-sm font-semibold leading-snug text-[var(--ink-primary)]">
                 {product.name}
               </p>
-              <p className="font-mono text-base font-bold tabular-nums text-[var(--ink-primary)]">
-                {formatClp(product.price_clp)}
-              </p>
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                <p className="font-mono text-base font-bold tabular-nums text-[var(--ink-primary)]">
+                  {formatClp(product.price_clp * Math.max(1, productQty))}
+                </p>
+
+                <div className="inline-flex h-8 items-center rounded-full border border-[var(--border-strong)] bg-[var(--surface-panel)] px-1">
+                  <button
+                    type="button"
+                    aria-label={`Disminuir cantidad de ${product.name}`}
+                    onClick={() => {
+                      const next = productQty - 1;
+                      onChangeQty(product.sku_id, next);
+                      if (next <= 0) {
+                        onClose();
+                      }
+                    }}
+                    className="grid size-6 cursor-pointer place-items-center rounded-full text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-elevated)]"
+                  >
+                    <Minus aria-hidden="true" className="size-3.5" />
+                  </button>
+                  <span className="min-w-7 text-center font-mono text-xs font-bold tabular-nums">
+                    {productQty}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label={`Aumentar cantidad de ${product.name}`}
+                    disabled={productQty >= productAvailable}
+                    onClick={() => onChangeQty(product.sku_id, productQty + 1)}
+                    className="grid size-6 cursor-pointer place-items-center rounded-full text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-elevated)] disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <Plus aria-hidden="true" className="size-3.5" />
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -163,16 +201,8 @@ export function AddedToCartDrawer({
               </span>
             </div>
             <div className="flex items-center gap-1.5 text-xs text-[var(--ink-secondary)]">
-              {fulfillmentMode === "pickup" ? (
-                <Store aria-hidden="true" className="size-3.5 shrink-0" />
-              ) : (
-                <Truck aria-hidden="true" className="size-3.5 shrink-0" />
-              )}
-              <span>
-                {fulfillmentMode === "pickup"
-                  ? "Retiro en tienda · Sucursal Centro"
-                  : "Despacho a domicilio"}
-              </span>
+              <Truck aria-hidden="true" className="size-3.5 shrink-0" />
+              <span>Despacho a domicilio</span>
             </div>
           </div>
 
@@ -204,12 +234,18 @@ export function AddedToCartDrawer({
               <div className="grid grid-cols-2 gap-3">
                 {companions.map((companion) => {
                   const available =
-                    inventoryBySku[companion.sku_id]?.available_online ?? 0;
+                    inventoryBySku[companion.sku_id]?.available_online ??
+                    companion.initial_stock;
+                  const companionQty = cartQtyBySku[companion.sku_id] ?? 0;
                   const outOfStock = available <= 0;
                   return (
                     <article
                       key={companion.sku_id}
-                      className="flex flex-col justify-between gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-2.5"
+                      className={`flex flex-col justify-between gap-2.5 rounded-xl border bg-[var(--surface-canvas)] p-2.5 transition-colors ${
+                        companionQty > 0
+                          ? "border-[var(--cuadra-accent)]/60"
+                          : "border-[var(--border-subtle)]"
+                      }`}
                     >
                       <div className="space-y-2">
                         <ProductImageBox
@@ -228,25 +264,47 @@ export function AddedToCartDrawer({
                           </p>
                         </div>
                       </div>
-                      <button
-                        type="button"
-                        disabled={outOfStock}
-                        onClick={() => onAddCompanion(companion)}
-                        className={`inline-flex h-8 w-full items-center justify-center gap-1 rounded-full px-3 text-xs font-semibold transition-colors ${
-                          outOfStock
-                            ? "cursor-not-allowed bg-[var(--surface-elevated)] text-[var(--ink-muted)]"
-                            : "cursor-pointer bg-[var(--cuadra-accent)] text-[var(--cuadra-accent-ink)] hover:bg-[var(--cuadra-accent-hover)]"
-                        }`}
-                      >
-                        {outOfStock ? (
-                          <span>Agotado</span>
-                        ) : (
-                          <>
+                      {outOfStock ? (
+                        <button
+                          type="button"
+                          disabled
+                          className="inline-flex h-8 w-full cursor-not-allowed items-center justify-center rounded-full bg-[var(--surface-elevated)] px-3 text-xs font-semibold text-[var(--ink-muted)]"
+                        >
+                          Agotado
+                        </button>
+                      ) : companionQty > 0 ? (
+                        <div className="inline-flex h-8 w-full items-center justify-between rounded-full border border-[var(--cuadra-accent)] bg-[var(--cuadra-accent-soft)] px-1">
+                          <button
+                            type="button"
+                            aria-label={`Disminuir ${companion.name}`}
+                            onClick={() => onChangeQty(companion.sku_id, companionQty - 1)}
+                            className="grid size-6 cursor-pointer place-items-center rounded-full text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-panel)]"
+                          >
+                            <Minus aria-hidden="true" className="size-3.5" />
+                          </button>
+                          <span className="font-mono text-xs font-bold tabular-nums text-[var(--ink-primary)]">
+                            {companionQty} en carrito
+                          </span>
+                          <button
+                            type="button"
+                            aria-label={`Agregar otra unidad de ${companion.name}`}
+                            disabled={companionQty >= available}
+                            onClick={() => onChangeQty(companion.sku_id, companionQty + 1)}
+                            className="grid size-6 cursor-pointer place-items-center rounded-full text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-panel)] disabled:cursor-not-allowed disabled:opacity-40"
+                          >
                             <Plus aria-hidden="true" className="size-3.5" />
-                            <span>Agregar</span>
-                          </>
-                        )}
-                      </button>
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => onAddCompanion(companion)}
+                          className="inline-flex h-8 w-full cursor-pointer items-center justify-center gap-1 rounded-full bg-[var(--cuadra-accent)] px-3 text-xs font-semibold text-[var(--cuadra-accent-ink)] transition-colors hover:bg-[var(--cuadra-accent-hover)]"
+                        >
+                          <Plus aria-hidden="true" className="size-3.5" />
+                          <span>Agregar</span>
+                        </button>
+                      )}
                     </article>
                   );
                 })}

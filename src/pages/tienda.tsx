@@ -353,12 +353,13 @@ export function TiendaPage(): ReactElement {
 
       <AddedToCartDrawer
         product={addedProduct}
-        fulfillmentMode={fulfillmentMode}
         cartCount={cartCount}
         subtotalClp={subtotalClp}
+        cartQtyBySku={cartQtyBySku}
         companions={companionProducts}
         inventoryBySku={inventoryBySku}
         onClose={closeAddedDrawer}
+        onChangeQty={setQuantity}
         onAddCompanion={(companion) => addItem(companion, 1, false)}
       />
 
