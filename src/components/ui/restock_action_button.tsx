@@ -4,7 +4,6 @@ import {
   useId,
   useRef,
   useState,
-  type MouseEvent,
   type ReactElement,
 } from "react";
 import { createPortal } from "react-dom";
@@ -19,11 +18,10 @@ type RestockProgressControlProps = {
   storeTotalStock: number;
   assignmentStatus: AssignmentStatus;
   urgency: UrgencyLevel;
-  disabled: boolean;
   isLoading: boolean;
   size?: "tile" | "compact";
-  onDispatch: (event: MouseEvent<HTMLButtonElement>) => void;
-  onCancel?: (event: MouseEvent<HTMLButtonElement>) => void;
+  onDispatch: () => void;
+  onCancel: () => void;
 };
 
 type TooltipCoords = {
@@ -87,7 +85,6 @@ export function RestockActionButton({
   storeTotalStock,
   assignmentStatus,
   urgency,
-  disabled,
   isLoading,
   size = "tile",
   onDispatch,
@@ -97,8 +94,6 @@ export function RestockActionButton({
   const pct = Math.max(0, Math.min(100, Math.round((observedStock / safeCap) * 100)));
   const isFull = observedStock >= safeCap;
   const tone = resolveSeverityTone(observedStock, safeCap, urgency);
-  const containerWidth = size === "tile" ? "w-44 sm:w-48" : "w-40 sm:w-44";
-  const buttonHeight = size === "tile" ? "h-9" : "h-8";
 
   const tooltipId = useId();
   const triggerRef = useRef<HTMLButtonElement | null>(null);
@@ -166,10 +161,11 @@ export function RestockActionButton({
   useEffect(() => clearCloseTimer, [clearCloseTimer]);
 
   return (
-    <div className={`flex ${containerWidth} shrink-0 flex-col gap-2`}>
+    <div className={`flex shrink-0 flex-col gap-2 ${size === "compact" ? "w-40" : "w-full sm:w-44"}`}>
       <button
         ref={triggerRef}
         type="button"
+        aria-label={`Detalle del stock en góndola, ${observedStock} de ${safeCap}`}
         aria-describedby={tooltipId}
         onClick={(event) => {
           event.stopPropagation();
@@ -184,9 +180,10 @@ export function RestockActionButton({
         onPointerLeave={scheduleCloseTooltip}
         onFocus={openTooltip}
         onBlur={scheduleCloseTooltip}
-        className="flex w-full cursor-help flex-col gap-1 rounded-md px-1 py-0.5 text-left transition-colors hover:bg-[var(--surface-elevated)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
+        className="flex min-h-11 w-full cursor-help flex-col justify-center gap-1 rounded-md px-1 py-0.5 text-left hover:bg-[var(--surface-elevated)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
       >
         <div className="flex items-baseline justify-between font-mono text-xs tabular-nums">
+          <span className="text-[var(--ink-secondary)]">Góndola</span>
           <span className={`text-sm font-bold leading-none ${stockNumberColorClass(tone)}`}>
             {observedStock}
           </span>
@@ -250,7 +247,7 @@ export function RestockActionButton({
         <button
           type="button"
           disabled
-          className={`flex ${buttonHeight} w-full cursor-default items-center justify-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-sunken)] px-3 text-xs font-medium text-[var(--ink-muted)]`}
+          className="flex min-h-11 w-full cursor-default items-center justify-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-sunken)] px-3 text-xs font-medium text-[var(--ink-muted)]"
         >
           <Check className="size-3.5 shrink-0" />
           <span>Góndola llena</span>
@@ -258,30 +255,31 @@ export function RestockActionButton({
       ) : assignmentStatus === "IDLE" ? (
         <button
           type="button"
-          disabled={disabled || isLoading}
+          disabled={isLoading}
           onClick={onDispatch}
-          className={`flex ${buttonHeight} w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[var(--brand-green-border)] bg-[var(--brand-green)] px-3 text-xs font-semibold text-[var(--brand-green-ink)] shadow-sm transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50`}
+          className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[var(--brand-green-border)] bg-[var(--brand-green)] px-3 text-sm font-semibold text-[var(--brand-green-ink)] hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Cog className="size-3.5 shrink-0 stroke-[2.25]" />
-          <span>{isLoading ? "Enviando..." : "Enviar empleado"}</span>
+          <span>{isLoading ? "Enviando…" : "Enviar reposición"}</span>
         </button>
       ) : assignmentStatus === "DISPATCHED" ? (
-        <button
-          type="button"
-          disabled={disabled || isLoading}
-          onClick={onCancel ?? onDispatch}
-          title="Clic para cancelar envío"
-          className={`flex ${buttonHeight} w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-3 text-xs font-semibold text-[var(--ink-primary)] transition-colors hover:border-[var(--signal-critical)] disabled:cursor-not-allowed disabled:opacity-50`}
-        >
-          <Footprints className="size-3.5 shrink-0 text-[var(--brand-green-text)]" />
-          <span>{isLoading ? "Cancelando..." : "En camino"}</span>
-        </button>
+        <div>
+          <p role="status" className="flex items-center gap-1.5 px-1 text-sm font-semibold">
+            <Footprints aria-hidden="true" className="size-4 text-[var(--brand-green-text)]" /> En camino
+          </p>
+          <button
+            type="button"
+            disabled={isLoading}
+            onClick={onCancel}
+            className="min-h-11 px-1 text-sm text-[var(--signal-critical)] hover:underline disabled:opacity-50"
+          >
+            {isLoading ? "Cancelando…" : "Cancelar envío"}
+          </button>
+        </div>
       ) : (
-        <div
-          className={`flex ${buttonHeight} w-full items-center justify-center gap-1.5 rounded-lg border border-[var(--brand-green-border)] bg-[var(--brand-green)]/15 px-3 text-xs font-semibold text-[var(--brand-green-text)]`}
-        >
-          <PackagePlus className="size-3.5 shrink-0 animate-pulse" />
-          <span>Llenando...</span>
+        <div role="status" className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg bg-[var(--brand-green)]/15 px-3 text-sm font-semibold text-[var(--brand-green-text)]">
+          <PackagePlus aria-hidden="true" className="size-4 shrink-0" />
+          <span>Reponiendo</span>
         </div>
       )}
     </div>

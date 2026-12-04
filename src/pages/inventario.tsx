@@ -165,7 +165,6 @@ export function InventarioPage(): ReactElement {
                       storeTotalStock={totalStore}
                       assignmentStatus={task?.assignment_status ?? "IDLE"}
                       urgency={task?.urgency ?? "LOW"}
-                      disabled={isLoading}
                       isLoading={isLoading}
                       onDispatch={() => void dispatchRestock(product.sku_id)}
                       onCancel={() => void cancelDispatch(product.sku_id)}

@@ -17,7 +17,6 @@ type UseActiveBayResult = {
   activeBay: BayAnchor | null;
   activeCamera: CameraAnchor | null;
   activeBaySkus: BaySkuEntry[];
-  topDepletedSku: BaySkuEntry | null;
 };
 
 export function useActiveBay(manualCameraId: string | null): UseActiveBayResult {
@@ -85,18 +84,5 @@ export function useActiveBay(manualCameraId: string | null): UseActiveBayResult 
       });
   }, [activeBay, inventoryBySku, productsBySku]);
 
-  const topDepletedSku = useMemo((): BaySkuEntry | null => {
-    for (const entry of activeBaySkus) {
-      if (
-        entry.product !== null &&
-        entry.inventory !== null &&
-        entry.inventory.observed_shelf_stock < entry.product.shelf_capacity
-      ) {
-        return entry;
-      }
-    }
-    return null;
-  }, [activeBaySkus]);
-
-  return { activeBay, activeCamera, activeBaySkus, topDepletedSku };
+  return { activeBay, activeCamera, activeBaySkus };
 }
