@@ -61,6 +61,8 @@ export function PriorityQueueItem({
         shelfCapacity={task.shelf_capacity}
         backroomStock={task.backroom_stock}
         pendingRemovals={task.pending_removals}
+        activeCartQty={task.active_cart_qty}
+        misplacedQty={task.misplaced_qty}
         storeTotalStock={task.store_total_stock}
         assignmentStatus={task.assignment_status}
         urgency={task.urgency}

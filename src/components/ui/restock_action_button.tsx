@@ -15,6 +15,8 @@ type RestockProgressControlProps = {
   shelfCapacity: number;
   backroomStock: number;
   pendingRemovals: number;
+  activeCartQty?: number;
+  misplacedQty?: number;
   storeTotalStock: number;
   assignmentStatus: AssignmentStatus;
   urgency: UrgencyLevel;
@@ -82,6 +84,8 @@ export function RestockActionButton({
   shelfCapacity,
   backroomStock,
   pendingRemovals,
+  activeCartQty,
+  misplacedQty,
   storeTotalStock,
   assignmentStatus,
   urgency,
@@ -91,6 +95,8 @@ export function RestockActionButton({
   onCancel,
 }: RestockProgressControlProps): ReactElement {
   const safeCap = Math.max(1, shelfCapacity);
+  const resolvedMisplaced = misplacedQty ?? 0;
+  const resolvedCartQty = activeCartQty ?? Math.max(0, pendingRemovals - resolvedMisplaced);
   const pct = Math.max(0, Math.min(100, Math.round((observedStock / safeCap) * 100)));
   const isFull = observedStock >= safeCap;
   const tone = resolveSeverityTone(observedStock, safeCap, urgency);
@@ -217,8 +223,14 @@ export function RestockActionButton({
                 </div>
                 <div className="flex items-center justify-between">
                   <dt className="text-[var(--ink-secondary)]">En carros</dt>
-                  <dd className="font-medium text-[var(--ink-secondary)]">{pendingRemovals} un.</dd>
+                  <dd className="font-medium text-[var(--ink-secondary)]">{resolvedCartQty} un.</dd>
                 </div>
+                {resolvedMisplaced > 0 ? (
+                  <div className="flex items-center justify-between">
+                    <dt className="text-[var(--signal-amber)]">Dispersos en sala</dt>
+                    <dd className="font-semibold text-[var(--signal-amber)]">{resolvedMisplaced} un.</dd>
+                  </div>
+                ) : null}
               </dl>
             </div>,
             document.body,

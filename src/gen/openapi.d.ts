@@ -26,7 +26,17 @@ export type components = {
       "saved_revenue_clp": number;
       "seq": number;
     };
-    AlertKind: "UNRECONCILED_REMOVAL_WINDOW" | "LOW_CONFIDENCE_VISION" | "PHANTOM_STOCK_DETECTED";
+    ActiveShopperCart: {
+      "cart_id": string;
+      "shopper_slot": number;
+      "phase": "BROWSING" | "PICKING" | "DROPPING_MISPLACED" | "CHECKOUT";
+      "max_capacity": number;
+      "total_units": number;
+      "items": components["schemas"]["CartLineItem"][];
+      "target_sku_id": string | null;
+      "target_position": components["schemas"]["Vec3"] | null;
+    };
+    AlertKind: "UNRECONCILED_REMOVAL_WINDOW" | "LOW_CONFIDENCE_VISION" | "PHANTOM_STOCK_DETECTED" | "MISPLACED_STOCK_DETECTED";
     AlertReviewRequest: {
       "scenario_id": components["schemas"]["ScenarioId"];
       "action": components["schemas"]["HumanResolutionAction"];
@@ -107,7 +117,7 @@ export type components = {
       "state": components["schemas"]["SkuInventoryState"];
       "generated_alert": components["schemas"]["ReconciliationAlert"] | null;
     };
-    EventType: "SHELF_REMOVAL" | "SHELF_RETURN" | "POS_SALE" | "ORDER_RESERVED" | "ORDER_DELIVERED" | "ORDER_CANCELLED" | "RESTOCK_COMPLETED" | "SHELF_REPLENISH" | "HUMAN_ADJUSTMENT" | "PHANTOM_INJECTED";
+    EventType: "SHELF_REMOVAL" | "SHELF_RETURN" | "POS_SALE" | "ORDER_RESERVED" | "ORDER_DELIVERED" | "ORDER_CANCELLED" | "RESTOCK_COMPLETED" | "SHELF_REPLENISH" | "HUMAN_ADJUSTMENT" | "PHANTOM_INJECTED" | "ITEM_MISPLACED" | "MISPLACED_RECOVERED";
     HTTPValidationError: {
       "detail": components["schemas"]["ValidationError"][];
     };
@@ -126,6 +136,19 @@ export type components = {
       "goodstock_rescued_revenue_clp": number;
       "completed_restocks": number;
       "total_cbar_clp": number;
+    };
+    MisplacedItem: {
+      "drop_id": string;
+      "scenario_id": components["schemas"]["ScenarioId"];
+      "sku_id": string;
+      "product_name": string;
+      "home_bay_id": string;
+      "found_zone_id": string;
+      "found_label": string;
+      "position": components["schemas"]["Vec3"];
+      "quantity": number;
+      "status": "MISPLACED" | "RETRIEVAL_DISPATCHED" | "RECOVERED";
+      "created_at_ms": number;
     };
     OperatorRole: "SUPERVISOR" | "RESTOCKER";
     OperatorSession: {
@@ -205,6 +228,8 @@ export type components = {
       "shelf_capacity": number;
       "backroom_stock": number;
       "pending_removals": number;
+      "active_cart_qty": number;
+      "misplaced_qty": number;
       "store_total_stock": number;
       "assignment_status": components["schemas"]["AssignmentStatus"];
       "dispatched_at_ms": number | null;
@@ -236,6 +261,8 @@ export type components = {
       "accounting_stock": number;
       "observed_shelf_stock": number;
       "pending_removals": number;
+      "active_cart_qty": number;
+      "misplaced_qty": number;
       "backroom_stock": number;
       "active_reservations": number;
       "available_online": number;
@@ -259,6 +286,11 @@ export type components = {
       "confidence"?: number;
       "camera_id"?: string | null;
       "reservation_id"?: string | null;
+      "cart_id"?: string | null;
+      "drop_id"?: string | null;
+      "found_zone_id"?: string | null;
+      "found_label"?: string | null;
+      "position"?: components["schemas"]["Vec3"] | null;
       "timestamp_ms"?: number | null;
     };
     StoreSettings: {
@@ -304,6 +336,8 @@ export type components = {
       "inventory": components["schemas"]["SkuInventoryState"][];
       "tasks": components["schemas"]["RestockTask"][];
       "alerts": components["schemas"]["ReconciliationAlert"][];
+      "active_carts": components["schemas"]["ActiveShopperCart"][];
+      "misplaced_items": components["schemas"]["MisplacedItem"][];
       "metrics": components["schemas"]["ABMetrics"];
       "ack_event_id": string | null;
     };
@@ -344,6 +378,12 @@ export type paths = {
   };
   "/api/scene/anchors": {
     get: operations["get_scene_anchors"];
+  };
+  "/api/misplaced": {
+    get: operations["list_misplaced_items"];
+  };
+  "/api/carts": {
+    get: operations["list_active_carts"];
   };
   "/api/events": {
     post: operations["ingest_store_event"];
@@ -589,6 +629,62 @@ export type operations = {
       200: {
         content: {
           "application/json": components["schemas"]["StoreAnchorsContract"];
+        };
+      };
+    };
+  };
+  list_misplaced_items: {
+    parameters: {
+      query?: {
+        "scenario_id"?: components["schemas"]["ScenarioId"];
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        content: {
+          "application/json": components["schemas"]["MisplacedItem"][];
+        };
+      };
+      404: {
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
+        };
+      };
+      422: {
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_active_carts: {
+    parameters: {
+      query?: {
+        "scenario_id"?: components["schemas"]["ScenarioId"];
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        content: {
+          "application/json": components["schemas"]["ActiveShopperCart"][];
+        };
+      };
+      404: {
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
+        };
+      };
+      422: {
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
         };
       };
     };

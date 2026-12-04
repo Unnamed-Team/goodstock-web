@@ -27,6 +27,8 @@ export function useIsometricScene(): UseIsometricSceneResult {
   const inventoryBySku = useGoodStockStore((state) => state.inventoryBySku);
   const tasks = useGoodStockStore((state) => state.tasks);
   const alerts = useGoodStockStore((state) => state.alerts);
+  const activeCarts = useGoodStockStore((state) => state.activeCarts);
+  const misplacedItems = useGoodStockStore((state) => state.misplacedItems);
   const selectedTaskId = useGoodStockStore((state) => state.selectedTaskId);
   const selectedBayId = useGoodStockStore((state) => state.selectedBayId);
   const lastShelfDrop = useGoodStockStore((state) => state.lastShelfDrop);
@@ -55,6 +57,32 @@ export function useIsometricScene(): UseIsometricSceneResult {
     }
     return map;
   }, [representativeBays]);
+
+  const skuToRepSku = useMemo((): Map<string, string> => {
+    const map = new Map<string, string>();
+    for (const product of products) {
+      const rep = bayIdToRepSku.get(product.bay_id);
+      if (rep !== undefined) {
+        map.set(product.sku_id, rep);
+      }
+    }
+    return map;
+  }, [bayIdToRepSku, products]);
+
+  const skuColorBySku = useMemo((): Map<string, string> => {
+    const colorByBay = new Map<string, string>();
+    for (const entry of representativeBays) {
+      colorByBay.set(entry.bayId, entry.environmentProduct.color);
+    }
+    const map = new Map<string, string>();
+    for (const product of products) {
+      const color = colorByBay.get(product.bay_id);
+      if (color !== undefined) {
+        map.set(product.sku_id, color);
+      }
+    }
+    return map;
+  }, [products, representativeBays]);
 
   const catalogSignature = useMemo(
     (): string => representativeBays.map((entry) => entry.product.sku_id).join("|"),
@@ -285,6 +313,8 @@ export function useIsometricScene(): UseIsometricSceneResult {
         })),
         anchors,
       );
+      actors.syncActiveCarts(activeCarts, anchors, skuToRepSku, skuColorBySku);
+      actors.syncMisplacedItems(misplacedItems, anchors, bayIdToRepSku, skuColorBySku);
 
       if (lastShelfDrop !== null && lastShelfDrop.seq > lastDropSeqRef.current) {
         lastDropSeqRef.current = lastShelfDrop.seq;
@@ -295,14 +325,18 @@ export function useIsometricScene(): UseIsometricSceneResult {
       }
     }
   }, [
+    activeCarts,
     alerts,
     bayIdToRepSku,
     inventoryBySku,
     lastShelfDrop,
+    misplacedItems,
     shoppersActive,
     representativeBays,
     selectedBayId,
     selectedTaskId,
+    skuColorBySku,
+    skuToRepSku,
     tasks,
   ]);
 

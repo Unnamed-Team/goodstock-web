@@ -162,6 +162,8 @@ export function InventarioPage(): ReactElement {
                       shelfCapacity={product.shelf_capacity}
                       backroomStock={backroom}
                       pendingRemovals={pending}
+                      activeCartQty={inv?.active_cart_qty ?? 0}
+                      misplacedQty={inv?.misplaced_qty ?? 0}
                       storeTotalStock={totalStore}
                       assignmentStatus={task?.assignment_status ?? "IDLE"}
                       urgency={task?.urgency ?? "LOW"}

@@ -1,10 +1,12 @@
 import { create } from "zustand";
 import type {
   ABMetrics,
+  ActiveShopperCart,
   CausalLink,
   HealthResponse,
   HumanResolutionAction,
   MetricsHistoryPoint,
+  MisplacedItem,
   OperatorSession,
   ProductSpec,
   ReconciliationAlert,
@@ -19,11 +21,13 @@ import type {
 } from "../services/api_client";
 import { GoodStockApiError } from "../services/api_client";
 import {
+  fetchActiveCarts,
   fetchAlerts,
   fetchApiHealth,
   fetchInventory,
   fetchMetrics,
   fetchMetricsHistory,
+  fetchMisplacedItems,
   fetchOperatorSession,
   fetchStoreAnchors,
   fetchStoreSettings,
@@ -61,6 +65,8 @@ export type GoodStockStoreState = {
   inventoryBySku: Record<string, SkuInventoryState>;
   tasks: RestockTask[];
   alerts: ReconciliationAlert[];
+  activeCarts: ActiveShopperCart[];
+  misplacedItems: MisplacedItem[];
   metrics: ABMetrics | null;
   metricsHistory: MetricsHistoryPoint[];
   settings: StoreSettings | null;
@@ -200,6 +206,8 @@ export const useGoodStockStore = create<GoodStockStoreState>((set, get) => {
         inventoryBySku: nextInventoryMap,
         tasks: envelope.tasks,
         alerts: envelope.alerts,
+        activeCarts: envelope.active_carts,
+        misplacedItems: envelope.misplaced_items,
         metrics: envelope.metrics,
         metricsHistory: nextHistory,
         selectedTaskId: nextSelectedTaskId,
@@ -221,6 +229,8 @@ export const useGoodStockStore = create<GoodStockStoreState>((set, get) => {
     inventoryBySku: {},
     tasks: [],
     alerts: [],
+    activeCarts: [],
+    misplacedItems: [],
     metrics: null,
     metricsHistory: [],
     settings: null,
@@ -255,6 +265,8 @@ export const useGoodStockStore = create<GoodStockStoreState>((set, get) => {
           settings,
           operatorSession,
           apiHealth,
+          activeCarts,
+          misplacedItems,
         ] = await Promise.all([
           getCatalog(),
           fetchInventory(targetScenario),
@@ -268,6 +280,8 @@ export const useGoodStockStore = create<GoodStockStoreState>((set, get) => {
           fetchStoreSettings(targetScenario),
           fetchOperatorSession(),
           fetchApiHealth(),
+          fetchActiveCarts(targetScenario),
+          fetchMisplacedItems(targetScenario),
         ]);
 
         if (epoch !== wsClient.getEpoch()) {
@@ -283,6 +297,8 @@ export const useGoodStockStore = create<GoodStockStoreState>((set, get) => {
           inventoryBySku: indexInventory(inventory),
           tasks,
           alerts,
+          activeCarts,
+          misplacedItems,
           metrics,
           metricsHistory,
           settings,
@@ -314,6 +330,8 @@ export const useGoodStockStore = create<GoodStockStoreState>((set, get) => {
         inventoryBySku: {},
         tasks: [],
         alerts: [],
+        activeCarts: [],
+        misplacedItems: [],
         metrics: null,
         selectedTaskId: null,
         selectedBayId: null,

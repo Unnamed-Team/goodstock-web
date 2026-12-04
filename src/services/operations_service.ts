@@ -64,6 +64,26 @@ export async function fetchAlerts(
   );
 }
 
+export async function fetchActiveCarts(
+  scenarioId: ApiSchemas["ScenarioId"],
+): Promise<ApiSchemas["ActiveShopperCart"][]> {
+  return unwrapApiResult(
+    await apiClient.GET("/api/carts", {
+      params: { query: { scenario_id: scenarioId } },
+    }),
+  );
+}
+
+export async function fetchMisplacedItems(
+  scenarioId: ApiSchemas["ScenarioId"],
+): Promise<ApiSchemas["MisplacedItem"][]> {
+  return unwrapApiResult(
+    await apiClient.GET("/api/misplaced", {
+      params: { query: { scenario_id: scenarioId } },
+    }),
+  );
+}
+
 export async function fetchMetrics(
   scenarioId: ApiSchemas["ScenarioId"],
 ): Promise<ApiSchemas["ABMetrics"]> {

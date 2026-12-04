@@ -1,7 +1,11 @@
 import * as THREE from "three";
 import type { EnvironmentHandle, Vec3 } from "../scene3d";
-import { LAYOUT } from "../scene3d/layout";
-import type { AssignmentStatus } from "./api_client";
+import { LAYOUT, PALETTE } from "../scene3d/layout";
+import type {
+  ActiveShopperCart,
+  AssignmentStatus,
+  MisplacedItem,
+} from "./api_client";
 
 type Waypoint2D = {
   x: number;
@@ -14,6 +18,8 @@ type StorePersonMesh = {
   root: THREE.Group;
   body: THREE.Group;
   feet: [THREE.Mesh, THREE.Mesh];
+  cartSlots: THREE.Mesh[];
+  carryMesh: THREE.Mesh | null;
 };
 
 type ShopperAgent = {
@@ -24,6 +30,7 @@ type ShopperAgent = {
   phase: number;
   swing: number;
   busyPicking: boolean;
+  lastCartSignature: string;
 };
 
 type WorkerAgent = {
@@ -37,9 +44,24 @@ type WorkerAgent = {
   status: AssignmentStatus;
 };
 
+type RetrievalStage = "to_misplaced" | "to_bay" | "returning";
+
+type RetrievalWorkerAgent = {
+  dropId: string;
+  skuId: string;
+  homeX: number;
+  color: string;
+  mesh: StorePersonMesh;
+  queue: Waypoint2D[];
+  phase: number;
+  swing: number;
+  stage: RetrievalStage;
+};
+
 const SHOPPER_SHIRTS = ["#3D7DCA", "#E4572E", "#D97706"];
 const WORKER_VEST = "#22C55E";
 const WORKER_PANTS = "#09090B";
+const MAX_CART_SLOTS = 6;
 const DOOR_CENTER_X = (LAYOUT.storage.doorMin + LAYOUT.storage.doorMax) / 2;
 const SHELF_FRONT_Z = LAYOUT.mainShelf.z + LAYOUT.mainShelf.depth / 2;
 const AISLE_Z = SHELF_FRONT_Z + 1.65;
@@ -61,6 +83,61 @@ const BROWSE_SPOTS: Waypoint2D[] = [
   { x: -2.8, z: 1.2 },
 ];
 
+const CART_SLOT_OFFSETS: ReadonlyArray<readonly [number, number]> = [
+  [-0.13, -0.18],
+  [0.13, -0.18],
+  [-0.13, 0.0],
+  [0.13, 0.0],
+  [-0.13, 0.18],
+  [0.13, 0.18],
+];
+
+function laneXForPoint(pt: Waypoint2D): number {
+  if (pt.z < -1.4) {
+    return 6.8;
+  }
+  if (pt.z > 1.8) {
+    if (pt.x < -5.8) {
+      return -6.8;
+    }
+    if (pt.x < -1.8) {
+      return -3.2;
+    }
+    return Math.max(0.4, pt.x);
+  }
+  return pt.x;
+}
+
+function buildFloorRoute(from: Waypoint2D, to: Waypoint2D): Waypoint2D[] {
+  const fromLaneX = laneXForPoint(from);
+  const toLaneX = laneXForPoint(to);
+  const points: Waypoint2D[] = [];
+  const pushPoint = (pt: Waypoint2D): void => {
+    const prev = points[points.length - 1];
+    if (prev !== undefined && Math.hypot(prev.x - pt.x, prev.z - pt.z) < 0.12) {
+      return;
+    }
+    points.push(pt);
+  };
+
+  if (from.z > 1.8 || from.z < -1.4) {
+    pushPoint({ x: fromLaneX, z: from.z });
+    pushPoint({ x: fromLaneX, z: AISLE_Z });
+  } else if (Math.abs(from.z - AISLE_Z) > 0.35 && (to.z > 1.8 || to.z < -1.4)) {
+    pushPoint({ x: from.x, z: AISLE_Z });
+  }
+
+  if (to.z > 1.8 || to.z < -1.4) {
+    pushPoint({ x: toLaneX, z: AISLE_Z });
+    pushPoint({ x: toLaneX, z: to.z });
+    pushPoint(to);
+  } else {
+    pushPoint({ x: to.x, z: AISLE_Z });
+    pushPoint(to);
+  }
+  return points;
+}
+
 function createPart(
   geometry: THREE.BufferGeometry,
   color: string,
@@ -76,6 +153,56 @@ function createPart(
   part.castShadow = true;
   part.receiveShadow = true;
   return part;
+}
+
+function buildShopperCartGroup(): { cartGroup: THREE.Group; slots: THREE.Mesh[] } {
+  const cartGroup = new THREE.Group();
+  cartGroup.position.set(0, 0, 0.72);
+
+  cartGroup.add(createPart(new THREE.BoxGeometry(0.54, 0.04, 0.72), PALETTE.shelfBase, 0, 0.42, 0));
+  for (const s of [-1, 1]) {
+    cartGroup.add(
+      createPart(new THREE.BoxGeometry(0.04, 0.3, 0.72), PALETTE.shelfBase, s * 0.27, 0.58, 0),
+    );
+    cartGroup.add(
+      createPart(new THREE.BoxGeometry(0.54, 0.3, 0.04), PALETTE.shelfBase, 0, 0.58, s * 0.36),
+    );
+    for (const wz of [-0.26, 0.26]) {
+      const wheel = createPart(
+        new THREE.CylinderGeometry(0.06, 0.06, 0.05, 8),
+        PALETTE.dark,
+        s * 0.21,
+        0.06,
+        wz,
+      );
+      wheel.rotation.z = Math.PI / 2;
+      cartGroup.add(wheel);
+      cartGroup.add(
+        createPart(new THREE.BoxGeometry(0.035, 0.3, 0.035), PALETTE.dark, s * 0.21, 0.24, wz),
+      );
+    }
+    cartGroup.add(
+      createPart(new THREE.BoxGeometry(0.035, 0.035, 0.14), PALETTE.dark, s * 0.25, 0.76, -0.39),
+    );
+  }
+  cartGroup.add(
+    createPart(new THREE.BoxGeometry(0.58, 0.05, 0.05), PALETTE.accent, 0, 0.82, -0.44),
+  );
+
+  const slots: THREE.Mesh[] = CART_SLOT_OFFSETS.map(([ox, oz]) => {
+    const slotMesh = createPart(
+      new THREE.BoxGeometry(0.18, 0.2, 0.16),
+      "#4FA8E8",
+      ox,
+      0.55,
+      oz,
+    );
+    slotMesh.visible = false;
+    cartGroup.add(slotMesh);
+    return slotMesh;
+  });
+
+  return { cartGroup, slots };
 }
 
 function buildPersonMesh(
@@ -103,11 +230,17 @@ function buildPersonMesh(
 
   for (const side of [-1, 1]) {
     body.add(createPart(new THREE.SphereGeometry(0.032, 6, 4), "#18181B", side * 0.085, 1.3, 0.2));
-    body.add(createPart(new THREE.CapsuleGeometry(0.065, 0.28, 2, 6), shirtColor, side * 0.3, 0.68, 0));
+    body.add(
+      createPart(new THREE.CapsuleGeometry(0.065, 0.28, 2, 6), shirtColor, side * 0.3, 0.68, 0),
+    );
   }
 
+  let carryMesh: THREE.Mesh | null = null;
   if (role === "worker") {
     body.add(createPart(new THREE.BoxGeometry(0.32, 0.34, 0.18), WORKER_PANTS, 0, 0.72, -0.24));
+    carryMesh = createPart(new THREE.BoxGeometry(0.24, 0.24, 0.22), "#F59E0B", 0, 0.76, 0.34);
+    carryMesh.visible = false;
+    body.add(carryMesh);
   }
 
   const leftFoot = createPart(
@@ -126,7 +259,31 @@ function buildPersonMesh(
   );
   root.add(leftFoot, rightFoot, body);
 
-  return { root, body, feet: [leftFoot, rightFoot] };
+  let cartSlots: THREE.Mesh[] = [];
+  if (role === "shopper") {
+    const { cartGroup, slots } = buildShopperCartGroup();
+    root.add(cartGroup);
+    cartSlots = slots;
+  }
+
+  return { root, body, feet: [leftFoot, rightFoot], cartSlots, carryMesh };
+}
+
+function buildMisplacedMarker(pos: Vec3, color: string): THREE.Group {
+  const marker = new THREE.Group();
+  marker.position.set(pos.x, 0, pos.z);
+  marker.add(createPart(new THREE.BoxGeometry(0.26, 0.28, 0.24), color, 0, 0.14, 0));
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(0.24, 0.35, 18),
+    new THREE.MeshBasicMaterial({
+      color: "#F59E0B",
+      side: THREE.DoubleSide,
+    }),
+  );
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = 0.025;
+  marker.add(ring);
+  return marker;
 }
 
 function advanceAlongQueue(
@@ -183,8 +340,11 @@ function advanceAlongQueue(
 export class StoreActorsManager {
   private readonly group = new THREE.Group();
   private readonly shopperGroup = new THREE.Group();
+  private readonly misplacedGroup = new THREE.Group();
   private readonly shoppers: ShopperAgent[] = [];
   private readonly workers = new Map<string, WorkerAgent>();
+  private readonly retrievalWorkers = new Map<string, RetrievalWorkerAgent>();
+  private readonly misplacedMarkers = new Map<string, THREE.Group>();
   private readonly disposeFromScene: () => void;
   private readonly disposeFrameListener: () => void;
   private shopperCursor = 0;
@@ -193,7 +353,7 @@ export class StoreActorsManager {
   constructor(handle: EnvironmentHandle) {
     this.disposeFromScene = handle.addToScene(this.group);
     this.shopperGroup.visible = false;
-    this.group.add(this.shopperGroup);
+    this.group.add(this.shopperGroup, this.misplacedGroup);
 
     for (let idx = 0; idx < SHOPPER_SHIRTS.length; idx++) {
       const start = BROWSE_SPOTS[idx % BROWSE_SPOTS.length] ?? { x: 2.0, z: 2.4 };
@@ -208,6 +368,7 @@ export class StoreActorsManager {
         phase: idx * 1.4,
         swing: 0,
         busyPicking: false,
+        lastCartSignature: "",
       });
     }
 
@@ -216,6 +377,152 @@ export class StoreActorsManager {
 
   public setShoppersActive(active: boolean): void {
     this.shopperGroup.visible = active;
+  }
+
+  public syncActiveCarts(
+    activeCarts: readonly ActiveShopperCart[],
+    anchorsBySku: Record<string, Vec3>,
+    skuToRepSku: Map<string, string>,
+    skuColorBySku: Map<string, string>,
+  ): void {
+    for (const cart of activeCarts) {
+      const shopper = this.shoppers[cart.shopper_slot];
+      if (shopper === undefined) {
+        continue;
+      }
+
+      const unitColors: string[] = [];
+      for (const line of cart.items) {
+        const color = skuColorBySku.get(line.sku_id) ?? "#4FA8E8";
+        for (let i = 0; i < line.quantity && unitColors.length < MAX_CART_SLOTS; i++) {
+          unitColors.push(color);
+        }
+      }
+      for (let i = 0; i < shopper.mesh.cartSlots.length; i++) {
+        const slotMesh = shopper.mesh.cartSlots[i];
+        if (slotMesh === undefined) {
+          continue;
+        }
+        const unitColor = unitColors[i];
+        if (unitColor !== undefined) {
+          slotMesh.visible = true;
+          const mat = slotMesh.material;
+          if (mat instanceof THREE.MeshLambertMaterial) {
+            mat.color.set(unitColor);
+          }
+        } else {
+          slotMesh.visible = false;
+        }
+      }
+
+      const sig = `${cart.phase}|${cart.total_units}|${cart.target_sku_id ?? ""}|${
+        cart.target_position ? `${cart.target_position.x},${cart.target_position.z}` : ""
+      }`;
+      if (sig === shopper.lastCartSignature) {
+        continue;
+      }
+      shopper.lastCartSignature = sig;
+
+      const curPos: Waypoint2D = {
+        x: shopper.mesh.root.position.x,
+        z: shopper.mesh.root.position.z,
+      };
+      if (cart.phase === "CHECKOUT") {
+        shopper.busyPicking = true;
+        shopper.pauseSeconds = 1.4;
+        shopper.targetYaw = Math.PI / 2;
+        shopper.queue = buildFloorRoute(curPos, CHECKOUT_SPOT);
+      } else if (cart.phase === "DROPPING_MISPLACED" && cart.target_position !== null) {
+        shopper.busyPicking = true;
+        shopper.pauseSeconds = 0.8;
+        shopper.targetYaw = null;
+        shopper.queue = buildFloorRoute(curPos, {
+          x: cart.target_position.x,
+          z: cart.target_position.z,
+        });
+      } else if (cart.phase === "PICKING" && cart.target_sku_id !== null) {
+        const repSku = skuToRepSku.get(cart.target_sku_id) ?? cart.target_sku_id;
+        const anchor = anchorsBySku[repSku];
+        if (anchor !== undefined) {
+          const jitter = ((cart.shopper_slot % 3) - 1) * 0.22;
+          shopper.busyPicking = true;
+          shopper.pauseSeconds = 0.8;
+          shopper.targetYaw = Math.PI;
+          shopper.queue = buildFloorRoute(curPos, {
+            x: anchor.x + jitter,
+            z: RESTOCK_Z,
+          });
+        }
+      }
+    }
+  }
+
+  public syncMisplacedItems(
+    misplacedItems: readonly MisplacedItem[],
+    anchorsBySku: Record<string, Vec3>,
+    bayIdToRepSku: Map<string, string>,
+    skuColorBySku: Map<string, string>,
+  ): void {
+    const activeById = new Map<string, MisplacedItem>();
+    for (const item of misplacedItems) {
+      if (item.status !== "RECOVERED") {
+        activeById.set(item.drop_id, item);
+      }
+    }
+
+    for (const [dropId, marker] of Array.from(this.misplacedMarkers.entries())) {
+      if (!activeById.has(dropId)) {
+        this.misplacedGroup.remove(marker);
+        this.misplacedMarkers.delete(dropId);
+      }
+    }
+
+    for (const [dropId, item] of activeById.entries()) {
+      const color = skuColorBySku.get(item.sku_id) ?? "#F59E0B";
+      if (!this.misplacedMarkers.has(dropId)) {
+        const marker = buildMisplacedMarker(item.position, color);
+        this.misplacedGroup.add(marker);
+        this.misplacedMarkers.set(dropId, marker);
+      }
+
+      if (item.status === "RETRIEVAL_DISPATCHED" && !this.retrievalWorkers.has(dropId)) {
+        const repSku = bayIdToRepSku.get(item.home_bay_id);
+        const homeAnchor = repSku !== undefined ? anchorsBySku[repSku] : undefined;
+        const homeX = homeAnchor?.x ?? 0.25;
+        const mesh = buildPersonMesh(WORKER_VEST, "worker", TRASTIENDA_HOME);
+        this.group.add(mesh.root);
+        const toDrop = buildFloorRoute(AISLE_ENTRY, {
+          x: item.position.x,
+          z: item.position.z,
+        });
+        this.retrievalWorkers.set(dropId, {
+          dropId,
+          skuId: item.sku_id,
+          homeX,
+          color,
+          mesh,
+          queue: [TRASTIENDA_DOOR_IN, TRASTIENDA_DOOR_OUT, AISLE_ENTRY, ...toDrop],
+          phase: 0,
+          swing: 0,
+          stage: "to_misplaced",
+        });
+      }
+    }
+
+    for (const [dropId, worker] of this.retrievalWorkers.entries()) {
+      if (!activeById.has(dropId) && worker.stage !== "returning") {
+        worker.stage = "returning";
+        if (worker.mesh.carryMesh !== null) {
+          worker.mesh.carryMesh.visible = false;
+        }
+        const cur: Waypoint2D = {
+          x: worker.mesh.root.position.x,
+          z: worker.mesh.root.position.z,
+        };
+        const toAisle = buildFloorRoute(cur, AISLE_ENTRY);
+        worker.queue = [...toAisle, TRASTIENDA_DOOR_OUT, TRASTIENDA_DOOR_IN, TRASTIENDA_HOME];
+      }
+    }
   }
 
   public syncDispatchedTasks(
@@ -304,24 +611,25 @@ export class StoreActorsManager {
     }
     const shopper = this.shoppers[this.shopperCursor % this.shoppers.length];
     this.shopperCursor += 1;
-    if (shopper === undefined) {
+    if (shopper === undefined || shopper.queue.length > 0) {
       return;
     }
     const jitterX = ((this.shopperCursor % 3) - 1) * 0.25;
     shopper.busyPicking = true;
     shopper.pauseSeconds = 0.7;
     shopper.targetYaw = Math.PI;
-    shopper.queue = [
+    shopper.queue = buildFloorRoute(
+      { x: shopper.mesh.root.position.x, z: shopper.mesh.root.position.z },
       { x: anchor.x + jitterX, z: RESTOCK_Z },
-      { x: anchor.x + jitterX, z: AISLE_Z },
-      CHECKOUT_SPOT,
-    ];
+    );
   }
 
   public dispose(): void {
     this.disposeFrameListener();
     this.disposeFromScene();
     this.workers.clear();
+    this.retrievalWorkers.clear();
+    this.misplacedMarkers.clear();
   }
 
   private updateShoppers(dt: number): void {
@@ -333,7 +641,10 @@ export class StoreActorsManager {
           shopper.targetYaw = null;
           this.browseCursor = (this.browseCursor + 1) % BROWSE_SPOTS.length;
           const nextSpot = BROWSE_SPOTS[this.browseCursor] ?? { x: 1.8, z: 2.2 };
-          shopper.queue.push(nextSpot);
+          shopper.queue = buildFloorRoute(
+            { x: shopper.mesh.root.position.x, z: shopper.mesh.root.position.z },
+            nextSpot,
+          );
           shopper.pauseSeconds = 1.4;
         }
       }
@@ -351,8 +662,52 @@ export class StoreActorsManager {
     }
   }
 
+  private updateRetrievalWorkers(dt: number): void {
+    for (const [dropId, worker] of Array.from(this.retrievalWorkers.entries())) {
+      const idleYaw = worker.stage === "to_bay" && worker.queue.length === 0 ? Math.PI : null;
+      const next = advanceAlongQueue(
+        worker.mesh,
+        worker.queue,
+        3.2,
+        dt,
+        worker.phase,
+        worker.swing,
+        idleYaw,
+      );
+      worker.phase = next.phase;
+      worker.swing = next.swing;
+
+      if (worker.queue.length === 0) {
+        if (worker.stage === "to_misplaced") {
+          const marker = this.misplacedMarkers.get(dropId);
+          if (marker !== undefined) {
+            marker.visible = false;
+          }
+          if (worker.mesh.carryMesh !== null) {
+            worker.mesh.carryMesh.visible = true;
+            const mat = worker.mesh.carryMesh.material;
+            if (mat instanceof THREE.MeshLambertMaterial) {
+              mat.color.set(worker.color);
+            }
+          }
+          worker.stage = "to_bay";
+          const cur: Waypoint2D = {
+            x: worker.mesh.root.position.x,
+            z: worker.mesh.root.position.z,
+          };
+          worker.queue = buildFloorRoute(cur, { x: worker.homeX, z: RESTOCK_Z });
+        } else if (worker.stage === "returning") {
+          this.group.remove(worker.mesh.root);
+          this.retrievalWorkers.delete(dropId);
+        }
+      }
+    }
+  }
+
   private update(dt: number): void {
-    if (this.shopperGroup.visible) this.updateShoppers(dt);
+    if (this.shopperGroup.visible) {
+      this.updateShoppers(dt);
+    }
 
     for (const [skuId, worker] of Array.from(this.workers.entries())) {
       const faceShelfYaw = !worker.returning && worker.queue.length === 0 ? Math.PI : null;
@@ -377,5 +732,7 @@ export class StoreActorsManager {
         this.workers.delete(skuId);
       }
     }
+
+    this.updateRetrievalWorkers(dt);
   }
 }

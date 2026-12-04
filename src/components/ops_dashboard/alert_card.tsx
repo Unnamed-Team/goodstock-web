@@ -19,6 +19,7 @@ export const ALERT_KIND_LABELS: Record<AlertKind, string> = {
   UNRECONCILED_REMOVAL_WINDOW: "Diferencia pendiente de confirmar",
   LOW_CONFIDENCE_VISION: "Verificar conteo en góndola",
   PHANTOM_STOCK_DETECTED: "Diferencia entre sistema y góndola",
+  MISPLACED_STOCK_DETECTED: "Producto fuera de su góndola",
 };
 
 const ALERT_STATUS_MAP: Record<AlertStatus, StatusPresentation> = {
