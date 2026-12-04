@@ -1,17 +1,14 @@
 import { create } from "zustand";
 import { GoodStockApiError, type ProductSpec, type StoreEventPayload } from "../services/api_client";
-import { postCheckout } from "../services/checkout_service";
 import { postStoreEvent } from "../services/operations_service";
 
 export const SIMULATOR_SCENARIO = "sim_lider";
 
-type ShelfEvent = StoreEventPayload & { event_type: "SHELF_REMOVAL" | "SHELF_RETURN" | "SHELF_REPLENISH" };
 type PhysicalLine = { product: ProductSpec; quantity: number };
 type Receipt = { id: string; lines: PhysicalLine[] };
 type Command =
-  | { kind: "shelf"; product: ProductSpec; event: ShelfEvent }
-  | { kind: "checkout"; receipt: Receipt }
-  | { kind: "reservation"; product: ProductSpec; id: string };
+  | { kind: "add"; product: ProductSpec; event: StoreEventPayload }
+  | { kind: "checkout"; receipt: Receipt };
 type SimulatorState = {
   cart: PhysicalLine[];
   receipt: Receipt | null;
@@ -19,9 +16,8 @@ type SimulatorState = {
   busy: boolean;
   notice: string;
   error: string;
-  moveProduct: (product: ProductSpec, event: ShelfEvent) => Promise<void>;
+  addProduct: (product: ProductSpec, eventId: string, cameraId: string) => Promise<void>;
   pay: (id: string) => Promise<void>;
-  reserve: (product: ProductSpec) => Promise<void>;
   run: (command: Command) => Promise<void>;
   retry: () => Promise<void>;
   reset: () => void;
@@ -51,12 +47,19 @@ export const useStoreSimulator = create<SimulatorState>((set, get) => ({
   notice: "",
   error: "",
 
-  moveProduct: async (product, event): Promise<void> => {
-    const inCart = get().cart.find((line) => line.product.sku_id === product.sku_id)?.quantity ?? 0;
-    if (event.event_type === "SHELF_RETURN" && inCart < event.quantity) {
-      return;
-    }
-    await get().run({ kind: "shelf", product, event });
+  addProduct: async (product, eventId, cameraId): Promise<void> => {
+    await get().run({
+      kind: "add",
+      product,
+      event: {
+        event_id: `sim-vision-${eventId}`,
+        scenario_id: SIMULATOR_SCENARIO,
+        sku_id: product.sku_id,
+        event_type: "SHELF_REMOVAL",
+        quantity: 1,
+        camera_id: cameraId,
+      },
+    });
   },
 
   pay: async (id): Promise<void> => {
@@ -69,10 +72,6 @@ export const useStoreSimulator = create<SimulatorState>((set, get) => ({
     }
   },
 
-  reserve: async (product): Promise<void> => {
-    await get().run({ kind: "reservation", product, id: `sim-online-${crypto.randomUUID()}` });
-  },
-
   run: async (command): Promise<void> => {
     const active = get().command;
     if (get().busy || (active !== null && active !== command)) {
@@ -82,44 +81,13 @@ export const useStoreSimulator = create<SimulatorState>((set, get) => ({
     const isCurrent = (): boolean => get().command === command;
 
     try {
-      if (command.kind === "shelf") {
-        const response = await postStoreEvent(command.event);
+      if (command.kind === "add") {
+        await postStoreEvent(command.event);
         if (isCurrent()) {
-          const { event_type, quantity } = command.event;
-          switch (event_type) {
-            case "SHELF_REMOVAL":
-              set({
-                cart: updateCart(get().cart, command.product, quantity),
-                notice: response.generated_alert
-                  ? "Retiro registrado. El panel recibió una alerta para revisión."
-                  : "Retiro detectado por la cámara simulada.",
-              });
-              break;
-            case "SHELF_RETURN":
-              set({
-                cart: updateCart(get().cart, command.product, -quantity),
-                notice: "Devolución detectada por la cámara simulada.",
-              });
-              break;
-            case "SHELF_REPLENISH":
-              set({ notice: "Reposición detectada por la cámara simulada." });
-              break;
-          }
-        }
-      } else if (command.kind === "reservation") {
-        const response = await postCheckout({
-          scenario_id: SIMULATOR_SCENARIO,
-          items: [{ sku_id: command.product.sku_id, quantity: 1 }],
-        }, command.id);
-        if (isCurrent()) {
-          const result = response.results[0];
-          const alternative = result?.rescue_offer;
           set({
-            notice: result?.status === "RESERVED"
-              ? `Pedido ${response.order_id} reservado. El panel muestra la unidad reservada.`
-              : alternative
-                ? `Sin disponibilidad para reservar. El motor sugiere ${alternative.substitute_name}.`
-                : "Sin disponibilidad para reservar.",
+            cart: updateCart(get().cart, command.product, command.event.quantity),
+            receipt: null,
+            notice: `${command.product.name} se agregó al carrito.`,
           });
         }
       } else {
@@ -158,7 +126,7 @@ export const useStoreSimulator = create<SimulatorState>((set, get) => ({
           });
         }
         if (get().receipt?.id === id) {
-          set({ notice: "Caja registró las líneas confirmadas en la boleta simulada." });
+          set({ notice: "Compra confirmada." });
         }
         if (rejected.length > 0) {
           set({ error: `Caja rechazó estas líneas y siguen en el carrito: ${rejected.join(", ")}.` });

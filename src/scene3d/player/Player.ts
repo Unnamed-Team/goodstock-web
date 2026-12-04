@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { tag } from '../builders/primitives';
 import { PALETTE } from '../layout';
 import type { Vec3 } from '../types';
 
@@ -59,6 +60,10 @@ export class Player {
     this.carriedBox.visible = false;
     this.carriedBox.castShadow = true;
     this.group.add(this.carriedBox);
+
+    const playerTag = tag('Tú', 1.1, 0.44, '#1F6FEB', '#FFFFFF');
+    playerTag.position.y = 1.95;
+    this.group.add(playerTag);
   }
 
   get position(): THREE.Vector3 {
@@ -93,5 +98,21 @@ export class Player {
       this.leftArm.rotation.x = swing;
       this.rightArm.rotation.x = -swing;
     }
+  }
+
+  dispose(): void {
+    const geometries = new Set<THREE.BufferGeometry>();
+    const materials = new Set<THREE.Material>();
+    this.group.traverse((object) => {
+      if (object instanceof THREE.Mesh) {
+        geometries.add(object.geometry);
+        materials.add(object.material as THREE.Material);
+      } else if (object instanceof THREE.Sprite) {
+        object.material.map?.dispose();
+        materials.add(object.material);
+      }
+    });
+    geometries.forEach((geometry) => geometry.dispose());
+    materials.forEach((material) => material.dispose());
   }
 }

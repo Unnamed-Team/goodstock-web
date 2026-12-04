@@ -34,6 +34,7 @@ export type EnvironmentOptions = {
   storeName: string;
   lowFx?: boolean;
   debug?: boolean;
+  fixedCamera?: boolean;
 };
 
 export type EnvironmentHandle = {
@@ -53,5 +54,6 @@ export type EnvironmentHandle = {
   setCameraTarget(target: Vec3 | null): void;
   setBayLabel(sku: string, text: string | null): void;
   setHighlightedBay(sku: string | null): void;
+  setCheckoutHighlighted(highlighted: boolean): void;
   setViewInsets(right: number, bottom: number): void;
 };

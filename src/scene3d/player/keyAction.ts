@@ -1,17 +1,5 @@
-export type PlayerActionKey = 'primary' | 'return' | 'restock';
-
-export function resolveActionKey(code: string): PlayerActionKey | null {
-  switch (code) {
-    case 'KeyE':
-    case 'Space':
-      return 'primary';
-    case 'KeyR':
-      return 'return';
-    case 'KeyF':
-      return 'restock';
-    default:
-      return null;
-  }
+export function isPrimaryActionKey(code: string): boolean {
+  return code === 'KeyE' || code === 'Space';
 }
 
 const MOVEMENT_KEYS = new Set([

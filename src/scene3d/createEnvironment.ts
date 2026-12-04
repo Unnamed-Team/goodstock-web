@@ -31,6 +31,8 @@ class StoreEnvironment implements EnvironmentHandle {
   private readonly slots: Slot[];
   private readonly colliders: AABB[];
   private readonly lowFx: boolean;
+  private readonly fixedCamera: boolean;
+  private readonly checkoutMarker?: THREE.Sprite;
   private readonly frameListeners = new Set<(dt: number) => void>();
   private readonly timer = new THREE.Timer();
   private readonly focus = new THREE.Vector3(0, 0.6, 0);
@@ -42,8 +44,9 @@ class StoreEnvironment implements EnvironmentHandle {
   private insets = { right: 0, bottom: 0 };
   private disposed = false;
 
-  constructor({ catalog, quantities, storeName, lowFx = false, debug = false }: EnvironmentOptions) {
+  constructor({ catalog, quantities, storeName, lowFx = false, debug = false, fixedCamera = false }: EnvironmentOptions) {
     this.lowFx = lowFx;
+    this.fixedCamera = fixedCamera;
     this.scene.background = new THREE.Color(PALETTE.background);
 
     const shelf = buildMainShelf(catalog, quantities);
@@ -56,6 +59,13 @@ class StoreEnvironment implements EnvironmentHandle {
     this.slots = shelf.slots;
     this.colliders = parts.flatMap((p) => p.colliders);
     this.scene.add(mergeStatic(statics), shelf.live);
+    if (fixedCamera) {
+      const { x, z } = LAYOUT.checkoutZone;
+      this.checkoutMarker = tag('Caja', 1.65, 0.5, PALETTE.accent, PALETTE.dark);
+      this.checkoutMarker.position.set(x, 1.6, z);
+      this.checkoutMarker.visible = false;
+      this.scene.add(this.checkoutMarker);
+    }
     this.addLights();
     if (debug) {
       const spots = this.slots.map((s) => this.tagSpot(s));
@@ -78,6 +88,12 @@ class StoreEnvironment implements EnvironmentHandle {
     this.observer = new ResizeObserver(() => this.resize());
     this.observer.observe(el);
     this.resize();
+    if (!this.fixedCamera) this.attachOrbitControls(renderer);
+    this.timer.connect(document);
+    renderer.setAnimationLoop(this.frame);
+  }
+
+  private attachOrbitControls(renderer: THREE.WebGLRenderer): void {
     const controls = new OrbitControls(this.camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
@@ -96,8 +112,6 @@ class StoreEnvironment implements EnvironmentHandle {
     controls.update();
     this.controls = controls;
     renderer.domElement.addEventListener('dblclick', this.onDoubleClick);
-    this.timer.connect(document);
-    renderer.setAnimationLoop(this.frame);
   }
 
   dispose(): void {
@@ -182,6 +196,10 @@ class StoreEnvironment implements EnvironmentHandle {
     }
   }
 
+  setCheckoutHighlighted(highlighted: boolean): void {
+    if (this.checkoutMarker) this.checkoutMarker.visible = highlighted;
+  }
+
   getAnchors(): Record<string, Vec3> {
     return Object.fromEntries(this.slots.map((s) => [s.product.sku, { ...s.anchor }]));
   }
@@ -234,6 +252,7 @@ class StoreEnvironment implements EnvironmentHandle {
   }
 
   setCameraTarget(target: Vec3 | null): void {
+    if (this.fixedCamera) return;
     this.target = target;
     this.autoFocusActive = target !== null;
   }
@@ -279,7 +298,9 @@ class StoreEnvironment implements EnvironmentHandle {
     const { right, bottom } = this.insets;
     const freeWidth = Math.max(1, width - right);
     const freeHeight = Math.max(1, height - bottom);
-    const half = Math.max((7.8 * height) / freeHeight, (10.8 * height) / freeWidth);
+    const frameHeight = this.fixedCamera ? 9.4 : 7.8;
+    const frameWidth = this.fixedCamera ? 11.5 : 10.8;
+    const half = Math.max((frameHeight * height) / freeHeight, (frameWidth * height) / freeWidth);
     const aspect = width / height;
     Object.assign(this.camera, { left: -half * aspect, right: half * aspect, top: half, bottom: -half });
     this.camera.setViewOffset(width, height, right / 2, bottom / 2, width, height);
@@ -299,10 +320,7 @@ class StoreEnvironment implements EnvironmentHandle {
   }
 
   private updateCamera(dt: number): void {
-    if (!this.controls) {
-      this.placeCamera();
-      return;
-    }
+    if (!this.controls) return;
     if (this.autoFocusActive && this.target !== null) {
       const alpha = 1 - Math.exp(-6 * dt);
       const desiredX = this.target.x;

@@ -1,7 +1,5 @@
 export type PlayerEventType =
   | 'PRODUCT_REMOVED'
-  | 'PRODUCT_RETURNED'
-  | 'PRODUCT_RESTOCKED'
   | 'CHECKOUT_REQUESTED';
 
 export type PlayerEvent = {
@@ -31,7 +29,6 @@ export function emitPlayerEvent(
   return event;
 }
 
-/** El compañero 3 se suscribe aquí para enviar los eventos al backend. */
 export function onPlayerEvent(listener: Listener): () => void {
   listeners.add(listener);
   return () => {
