@@ -7,7 +7,7 @@ import {
   type ReactElement,
 } from "react";
 import { createPortal } from "react-dom";
-import { Check, Cog, Footprints, PackagePlus } from "lucide-react";
+import { Check, Cog, Footprints, PackagePlus, PackageX } from "lucide-react";
 import type { AssignmentStatus, UrgencyLevel } from "../../services/api_client";
 
 type RestockProgressControlProps = {
@@ -251,6 +251,15 @@ export function RestockActionButton({
         >
           <Check className="size-3.5 shrink-0" />
           <span>Góndola llena</span>
+        </button>
+      ) : assignmentStatus === "IDLE" && backroomStock <= 0 ? (
+        <button
+          type="button"
+          disabled
+          className="flex min-h-11 w-full cursor-default items-center justify-center gap-1.5 rounded-lg border border-[var(--signal-amber)]/35 bg-[var(--signal-amber)]/10 px-3 text-xs font-medium text-[var(--signal-amber)]"
+        >
+          <PackageX className="size-3.5 shrink-0" />
+          <span>Sin stock en bodega</span>
         </button>
       ) : assignmentStatus === "IDLE" ? (
         <button

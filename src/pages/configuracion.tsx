@@ -1,10 +1,22 @@
 import { useCallback, useState, type FormEvent, type ReactElement } from "react";
-import { Activity, Camera, Flame, Ghost, Monitor, Moon, RotateCcw, Save, Sun } from "lucide-react";
-import { Link } from "react-router";
+import {
+  Activity,
+  Camera,
+  ChevronDown,
+  Flame,
+  FlaskConical,
+  Ghost,
+  Monitor,
+  Moon,
+  Pause,
+  Play,
+  RotateCcw,
+  Save,
+  Sun,
+} from "lucide-react";
 import { ConfirmDialog } from "../components/ui/confirm_dialog";
 import { useNativeDialog } from "../hooks/use_native_dialog";
 import { useGoodStockStore } from "../lib/ws_store";
-import { APP_ROUTES } from "../routes_config";
 import type { ScenarioId, StoreSettings } from "../services/api_client";
 import { useOpsUiStore } from "../stores/ops_ui_store";
 import { SIMULATOR_SCENARIO } from "../stores/store_simulator";
@@ -109,6 +121,20 @@ export function ConfiguracionPage(): ReactElement {
     useNativeDialog(handleConfirmReset);
 
   const isBusy = pendingAction !== null;
+  const automaticTrafficEnabled =
+    settings?.scenario_id === SIMULATOR_SCENARIO && settings.shopper_sim_enabled;
+
+  const handleToggleAutomaticTraffic = (): void => {
+    if (settings === null || isBusy) {
+      return;
+    }
+    void saveSettings({
+      scenario_id: scenarioId,
+      reconciliation_window_seconds: settings.reconciliation_window_seconds,
+      low_confidence_threshold: settings.low_confidence_threshold,
+      shopper_sim_enabled: !settings.shopper_sim_enabled,
+    });
+  };
 
   const handleScenarioSwitch = (target: ScenarioId): void => {
     if (target === scenarioId || isBusy) {
@@ -124,7 +150,7 @@ export function ConfiguracionPage(): ReactElement {
           Configuración y sistema
         </h1>
         <p className="text-sm text-[var(--ink-secondary)]">
-          Apariencia, parámetros operativos en SQLite, estado del servidor y controles de simulación.
+          Apariencia, origen de telemetría, parámetros operativos y estado del servicio.
         </p>
       </div>
 
@@ -161,7 +187,7 @@ export function ConfiguracionPage(): ReactElement {
           </div>
 
           <h2 className="mt-2 text-sm font-semibold text-[var(--ink-primary)]">
-            Origen de datos activo
+            Origen de telemetría
           </h2>
           <div className="grid grid-cols-2 gap-2 text-xs">
             <button
@@ -174,7 +200,7 @@ export function ConfiguracionPage(): ReactElement {
                   : "border-[var(--border-subtle)] bg-[var(--surface-canvas)] text-[var(--ink-secondary)]"
               }`}
             >
-              Simulación de tienda
+              Sala principal
             </button>
             <button
               type="button"
@@ -196,7 +222,7 @@ export function ConfiguracionPage(): ReactElement {
           <div className="flex items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-sm font-semibold text-[var(--ink-primary)]">
               <Activity className="size-4 text-[var(--brand-green-text)]" />
-              Estado de API (/api/health)
+              Estado del servicio
             </h2>
             <button
               type="button"
@@ -225,8 +251,85 @@ export function ConfiguracionPage(): ReactElement {
               <dd className="font-semibold text-[var(--ink-primary)]">#{lastSeq}</dd>
             </div>
           </dl>
+        </section>
+      </div>
 
-          <div className="flex flex-wrap gap-2 pt-1">
+      <section className="flex flex-col gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-panel)] p-4">
+        <h2 className="text-sm font-semibold text-[var(--ink-primary)]">
+          Reglas de conciliación persistidas
+        </h2>
+        {settings !== null ? (
+          <StoreSettingsForm
+            key={`${settings.scenario_id}:${settings.updated_at_ms}`}
+            settings={settings}
+            isBusy={isBusy}
+            onSave={(reconciliationWindowSeconds, lowConfidenceThreshold) =>
+              saveSettings({
+                scenario_id: scenarioId,
+                reconciliation_window_seconds: reconciliationWindowSeconds,
+                low_confidence_threshold: lowConfidenceThreshold,
+                shopper_sim_enabled: settings.shopper_sim_enabled,
+              })
+            }
+          />
+        ) : (
+          <p className="text-xs text-[var(--ink-muted)]">Cargando configuración...</p>
+        )}
+      </section>
+
+      <details className="group rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-panel)]">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 p-4 text-sm font-semibold text-[var(--ink-primary)]">
+          <span className="flex items-center gap-2">
+            <FlaskConical className="size-4 text-[var(--ink-secondary)]" />
+            <span>Herramientas de pruebas y simulación</span>
+          </span>
+          <ChevronDown className="size-4 text-[var(--ink-secondary)] transition-transform group-open:rotate-180" />
+        </summary>
+
+        <div className="flex flex-col gap-3 border-t border-[var(--border-subtle)] p-4">
+          {scenarioId === SIMULATOR_SCENARIO && settings !== null ? (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-3">
+              <div className="space-y-0.5">
+                <div className="flex items-center gap-2">
+                  <p className="text-xs font-semibold text-[var(--ink-primary)]">
+                    Tráfico automático de clientes
+                  </p>
+                  <span
+                    role="status"
+                    className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                      automaticTrafficEnabled
+                        ? "bg-[var(--brand-green)]/15 text-[var(--brand-green-text)]"
+                        : "bg-[var(--surface-elevated)] text-[var(--ink-secondary)]"
+                    }`}
+                  >
+                    {automaticTrafficEnabled ? "Activo" : "En pausa"}
+                  </span>
+                </div>
+                <p className="text-xs text-[var(--ink-muted)]">
+                  Genera extracciones, devoluciones y ventas POS automáticas para pruebas de carga.
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={isBusy}
+                onClick={handleToggleAutomaticTraffic}
+                className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border px-3 text-xs font-semibold disabled:opacity-50 ${
+                  automaticTrafficEnabled
+                    ? "border-[var(--border-subtle)] bg-[var(--surface-panel)] text-[var(--ink-primary)] hover:bg-[var(--surface-elevated)]"
+                    : "border-[var(--brand-green-border)] bg-[var(--brand-green)] text-[var(--brand-green-ink)] hover:brightness-95"
+                }`}
+              >
+                {automaticTrafficEnabled ? (
+                  <Pause className="size-3.5" />
+                ) : (
+                  <Play className="size-3.5" />
+                )}
+                <span>{automaticTrafficEnabled ? "Pausar tráfico" : "Activar tráfico"}</span>
+              </button>
+            </div>
+          ) : null}
+
+          <div className="flex flex-wrap gap-2">
             <button
               type="button"
               disabled={isBusy}
@@ -255,36 +358,8 @@ export function ConfiguracionPage(): ReactElement {
               <span>Reiniciar escenario</span>
             </button>
           </div>
-        </section>
-      </div>
-
-      <section className="flex flex-col gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-panel)] p-4">
-        <h2 className="text-sm font-semibold text-[var(--ink-primary)]">
-          Reglas de conciliación persistidas ({scenarioId})
-        </h2>
-        {settings !== null ? (
-          <StoreSettingsForm
-            key={`${settings.scenario_id}:${settings.updated_at_ms}`}
-            settings={settings}
-            isBusy={isBusy}
-            onSave={(reconciliationWindowSeconds, lowConfidenceThreshold) =>
-              saveSettings({
-                scenario_id: scenarioId,
-                reconciliation_window_seconds: reconciliationWindowSeconds,
-                low_confidence_threshold: lowConfidenceThreshold,
-                shopper_sim_enabled: settings.shopper_sim_enabled,
-              })
-            }
-          />
-        ) : (
-          <p className="text-xs text-[var(--ink-muted)]">Cargando configuración de escenario...</p>
-        )}
-        {scenarioId === SIMULATOR_SCENARIO && (
-          <Link to={APP_ROUTES.reposiciones} className="w-fit text-sm font-medium underline">
-            Controlar las compras automáticas en Reposiciones
-          </Link>
-        )}
-      </section>
+        </div>
+      </details>
 
       <ConfirmDialog
         dialogRef={dialogRef}

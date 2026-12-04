@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactElement } from "react";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Check, ShoppingCart } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Check, Minus, Plus, ShoppingCart, Trash2 } from "lucide-react";
 import { Link } from "react-router";
 import { useGoodStockStore } from "../lib/ws_store";
 import { APP_ROUTES } from "../routes_config";
@@ -31,8 +31,18 @@ export function TiendaPage(): ReactElement {
   const errorBanner = useGoodStockStore((state) => state.errorBanner);
   const switchScenario = useGoodStockStore((state) => state.switchScenario);
   const initialize = useGoodStockStore((state) => state.initialize);
-  const { cart, receipt, command, busy, notice, error, retry } = useStoreSimulator();
+  const { cart, receipt, command, busy, notice, error, addProduct, removeProduct, clearCart, retry } =
+    useStoreSimulator();
   const bays = useMemo(() => selectRepresentativeBays(products), [products]);
+  const cameraByBay = useMemo((): Record<string, string> => {
+    const mapping: Record<string, string> = {};
+    if (anchors !== null) {
+      for (const bay of anchors.bays) {
+        mapping[bay.bay_id] = bay.camera_id;
+      }
+    }
+    return mapping;
+  }, [anchors]);
   const [activeZone, setActiveZone] = useState<InteractionZone | null>(null);
   const [sceneError, setSceneError] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -251,18 +261,88 @@ export function TiendaPage(): ReactElement {
 
           {(receipt === null || units > 0) && (
             <section className="space-y-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-panel)] p-4">
-              <h2 className="flex items-center gap-2 font-display text-lg font-semibold">
-                <ShoppingCart aria-hidden="true" className="size-5" /> Carrito ({units})
-              </h2>
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="flex items-center gap-2 font-display text-lg font-semibold">
+                  <ShoppingCart aria-hidden="true" className="size-5" /> Carrito ({units})
+                </h2>
+                {units > 0 ? (
+                  <button
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => void clearCart(crypto.randomUUID(), cameraByBay)}
+                    className="inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-md px-2 text-xs font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--signal-critical)] disabled:opacity-40"
+                  >
+                    <Trash2 aria-hidden="true" className="size-3.5" />
+                    <span>Vaciar</span>
+                  </button>
+                ) : null}
+              </div>
               {units === 0 ? <p className="text-sm text-[var(--ink-secondary)]">Tu carrito está vacío.</p> : (
                 <>
-                  <ul className="space-y-2 text-sm">
-                    {cart.map(({ product, quantity }) => (
-                      <li key={product.sku_id} className="flex justify-between gap-2">
-                        <span>{quantity} × {product.name}</span>
-                        <span className="shrink-0 tabular-nums">{clp.format(product.price_clp * quantity)}</span>
-                      </li>
-                    ))}
+                  <ul className="space-y-2.5 text-sm">
+                    {cart.map(({ product, quantity }) => {
+                      const cameraId = cameraByBay[product.bay_id];
+                      const shelfStock = inventory[product.sku_id]?.observed_shelf_stock ?? 0;
+                      const canIncrement = !disabled && cameraId !== undefined && shelfStock > 0;
+                      const canReturn = !disabled && cameraId !== undefined;
+                      return (
+                        <li key={product.sku_id} className="flex flex-col gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-2.5">
+                          <div className="flex items-start justify-between gap-2">
+                            <span className="font-medium leading-snug">{product.name}</span>
+                            <span className="shrink-0 font-mono text-xs font-semibold tabular-nums">
+                              {clp.format(product.price_clp * quantity)}
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="inline-flex items-center gap-1">
+                              <button
+                                type="button"
+                                aria-label={`Devolver una unidad de ${product.name}`}
+                                disabled={!canReturn}
+                                onClick={() => {
+                                  if (cameraId !== undefined) {
+                                    void removeProduct(product, crypto.randomUUID(), cameraId, 1);
+                                  }
+                                }}
+                                className="grid size-8 cursor-pointer place-items-center rounded-md border border-[var(--border-subtle)] bg-[var(--surface-panel)] hover:bg-[var(--surface-elevated)] disabled:opacity-40"
+                              >
+                                <Minus aria-hidden="true" className="size-3.5" />
+                              </button>
+                              <span className="min-w-6 text-center font-mono text-xs font-semibold tabular-nums">
+                                {quantity}
+                              </span>
+                              <button
+                                type="button"
+                                aria-label={`Agregar otra unidad de ${product.name}`}
+                                disabled={!canIncrement}
+                                onClick={() => {
+                                  if (cameraId !== undefined) {
+                                    void addProduct(product, crypto.randomUUID(), cameraId);
+                                  }
+                                }}
+                                className="grid size-8 cursor-pointer place-items-center rounded-md border border-[var(--border-subtle)] bg-[var(--surface-panel)] hover:bg-[var(--surface-elevated)] disabled:opacity-40"
+                              >
+                                <Plus aria-hidden="true" className="size-3.5" />
+                              </button>
+                            </div>
+                            <button
+                              type="button"
+                              aria-label={`Quitar ${product.name} del carrito`}
+                              disabled={!canReturn}
+                              onClick={() => {
+                                if (cameraId !== undefined) {
+                                  void removeProduct(product, crypto.randomUUID(), cameraId, quantity);
+                                }
+                              }}
+                              className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-md px-2 text-xs text-[var(--ink-secondary)] hover:text-[var(--signal-critical)] disabled:opacity-40"
+                            >
+                              <Trash2 aria-hidden="true" className="size-3.5" />
+                              <span>Devolver</span>
+                            </button>
+                          </div>
+                        </li>
+                      );
+                    })}
                   </ul>
                   <p className="flex justify-between border-t border-[var(--border-subtle)] pt-3 text-sm font-semibold">
                     <span>Subtotal</span><span className="tabular-nums">{clp.format(subtotal)}</span>
@@ -276,7 +356,7 @@ export function TiendaPage(): ReactElement {
           {receipt && (
             <section className="space-y-3 rounded-xl border border-[var(--brand-green-border)] bg-[var(--surface-panel)] p-4">
               <h2 className="flex items-center gap-2 font-display text-lg font-semibold">
-                <Check aria-hidden="true" className="size-5 text-[var(--brand-green-text)]" /> Boleta simulada
+                <Check aria-hidden="true" className="size-5 text-[var(--brand-green-text)]" /> Comprobante de compra
               </h2>
               <ul className="space-y-2 text-sm">
                 {receipt.lines.map(({ product, quantity }) => (

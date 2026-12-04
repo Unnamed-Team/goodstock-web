@@ -77,7 +77,7 @@ export function PanelLayout(): ReactElement {
     },
   ];
 
-  const scenarioLabel = scenarioId === "sim_lider" ? "Datos simulados" : "Cámara en vivo";
+  const scenarioLabel = scenarioId === "sim_lider" ? "Sala principal" : "Cámara en vivo";
   const statusDotClass =
     connectionStatus === "live"
       ? "bg-[var(--brand-green)]"
@@ -201,12 +201,12 @@ export function PanelLayout(): ReactElement {
 
           <Link
             to={APP_ROUTES.tienda}
-            aria-label="Comprar en tienda 3D"
-            title={sidebarCollapsed ? "Comprar en tienda 3D" : undefined}
+            aria-label="Tienda 3D"
+            title={sidebarCollapsed ? "Tienda 3D" : undefined}
             className="flex min-h-11 items-center gap-2.5 rounded-lg border border-transparent px-2.5 py-2 text-sm font-medium text-[var(--ink-secondary)] transition-colors hover:bg-[var(--surface-elevated)] hover:text-[var(--ink-primary)]"
           >
             <ShoppingBag aria-hidden="true" className="size-4 shrink-0 text-[var(--brand-green-text)]" />
-            {!sidebarCollapsed ? <span>Comprar en tienda 3D</span> : null}
+            {!sidebarCollapsed ? <span>Tienda 3D</span> : null}
           </Link>
 
           <NavLink

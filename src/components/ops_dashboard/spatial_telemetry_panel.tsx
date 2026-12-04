@@ -19,7 +19,10 @@ export function SpatialTelemetryPanel(): ReactElement {
   const anchors = useGoodStockStore((state) => state.anchors);
   const inventoryBySku = useGoodStockStore((state) => state.inventoryBySku);
   const tasks = useGoodStockStore((state) => state.tasks);
+  const pendingAction = useGoodStockStore((state) => state.pendingAction);
   const selectBay = useGoodStockStore((state) => state.selectBay);
+  const dispatchRestock = useGoodStockStore((state) => state.dispatchRestock);
+  const cancelDispatch = useGoodStockStore((state) => state.cancelDispatch);
   const { activeBay, activeCamera, activeBaySkus } = useActiveBay(
     manualCameraId,
   );
@@ -95,7 +98,14 @@ export function SpatialTelemetryPanel(): ReactElement {
       </div>
 
       {activeBay !== null ? (
-        <SelectedBaySummary bay={activeBay} skus={activeBaySkus} />
+        <SelectedBaySummary
+          bay={activeBay}
+          skus={activeBaySkus}
+          tasks={tasks}
+          pendingAction={pendingAction}
+          onDispatch={(skuId) => void dispatchRestock(skuId)}
+          onCancelDispatch={(skuId) => void cancelDispatch(skuId)}
+        />
       ) : null}
     </section>
   );
