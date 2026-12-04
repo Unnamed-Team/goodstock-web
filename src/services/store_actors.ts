@@ -22,6 +22,14 @@ type StorePersonMesh = {
   carryMesh: THREE.Mesh | null;
 };
 
+type PendingDropState = {
+  skuId: string;
+  dropKey: string;
+  color: string;
+  yaw: number;
+  placed: boolean;
+};
+
 type ShopperAgent = {
   mesh: StorePersonMesh;
   queue: Waypoint2D[];
@@ -31,6 +39,8 @@ type ShopperAgent = {
   swing: number;
   busyPicking: boolean;
   lastCartSignature: string;
+  baseCartColors: string[];
+  pendingDrop: PendingDropState | null;
 };
 
 type WorkerAgent = {
@@ -269,19 +279,42 @@ function buildPersonMesh(
   return { root, body, feet: [leftFoot, rightFoot], cartSlots, carryMesh };
 }
 
+function dropPositionKey(skuId: string, pos: Vec3): string {
+  return `${skuId}|${pos.x.toFixed(2)},${pos.y.toFixed(2)},${pos.z.toFixed(2)}`;
+}
+
+function standTargetForDropPos(pos: Vec3): { spot: Waypoint2D; yaw: number } {
+  for (const shelf of LAYOUT.decorShelves) {
+    if (
+      Math.abs(pos.x - shelf.x) <= 0.7 &&
+      Math.abs(pos.z - shelf.z) <= shelf.length / 2 + 0.35
+    ) {
+      const eastSide = pos.x >= shelf.x;
+      return {
+        spot: {
+          x: eastSide ? shelf.x + 1.55 : shelf.x - 1.55,
+          z: pos.z,
+        },
+        yaw: eastSide ? -Math.PI / 2 : Math.PI / 2,
+      };
+    }
+  }
+  return { spot: { x: pos.x, z: pos.z }, yaw: 0 };
+}
+
 function buildMisplacedMarker(pos: Vec3, color: string): THREE.Group {
   const marker = new THREE.Group();
-  marker.position.set(pos.x, 0, pos.z);
-  marker.add(createPart(new THREE.BoxGeometry(0.26, 0.28, 0.24), color, 0, 0.14, 0));
+  marker.position.set(pos.x, pos.y, pos.z);
+  marker.add(createPart(new THREE.BoxGeometry(0.24, 0.26, 0.22), color, 0, 0.13, 0));
   const ring = new THREE.Mesh(
-    new THREE.RingGeometry(0.24, 0.35, 18),
+    new THREE.RingGeometry(0.16, 0.22, 18),
     new THREE.MeshBasicMaterial({
       color: "#F59E0B",
       side: THREE.DoubleSide,
     }),
   );
   ring.rotation.x = -Math.PI / 2;
-  ring.position.y = 0.025;
+  ring.position.y = 0.018;
   marker.add(ring);
   return marker;
 }
@@ -345,6 +378,7 @@ export class StoreActorsManager {
   private readonly workers = new Map<string, WorkerAgent>();
   private readonly retrievalWorkers = new Map<string, RetrievalWorkerAgent>();
   private readonly misplacedMarkers = new Map<string, THREE.Group>();
+  private readonly misplacedDropKeys = new Map<string, string>();
   private readonly disposeFromScene: () => void;
   private readonly disposeFrameListener: () => void;
   private shopperCursor = 0;
@@ -369,10 +403,47 @@ export class StoreActorsManager {
         swing: 0,
         busyPicking: false,
         lastCartSignature: "",
+        baseCartColors: [],
+        pendingDrop: null,
       });
     }
 
     this.disposeFrameListener = handle.onFrame((dt) => this.update(dt));
+  }
+
+  private applyShopperCartSlots(shopper: ShopperAgent): void {
+    const colors = [...shopper.baseCartColors];
+    if (
+      shopper.pendingDrop !== null &&
+      !shopper.pendingDrop.placed &&
+      colors.length < MAX_CART_SLOTS
+    ) {
+      colors.push(shopper.pendingDrop.color);
+    }
+    for (let i = 0; i < shopper.mesh.cartSlots.length; i++) {
+      const slotMesh = shopper.mesh.cartSlots[i];
+      if (slotMesh === undefined) {
+        continue;
+      }
+      const unitColor = colors[i];
+      if (unitColor !== undefined) {
+        slotMesh.visible = true;
+        const mat = slotMesh.material;
+        if (mat instanceof THREE.MeshLambertMaterial) {
+          mat.color.set(unitColor);
+        }
+      } else {
+        slotMesh.visible = false;
+      }
+    }
+  }
+
+  private revealMarkerByDropKey(dropKey: string): void {
+    for (const [dropId, marker] of this.misplacedMarkers.entries()) {
+      if (this.misplacedDropKeys.get(dropId) === dropKey && !this.retrievalWorkers.has(dropId)) {
+        marker.visible = true;
+      }
+    }
   }
 
   public setShoppersActive(active: boolean): void {
@@ -398,30 +469,23 @@ export class StoreActorsManager {
           unitColors.push(color);
         }
       }
-      for (let i = 0; i < shopper.mesh.cartSlots.length; i++) {
-        const slotMesh = shopper.mesh.cartSlots[i];
-        if (slotMesh === undefined) {
-          continue;
-        }
-        const unitColor = unitColors[i];
-        if (unitColor !== undefined) {
-          slotMesh.visible = true;
-          const mat = slotMesh.material;
-          if (mat instanceof THREE.MeshLambertMaterial) {
-            mat.color.set(unitColor);
-          }
-        } else {
-          slotMesh.visible = false;
-        }
-      }
+      shopper.baseCartColors = unitColors;
 
       const sig = `${cart.phase}|${cart.total_units}|${cart.target_sku_id ?? ""}|${
-        cart.target_position ? `${cart.target_position.x},${cart.target_position.z}` : ""
+        cart.target_position ? `${cart.target_position.x},${cart.target_position.y},${cart.target_position.z}` : ""
       }`;
       if (sig === shopper.lastCartSignature) {
+        this.applyShopperCartSlots(shopper);
         continue;
       }
       shopper.lastCartSignature = sig;
+
+      if (cart.phase !== "DROPPING_MISPLACED" && shopper.pendingDrop !== null) {
+        if (!shopper.pendingDrop.placed) {
+          this.revealMarkerByDropKey(shopper.pendingDrop.dropKey);
+        }
+        shopper.pendingDrop = null;
+      }
 
       const curPos: Waypoint2D = {
         x: shopper.mesh.root.position.x,
@@ -432,14 +496,25 @@ export class StoreActorsManager {
         shopper.pauseSeconds = 1.4;
         shopper.targetYaw = Math.PI / 2;
         shopper.queue = buildFloorRoute(curPos, CHECKOUT_SPOT);
-      } else if (cart.phase === "DROPPING_MISPLACED" && cart.target_position !== null) {
+      } else if (
+        cart.phase === "DROPPING_MISPLACED" &&
+        cart.target_sku_id !== null &&
+        cart.target_position !== null
+      ) {
+        const stand = standTargetForDropPos(cart.target_position);
+        const dropColor = skuColorBySku.get(cart.target_sku_id) ?? "#F59E0B";
+        const dropKey = dropPositionKey(cart.target_sku_id, cart.target_position);
+        shopper.pendingDrop = {
+          skuId: cart.target_sku_id,
+          dropKey,
+          color: dropColor,
+          yaw: stand.yaw,
+          placed: false,
+        };
         shopper.busyPicking = true;
-        shopper.pauseSeconds = 0.8;
-        shopper.targetYaw = null;
-        shopper.queue = buildFloorRoute(curPos, {
-          x: cart.target_position.x,
-          z: cart.target_position.z,
-        });
+        shopper.pauseSeconds = 0.9;
+        shopper.targetYaw = stand.yaw;
+        shopper.queue = buildFloorRoute(curPos, stand.spot);
       } else if (cart.phase === "PICKING" && cart.target_sku_id !== null) {
         const repSku = skuToRepSku.get(cart.target_sku_id) ?? cart.target_sku_id;
         const anchor = anchorsBySku[repSku];
@@ -454,6 +529,8 @@ export class StoreActorsManager {
           });
         }
       }
+
+      this.applyShopperCartSlots(shopper);
     }
   }
 
@@ -474,13 +551,25 @@ export class StoreActorsManager {
       if (!activeById.has(dropId)) {
         this.misplacedGroup.remove(marker);
         this.misplacedMarkers.delete(dropId);
+        this.misplacedDropKeys.delete(dropId);
+      }
+    }
+
+    const unplacedDropKeys = new Set<string>();
+    for (const shopper of this.shoppers) {
+      if (shopper.pendingDrop !== null && !shopper.pendingDrop.placed) {
+        unplacedDropKeys.add(shopper.pendingDrop.dropKey);
       }
     }
 
     for (const [dropId, item] of activeById.entries()) {
       const color = skuColorBySku.get(item.sku_id) ?? "#F59E0B";
+      const dropKey = dropPositionKey(item.sku_id, item.position);
+      this.misplacedDropKeys.set(dropId, dropKey);
+
       if (!this.misplacedMarkers.has(dropId)) {
         const marker = buildMisplacedMarker(item.position, color);
+        marker.visible = !unplacedDropKeys.has(dropKey);
         this.misplacedGroup.add(marker);
         this.misplacedMarkers.set(dropId, marker);
       }
@@ -489,12 +578,10 @@ export class StoreActorsManager {
         const repSku = bayIdToRepSku.get(item.home_bay_id);
         const homeAnchor = repSku !== undefined ? anchorsBySku[repSku] : undefined;
         const homeX = homeAnchor?.x ?? 0.25;
+        const stand = standTargetForDropPos(item.position);
         const mesh = buildPersonMesh(WORKER_VEST, "worker", TRASTIENDA_HOME);
         this.group.add(mesh.root);
-        const toDrop = buildFloorRoute(AISLE_ENTRY, {
-          x: item.position.x,
-          z: item.position.z,
-        });
+        const toDrop = buildFloorRoute(AISLE_ENTRY, stand.spot);
         this.retrievalWorkers.set(dropId, {
           dropId,
           skuId: item.sku_id,
@@ -630,10 +717,21 @@ export class StoreActorsManager {
     this.workers.clear();
     this.retrievalWorkers.clear();
     this.misplacedMarkers.clear();
+    this.misplacedDropKeys.clear();
   }
 
   private updateShoppers(dt: number): void {
     for (const shopper of this.shoppers) {
+      if (
+        shopper.queue.length === 0 &&
+        shopper.pendingDrop !== null &&
+        !shopper.pendingDrop.placed
+      ) {
+        shopper.pendingDrop.placed = true;
+        this.applyShopperCartSlots(shopper);
+        this.revealMarkerByDropKey(shopper.pendingDrop.dropKey);
+      }
+
       if (shopper.queue.length === 0) {
         shopper.pauseSeconds -= dt;
         if (shopper.pauseSeconds <= 0) {
@@ -651,7 +749,7 @@ export class StoreActorsManager {
       const next = advanceAlongQueue(
         shopper.mesh,
         shopper.queue,
-        2.3,
+        2.5,
         dt,
         shopper.phase,
         shopper.swing,

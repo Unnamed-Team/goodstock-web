@@ -9,6 +9,7 @@ import { buildMainShelf, clampUnits, type Slot } from './builders/mainShelf';
 import { aabb, mergeStatic, tag } from './builders/primitives';
 import { buildRoom } from './builders/room';
 import { buildStorage } from './builders/storage';
+import { buildWallCamera } from './builders/wallCamera';
 import { LAYOUT, PALETTE } from './layout';
 import type {
   AABB, BayStatus, EnvironmentHandle, EnvironmentOptions, FloorPlane, InteractionZone, Vec3,
@@ -52,7 +53,7 @@ class StoreEnvironment implements EnvironmentHandle {
     const shelf = buildMainShelf(catalog, quantities);
     const parts = [
       buildRoom(storeName), buildStorage(), buildDecorShelves(), buildCheckout(),
-      buildCarts(), buildFridge(), shelf,
+      buildCarts(), buildFridge(), buildWallCamera(), shelf,
     ];
     const statics = new THREE.Group();
     parts.forEach((p) => statics.add(p.object));
