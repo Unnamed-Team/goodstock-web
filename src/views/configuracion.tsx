@@ -396,6 +396,10 @@ export function ConfiguracionPage(): ReactElement {
 
       <ConfirmDialog
         dialogRef={dialogRef}
+        brand="panel"
+        tone="danger"
+        badge="Acción destructiva"
+        icon={<RotateCcw className="size-5" />}
         title="¿Reiniciar escenario?"
         description="Se restablecerá el stock, las alertas pendientes y la serie histórica de este escenario al estado inicial."
         confirmLabel="Sí, reiniciar"

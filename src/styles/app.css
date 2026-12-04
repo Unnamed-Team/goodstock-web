@@ -70,30 +70,32 @@ textarea:user-invalid {
   border-color: var(--signal-critical);
 }
 
-dialog {
-  padding: 0;
-  border: 1px solid var(--border-strong);
-  border-radius: 0.75rem;
-  background-color: var(--surface-panel);
-  color: var(--ink-primary);
-  max-inline-size: min(42rem, calc(100vw - 2rem));
-  max-block-size: calc(100dvh - 2rem);
-}
+@layer base {
+  dialog {
+    padding: 0;
+    border: 1px solid var(--border-strong);
+    border-radius: 0.75rem;
+    background-color: var(--surface-panel);
+    color: var(--ink-primary);
+    max-inline-size: min(42rem, calc(100vw - 2rem));
+    max-block-size: calc(100dvh - 2rem);
+  }
 
-dialog[open] {
-  display: flex;
-  flex-direction: column;
-}
+  dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
 
-dialog:modal {
-  overscroll-behavior: contain;
-}
+  dialog:modal {
+    overscroll-behavior: contain;
+  }
 
-dialog::backdrop {
-  overflow: hidden;
-  overscroll-behavior: contain;
-  background: rgb(9 9 11 / 0.62);
-  backdrop-filter: blur(3px);
+  dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background: rgb(9 9 11 / 0.62);
+    backdrop-filter: blur(3px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

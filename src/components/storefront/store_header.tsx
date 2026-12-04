@@ -1,14 +1,26 @@
-import { useEffect, useId, useRef, useState, type ReactElement } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactElement,
+} from "react";
 import {
   Check,
   ChevronDown,
   Search,
   ShoppingCart,
+  Store,
   Tag,
   UserCircle2,
   X,
 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useNativeDialog } from "../../hooks/use_native_dialog";
+import { APP_ROUTES } from "../../routes_config";
+import { ConfirmDialog } from "../ui/confirm_dialog";
 import { CuadraLogo } from "./cuadra_logo";
 
 export type StoreHeaderProps = {
@@ -36,11 +48,28 @@ export function StoreHeader({
   onSearchChange,
   onGoHome,
 }: StoreHeaderProps): ReactElement {
+  const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const menuId = useId();
   const searchInputId = useId();
+  const accountTooltipId = useId();
+
+  const handleResolveAccountDialog = useCallback(
+    (outcome: string): void => {
+      if (outcome === "confirm") {
+        router.push(APP_ROUTES.reposiciones);
+      }
+    },
+    [router],
+  );
+
+  const {
+    dialogRef: accountDialogRef,
+    openDialog: openAccountDialog,
+    handleDialogClose: handleAccountDialogClose,
+  } = useNativeDialog(handleResolveAccountDialog);
 
   useEffect(() => {
     if (!menuOpen) {
@@ -221,13 +250,24 @@ export function StoreHeader({
         </form>
 
         <div className="order-2 ms-auto flex items-center gap-2 lg:order-3 lg:ms-0">
-          <Link
-            href="/panel/reposiciones"
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-transparent px-3 py-1.5 text-sm font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-subtle)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink-primary)]"
-          >
-            <UserCircle2 aria-hidden="true" className="size-4 shrink-0" />
-            <span className="hidden sm:inline">Cuenta</span>
-          </Link>
+          <div className="group relative">
+            <button
+              type="button"
+              aria-describedby={accountTooltipId}
+              onClick={openAccountDialog}
+              className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-transparent px-3 py-1.5 text-sm font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-subtle)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink-primary)]"
+            >
+              <UserCircle2 aria-hidden="true" className="size-4 shrink-0" />
+              <span className="hidden sm:inline">Cuenta</span>
+            </button>
+            <span
+              id={accountTooltipId}
+              role="tooltip"
+              className="pointer-events-none absolute top-full right-0 z-40 mt-2 hidden w-max rounded-lg border border-[var(--border-strong)] bg-[var(--surface-panel)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--ink-secondary)] opacity-0 shadow-md transition-opacity [@media(hover:hover)_and_(pointer:fine)]:md:block [@media(hover:hover)_and_(pointer:fine)]:md:group-hover:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:md:group-focus-within:opacity-100"
+            >
+              Ir al panel de empleados
+            </span>
+          </div>
 
           <Link
             href="/tienda/carrito"
@@ -247,6 +287,19 @@ export function StoreHeader({
           </Link>
         </div>
       </div>
+
+      <ConfirmDialog
+        dialogRef={accountDialogRef}
+        brand="storefront"
+        tone="accent"
+        badge="Portal interno · Cuadra"
+        icon={<Store className="size-5" />}
+        title="¿Ir al panel de empleados?"
+        description="Saldrás de la tienda virtual para ingresar al panel operativo de inventario y reposiciones."
+        confirmLabel="Ir al panel de empleados"
+        cancelLabel="Seguir en la tienda"
+        onClose={handleAccountDialogClose}
+      />
     </header>
   );
 }
