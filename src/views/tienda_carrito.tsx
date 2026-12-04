@@ -8,6 +8,7 @@ import {
   Lock,
   Minus,
   Plus,
+  RefreshCw,
   ShoppingCart,
   Trash2,
   Truck,
@@ -36,7 +37,12 @@ export function TiendaCarritoPage(): ReactElement {
   const searchQuery = useStorefrontStore((state) => state.searchQuery);
   const dealsOnly = useStorefrontStore((state) => state.dealsOnly);
   const checkoutPhase = useStorefrontStore((state) => state.checkoutPhase);
-  const lastOrder = useStorefrontStore((state) => state.lastOrder);
+  const confirmedOrderId = useStorefrontStore((state) => state.confirmedOrderId);
+  const confirmedLines = useStorefrontStore((state) => state.confirmedLines);
+  const rescueOffersBySku = useStorefrontStore((state) => state.rescueOffersBySku);
+  const acceptingSubstituteSku = useStorefrontStore(
+    (state) => state.acceptingSubstituteSku,
+  );
   const checkoutError = useStorefrontStore((state) => state.checkoutError);
   const unavailableSkus = useStorefrontStore((state) => state.unavailableSkus);
 
@@ -47,6 +53,7 @@ export function TiendaCarritoPage(): ReactElement {
   const setSearchQuery = useStorefrontStore((state) => state.setSearchQuery);
   const setDealsOnly = useStorefrontStore((state) => state.setDealsOnly);
   const submitOrder = useStorefrontStore((state) => state.submitOrder);
+  const acceptSubstitute = useStorefrontStore((state) => state.acceptSubstitute);
   const resetOrderFeedback = useStorefrontStore((state) => state.resetOrderFeedback);
 
   const categories = useMemo((): string[] => {
@@ -73,7 +80,13 @@ export function TiendaCarritoPage(): ReactElement {
 
   const unavailableSet = useMemo(() => new Set<string>(unavailableSkus), [unavailableSkus]);
 
+  const confirmedTotalClp = useMemo(
+    () => confirmedLines.reduce((sum, line) => sum + line.totalClp, 0),
+    [confirmedLines],
+  );
+
   const isSubmitting = checkoutPhase === "submitting";
+  const isBusy = isSubmitting || acceptingSubstituteSku !== null;
 
   return (
     <div className="flex min-h-dvh flex-col bg-[var(--surface-canvas)] text-[var(--ink-primary)]">
@@ -129,7 +142,7 @@ export function TiendaCarritoPage(): ReactElement {
           </Link>
         </div>
 
-        {checkoutPhase === "completed" && lastOrder !== null ? (
+        {checkoutPhase === "completed" && confirmedLines.length > 0 ? (
           <section
             role="status"
             className="flex flex-col gap-4 rounded-2xl border border-[var(--brand-green-border)]/50 bg-[var(--surface-panel)] p-6"
@@ -142,7 +155,7 @@ export function TiendaCarritoPage(): ReactElement {
                     Pedido confirmado
                   </h2>
                   <p className="font-mono text-xs text-[var(--ink-secondary)]">
-                    Orden #{lastOrder.order_id} · Despacho a domicilio
+                    Orden #{confirmedOrderId ?? "confirmada"} · Despacho a domicilio
                   </p>
                 </div>
               </div>
@@ -156,23 +169,26 @@ export function TiendaCarritoPage(): ReactElement {
             </div>
 
             <ul className="divide-y divide-[var(--border-subtle)] rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)] px-4">
-              {lastOrder.results.map((line) => {
-                const prod = productsBySku[line.sku_id];
-                const linePrice = (prod?.price_clp ?? 0) * line.reserved_qty;
-                return (
-                  <li
-                    key={line.sku_id}
-                    className="flex items-center justify-between gap-3 py-3 text-sm"
-                  >
-                    <span className="text-[var(--ink-primary)]">
-                      {line.reserved_qty} × {prod?.name ?? line.sku_id}
+              {confirmedLines.map((line, index) => (
+                <li
+                  key={`${line.skuId}-${index}`}
+                  className="flex items-center justify-between gap-3 py-3 text-sm"
+                >
+                  <span className="flex items-center gap-2 text-[var(--ink-primary)]">
+                    <span>
+                      {line.quantity} × {line.name}
                     </span>
-                    <span className="font-mono font-semibold tabular-nums">
-                      {formatClp(linePrice)}
-                    </span>
-                  </li>
-                );
-              })}
+                    {line.isSubstitute ? (
+                      <span className="rounded-full bg-[var(--cuadra-accent-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--cuadra-accent)]">
+                        Reemplazo
+                      </span>
+                    ) : null}
+                  </span>
+                  <span className="font-mono font-semibold tabular-nums">
+                    {formatClp(line.totalClp)}
+                  </span>
+                </li>
+              ))}
             </ul>
 
             <div className="flex items-center justify-between pt-1">
@@ -184,16 +200,53 @@ export function TiendaCarritoPage(): ReactElement {
                 Volver a la tienda
               </Link>
               <p className="font-mono text-base font-bold tabular-nums">
-                Total pagado:{" "}
-                {formatClp(
-                  lastOrder.results.reduce(
-                    (sum, line) =>
-                      sum + (productsBySku[line.sku_id]?.price_clp ?? 0) * line.reserved_qty,
-                    0,
-                  ),
-                )}
+                Total pagado: {formatClp(confirmedTotalClp)}
               </p>
             </div>
+          </section>
+        ) : null}
+
+        {checkoutPhase !== "completed" && confirmedLines.length > 0 ? (
+          <section
+            aria-label="Productos ya reservados"
+            className="flex flex-col gap-3 rounded-2xl border border-[var(--brand-green-border)]/45 bg-[var(--brand-green)]/8 p-4"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <CheckCircle2
+                  aria-hidden="true"
+                  className="size-4 shrink-0 text-[var(--brand-green-text)]"
+                />
+                <h2 className="text-sm font-semibold text-[var(--ink-primary)]">
+                  Ya reservados en orden #{confirmedOrderId ?? "parcial"}
+                </h2>
+              </div>
+              <span className="font-mono text-xs font-bold tabular-nums text-[var(--ink-primary)]">
+                {formatClp(confirmedTotalClp)} confirmados
+              </span>
+            </div>
+            <ul className="divide-y divide-[var(--border-subtle)] rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-panel)] px-3.5">
+              {confirmedLines.map((line, index) => (
+                <li
+                  key={`${line.skuId}-${index}`}
+                  className="flex items-center justify-between gap-2 py-2 text-xs"
+                >
+                  <span className="flex items-center gap-2 text-[var(--ink-primary)]">
+                    <span>
+                      {line.quantity} × {line.name}
+                    </span>
+                    {line.isSubstitute ? (
+                      <span className="rounded-full bg-[var(--cuadra-accent-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--cuadra-accent)]">
+                        Reemplazo
+                      </span>
+                    ) : null}
+                  </span>
+                  <span className="font-mono font-semibold tabular-nums">
+                    {formatClp(line.totalClp)}
+                  </span>
+                </li>
+              ))}
+            </ul>
           </section>
         ) : null}
 
@@ -251,7 +304,7 @@ export function TiendaCarritoPage(): ReactElement {
 
                 <button
                   type="button"
-                  disabled={isSubmitting}
+                  disabled={isBusy}
                   onClick={clearCart}
                   className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--signal-critical)] disabled:opacity-50"
                 >
@@ -265,90 +318,172 @@ export function TiendaCarritoPage(): ReactElement {
                   const available =
                     inventoryBySku[product.sku_id]?.available_online ?? product.initial_stock;
                   const isUnavailable = unavailableSet.has(product.sku_id) || available <= 0;
-                  const exceedsStock = quantity > available;
+                  const exceedsStock = available > 0 && quantity > available;
+                  const rescueOffer = rescueOffersBySku[product.sku_id] ?? null;
+                  const substituteProduct =
+                    rescueOffer !== null
+                      ? (productsBySku[rescueOffer.substitute_sku_id] ?? null)
+                      : null;
+                  const isAcceptingThis = acceptingSubstituteSku === product.sku_id;
 
                   return (
                     <li
                       key={product.sku_id}
-                      className="flex flex-col gap-4 py-4 sm:flex-row sm:items-start sm:justify-between"
+                      className="flex flex-col gap-3 py-4"
                     >
-                      <div className="flex min-w-0 flex-1 gap-4">
-                        <div className="size-24 shrink-0 overflow-hidden rounded-xl">
-                          <ProductImageBox imageUrl={product.image_url} alt={product.name} />
+                      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                        <div className="flex min-w-0 flex-1 gap-4">
+                          <div className="size-24 shrink-0 overflow-hidden rounded-xl">
+                            <ProductImageBox imageUrl={product.image_url} alt={product.name} />
+                          </div>
+
+                          <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                            <p className="text-[11px] font-medium uppercase tracking-wide text-[var(--ink-muted)]">
+                              {product.brand}
+                            </p>
+                            <p className="text-sm font-semibold leading-snug text-[var(--ink-primary)]">
+                              {product.name}
+                            </p>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <p
+                                className={`text-xs font-medium ${
+                                  isUnavailable || exceedsStock
+                                    ? "text-[var(--signal-critical)]"
+                                    : "text-[var(--ink-secondary)]"
+                                }`}
+                              >
+                                {available <= 0
+                                  ? "Agotado en este momento"
+                                  : exceedsStock
+                                    ? `Cantidad supera el stock disponible (${available} ${available === 1 ? "unidad" : "unidades"})`
+                                    : available <= 5
+                                      ? "Pocas unidades · Despacho hoy"
+                                      : "Disponible · Despacho hoy"}
+                              </p>
+                              {exceedsStock ? (
+                                <button
+                                  type="button"
+                                  disabled={isBusy}
+                                  onClick={() => setQuantity(product.sku_id, available)}
+                                  className="cursor-pointer rounded-full border border-[var(--border-strong)] bg-[var(--surface-canvas)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-elevated)] disabled:opacity-50"
+                                >
+                                  Ajustar a {available}
+                                </button>
+                              ) : null}
+                            </div>
+
+                            <div className="mt-1 flex items-center gap-2">
+                              <div className="inline-flex h-9 items-center rounded-full border border-[var(--border-strong)] bg-[var(--surface-canvas)] px-1">
+                                <button
+                                  type="button"
+                                  aria-label={`Disminuir cantidad de ${product.name}`}
+                                  disabled={isBusy}
+                                  onClick={() => setQuantity(product.sku_id, quantity - 1)}
+                                  className="grid size-7 cursor-pointer place-items-center rounded-full text-[var(--ink-primary)] hover:bg-[var(--surface-elevated)] disabled:opacity-40"
+                                >
+                                  <Minus aria-hidden="true" className="size-3.5" />
+                                </button>
+                                <span className="min-w-8 text-center font-mono text-xs font-bold tabular-nums">
+                                  {quantity}
+                                </span>
+                                <button
+                                  type="button"
+                                  aria-label={`Aumentar cantidad de ${product.name}`}
+                                  disabled={isBusy || quantity >= available}
+                                  onClick={() => setQuantity(product.sku_id, quantity + 1)}
+                                  className="grid size-7 cursor-pointer place-items-center rounded-full text-[var(--ink-primary)] hover:bg-[var(--surface-elevated)] disabled:opacity-40"
+                                >
+                                  <Plus aria-hidden="true" className="size-3.5" />
+                                </button>
+                              </div>
+                            </div>
+                          </div>
                         </div>
 
-                        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                          <p className="text-[11px] font-medium uppercase tracking-wide text-[var(--ink-muted)]">
-                            {product.brand}
-                          </p>
-                          <p className="text-sm font-semibold leading-snug text-[var(--ink-primary)]">
-                            {product.name}
-                          </p>
-                          <p
-                            className={`text-xs font-medium ${
-                              isUnavailable || exceedsStock
-                                ? "text-[var(--signal-critical)]"
-                                : "text-[var(--ink-secondary)]"
-                            }`}
+                        <div className="flex items-center justify-between gap-4 sm:flex-col sm:items-end">
+                          <button
+                            type="button"
+                            aria-label={`Eliminar ${product.name}`}
+                            disabled={isBusy}
+                            onClick={() => removeItem(product.sku_id)}
+                            className="cursor-pointer rounded-md p-1 text-[var(--ink-muted)] hover:bg-[var(--surface-elevated)] hover:text-[var(--signal-critical)] disabled:opacity-40"
                           >
-                            {available <= 0
-                              ? "Agotado en este momento"
-                              : exceedsStock
-                                ? "Cantidad supera el stock disponible"
-                                : available <= 5
-                                  ? "Pocas unidades · Despacho hoy"
-                                  : "Disponible · Despacho hoy"}
-                          </p>
-
-                          <div className="mt-1 flex items-center gap-2">
-                            <div className="inline-flex h-9 items-center rounded-full border border-[var(--border-strong)] bg-[var(--surface-canvas)] px-1">
-                              <button
-                                type="button"
-                                aria-label={`Disminuir cantidad de ${product.name}`}
-                                disabled={isSubmitting}
-                                onClick={() => setQuantity(product.sku_id, quantity - 1)}
-                                className="grid size-7 cursor-pointer place-items-center rounded-full text-[var(--ink-primary)] hover:bg-[var(--surface-elevated)] disabled:opacity-40"
-                              >
-                                <Minus aria-hidden="true" className="size-3.5" />
-                              </button>
-                              <span className="min-w-8 text-center font-mono text-xs font-bold tabular-nums">
-                                {quantity}
-                              </span>
-                              <button
-                                type="button"
-                                aria-label={`Aumentar cantidad de ${product.name}`}
-                                disabled={isSubmitting || quantity >= available}
-                                onClick={() => setQuantity(product.sku_id, quantity + 1)}
-                                className="grid size-7 cursor-pointer place-items-center rounded-full text-[var(--ink-primary)] hover:bg-[var(--surface-elevated)] disabled:opacity-40"
-                              >
-                                <Plus aria-hidden="true" className="size-3.5" />
-                              </button>
-                            </div>
+                            <X aria-hidden="true" className="size-4" />
+                          </button>
+                          <div className="text-right font-mono tabular-nums">
+                            <p className="text-base font-bold text-[var(--ink-primary)]">
+                              {formatClp(product.price_clp * quantity)}
+                            </p>
+                            {quantity > 1 ? (
+                              <p className="text-[11px] text-[var(--ink-muted)]">
+                                {formatClp(product.price_clp)} c/u
+                              </p>
+                            ) : null}
                           </div>
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between gap-4 sm:flex-col sm:items-end">
-                        <button
-                          type="button"
-                          aria-label={`Eliminar ${product.name}`}
-                          disabled={isSubmitting}
-                          onClick={() => removeItem(product.sku_id)}
-                          className="cursor-pointer rounded-md p-1 text-[var(--ink-muted)] hover:bg-[var(--surface-elevated)] hover:text-[var(--signal-critical)] disabled:opacity-40"
-                        >
-                          <X aria-hidden="true" className="size-4" />
-                        </button>
-                        <div className="text-right font-mono tabular-nums">
-                          <p className="text-base font-bold text-[var(--ink-primary)]">
-                            {formatClp(product.price_clp * quantity)}
-                          </p>
-                          {quantity > 1 ? (
-                            <p className="text-[11px] text-[var(--ink-muted)]">
-                              {formatClp(product.price_clp)} c/u
-                            </p>
-                          ) : null}
+                      {rescueOffer !== null ? (
+                        <div className="flex flex-col gap-3 rounded-xl border border-[var(--cuadra-accent)]/40 bg-[var(--cuadra-accent-soft)] p-3.5 sm:flex-row sm:items-center sm:justify-between">
+                          <div className="flex min-w-0 flex-1 items-center gap-3">
+                            <div className="size-14 shrink-0 overflow-hidden rounded-lg">
+                              <ProductImageBox
+                                imageUrl={substituteProduct?.image_url ?? ""}
+                                alt={rescueOffer.substitute_name}
+                                paddingClassName="p-1.5"
+                                iconClassName="size-6 text-zinc-400"
+                              />
+                            </div>
+                            <div className="min-w-0 flex-1 space-y-0.5">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="text-[11px] font-bold uppercase tracking-wide text-[var(--cuadra-accent)]">
+                                  Reemplazo disponible
+                                </span>
+                                <span className="rounded-full bg-[var(--cuadra-accent)] px-2 py-0.5 font-mono text-[10px] font-bold text-[var(--cuadra-accent-ink)]">
+                                  -{rescueOffer.discount_pct}%
+                                </span>
+                              </div>
+                              <p className="truncate text-xs font-semibold text-[var(--ink-primary)]">
+                                {quantity} × {rescueOffer.substitute_name}
+                              </p>
+                              <p className="text-xs text-[var(--ink-secondary)]">
+                                {rescueOffer.reason}
+                              </p>
+                              <div className="flex items-baseline gap-2 font-mono text-xs tabular-nums">
+                                <span className="font-bold text-[var(--ink-primary)]">
+                                  {formatClp(rescueOffer.discounted_price_clp)} c/u
+                                </span>
+                                {rescueOffer.original_price_clp > rescueOffer.discounted_price_clp ? (
+                                  <span className="text-[11px] text-[var(--ink-muted)] line-through">
+                                    {formatClp(rescueOffer.original_price_clp)}
+                                  </span>
+                                ) : null}
+                              </div>
+                            </div>
+                          </div>
+                          <div className="flex shrink-0 items-center gap-2">
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() => void acceptSubstitute(product.sku_id, scenarioId)}
+                              className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--cuadra-accent)] px-4 text-xs font-semibold text-[var(--cuadra-accent-ink)] transition-colors hover:bg-[var(--cuadra-accent-hover)] disabled:opacity-50"
+                            >
+                              <RefreshCw aria-hidden="true" className="size-3.5" />
+                              <span>
+                                {isAcceptingThis ? "Confirmando…" : "Aceptar reemplazo"}
+                              </span>
+                            </button>
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() => removeItem(product.sku_id)}
+                              className="inline-flex min-h-9 cursor-pointer items-center rounded-full border border-[var(--border-strong)] bg-[var(--surface-panel)] px-3 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] disabled:opacity-50"
+                            >
+                              Quitar
+                            </button>
+                          </div>
                         </div>
-                      </div>
+                      ) : null}
                     </li>
                   );
                 })}
@@ -370,7 +505,7 @@ export function TiendaCarritoPage(): ReactElement {
 
               <button
                 type="button"
-                disabled={isSubmitting || items.length === 0}
+                disabled={isBusy || items.length === 0}
                 onClick={() => void submitOrder(scenarioId)}
                 className="inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--cuadra-accent)] px-5 text-sm font-semibold text-[var(--cuadra-accent-ink)] transition-colors hover:bg-[var(--cuadra-accent-hover)] disabled:cursor-not-allowed disabled:opacity-50"
               >

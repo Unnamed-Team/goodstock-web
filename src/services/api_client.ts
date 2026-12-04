@@ -6,6 +6,7 @@ export type ApiError = ApiSchemas["ApiErrorResponse"];
 export type ApiValidationError = ApiSchemas["HTTPValidationError"];
 
 export type ABMetrics = ApiSchemas["ABMetrics"];
+export type AcceptSubstituteResponse = ApiSchemas["AcceptSubstituteResponse"];
 export type ActiveShopperCart = ApiSchemas["ActiveShopperCart"];
 export type AlertKind = ApiSchemas["AlertKind"];
 export type AlertReviewRequest = ApiSchemas["AlertReviewRequest"];
@@ -27,6 +28,7 @@ export type OperatorRole = ApiSchemas["OperatorRole"];
 export type OperatorSession = ApiSchemas["OperatorSession"];
 export type ProductSpec = ApiSchemas["ProductSpec"];
 export type ReconciliationAlert = ApiSchemas["ReconciliationAlert"];
+export type RescueOffer = ApiSchemas["RescueOffer"];
 export type RestockDispatchRequest = ApiSchemas["RestockDispatchRequest"];
 export type RestockDispatchResponse = ApiSchemas["RestockDispatchResponse"];
 export type RestockTask = ApiSchemas["RestockTask"];
