@@ -9,6 +9,7 @@ export type OpsUiState = {
   manualCameraId: string | null;
   devMenuOpen: boolean;
   sidebarCollapsed: boolean;
+  hydratePreferences: () => void;
   setThemeMode: (themeMode: ThemeMode) => void;
   setSpatialTab: (tab: SpatialTabId) => void;
   selectCamera: (cameraId: string) => void;
@@ -54,11 +55,17 @@ function readInitialSidebarCollapsed(): boolean {
 }
 
 export const useOpsUiStore = create<OpsUiState>((set) => ({
-  themeMode: readInitialThemeMode(),
+  themeMode: "system",
   spatialTab: "3d",
   manualCameraId: null,
   devMenuOpen: false,
-  sidebarCollapsed: readInitialSidebarCollapsed(),
+  sidebarCollapsed: false,
+
+  hydratePreferences: (): void => {
+    const themeMode = readInitialThemeMode();
+    const sidebarCollapsed = readInitialSidebarCollapsed();
+    set({ themeMode, sidebarCollapsed });
+  },
 
   setThemeMode: (themeMode: ThemeMode): void => {
     applyThemeToDocument(themeMode);

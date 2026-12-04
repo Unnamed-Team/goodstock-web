@@ -1,4 +1,6 @@
-import { useMemo, type ReactElement } from "react";
+"use client";
+
+import { useEffect, useMemo, type ReactElement, type ReactNode } from "react";
 import {
   AlertTriangle,
   BarChart3,
@@ -12,7 +14,9 @@ import {
   UserCircle2,
   X,
 } from "lucide-react";
-import { Link, NavLink, Outlet } from "react-router";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useOperationsSession } from "../../hooks/use_operations_session";
 import { useGoodStockStore } from "../../lib/ws_store";
 import { APP_ROUTES } from "../../routes_config";
 import { useOpsUiStore } from "../../stores/ops_ui_store";
@@ -25,9 +29,20 @@ type NavItem = {
   badgeTone?: "amber" | "neutral";
 };
 
-export function PanelLayout(): ReactElement {
+type PanelLayoutProps = {
+  children: ReactNode;
+};
+
+export function PanelLayout({ children }: PanelLayoutProps): ReactElement {
+  useOperationsSession();
+  const pathname = usePathname();
   const sidebarCollapsed = useOpsUiStore((state) => state.sidebarCollapsed);
   const toggleSidebar = useOpsUiStore((state) => state.toggleSidebar);
+  const hydratePreferences = useOpsUiStore((state) => state.hydratePreferences);
+
+  useEffect(() => {
+    hydratePreferences();
+  }, [hydratePreferences]);
 
   const scenarioId = useGoodStockStore((state) => state.scenarioId);
   const connectionStatus = useGoodStockStore((state) => state.connectionStatus);
@@ -98,7 +113,7 @@ export function PanelLayout(): ReactElement {
         <div className="flex flex-col gap-4 p-3">
           <div className="flex items-center justify-between gap-2">
             <Link
-              to={APP_ROUTES.reposiciones}
+              href={APP_ROUTES.reposiciones}
               className="flex min-w-0 items-center gap-2.5 overflow-hidden"
             >
               <img
@@ -133,36 +148,37 @@ export function PanelLayout(): ReactElement {
           </div>
 
           <nav aria-label="Navegación del panel" className="flex flex-col gap-1">
-            {primaryNav.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                title={sidebarCollapsed ? item.label : undefined}
-                className={({ isActive }) =>
-                  `flex items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-sm font-medium transition-colors ${
+            {primaryNav.map((item) => {
+              const isActive = pathname === item.to;
+              return (
+                <Link
+                  key={item.to}
+                  href={item.to}
+                  title={sidebarCollapsed ? item.label : undefined}
+                  className={`flex items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-sm font-medium transition-colors ${
                     isActive
                       ? "border-[var(--brand-green-border)]/45 bg-[var(--brand-green)]/12 text-[var(--ink-primary)]"
                       : "border-transparent text-[var(--ink-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink-primary)]"
-                  }`
-                }
-              >
-                <span className="flex min-w-0 items-center gap-2.5">
-                  {item.icon}
-                  {!sidebarCollapsed ? <span className="truncate">{item.label}</span> : null}
-                </span>
-                {!sidebarCollapsed && item.badge !== undefined ? (
-                  <span
-                    className={`rounded-full border px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums ${
-                      item.badgeTone === "amber"
-                        ? "border-[var(--signal-amber)]/40 bg-[var(--signal-amber)]/15 text-[var(--signal-amber)]"
-                        : "border-[var(--border-subtle)] bg-[var(--surface-elevated)] text-[var(--ink-secondary)]"
-                    }`}
-                  >
-                    {item.badge}
+                  }`}
+                >
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    {item.icon}
+                    {!sidebarCollapsed ? <span className="truncate">{item.label}</span> : null}
                   </span>
-                ) : null}
-              </NavLink>
-            ))}
+                  {!sidebarCollapsed && item.badge !== undefined ? (
+                    <span
+                      className={`rounded-full border px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums ${
+                        item.badgeTone === "amber"
+                          ? "border-[var(--signal-amber)]/40 bg-[var(--signal-amber)]/15 text-[var(--signal-amber)]"
+                          : "border-[var(--border-subtle)] bg-[var(--surface-elevated)] text-[var(--ink-secondary)]"
+                      }`}
+                    >
+                      {item.badge}
+                    </span>
+                  ) : null}
+                </Link>
+              );
+            })}
           </nav>
         </div>
 
@@ -184,23 +200,21 @@ export function PanelLayout(): ReactElement {
             </div>
           )}
 
-          <NavLink
-            to={APP_ROUTES.configuracion}
+          <Link
+            href={APP_ROUTES.configuracion}
             title={sidebarCollapsed ? "Configuración" : undefined}
-            className={({ isActive }) =>
-              `flex items-center gap-2.5 rounded-lg border px-2.5 py-2 text-sm font-medium transition-colors ${
-                isActive
-                  ? "border-[var(--brand-green-border)]/45 bg-[var(--brand-green)]/12 text-[var(--ink-primary)]"
-                  : "border-transparent text-[var(--ink-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink-primary)]"
-              }`
-            }
+            className={`flex items-center gap-2.5 rounded-lg border px-2.5 py-2 text-sm font-medium transition-colors ${
+              pathname === APP_ROUTES.configuracion
+                ? "border-[var(--brand-green-border)]/45 bg-[var(--brand-green)]/12 text-[var(--ink-primary)]"
+                : "border-transparent text-[var(--ink-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink-primary)]"
+            }`}
           >
             <Settings className="size-4 shrink-0" />
             {!sidebarCollapsed ? <span>Configuración</span> : null}
-          </NavLink>
+          </Link>
 
           <Link
-            to={APP_ROUTES.tienda}
+            href={APP_ROUTES.tienda}
             aria-label="Tienda Virtual"
             title={sidebarCollapsed ? "Tienda Virtual" : undefined}
             className="flex min-h-11 items-center gap-2.5 rounded-lg border border-transparent px-2.5 py-2 text-sm font-medium text-[var(--ink-secondary)] transition-colors hover:bg-[var(--surface-elevated)] hover:text-[var(--ink-primary)]"
@@ -209,16 +223,14 @@ export function PanelLayout(): ReactElement {
             {!sidebarCollapsed ? <span>Tienda Virtual</span> : null}
           </Link>
 
-          <NavLink
-            to={APP_ROUTES.sesion}
+          <Link
+            href={APP_ROUTES.sesion}
             title={sidebarCollapsed ? "Sesión" : undefined}
-            className={({ isActive }) =>
-              `mt-1 flex items-center gap-2.5 rounded-lg border px-2.5 py-2 transition-colors ${
-                isActive
-                  ? "border-[var(--brand-green-border)]/45 bg-[var(--brand-green)]/12"
-                  : "border-[var(--border-subtle)] bg-[var(--surface-canvas)] hover:border-[var(--border-strong)]"
-              }`
-            }
+            className={`mt-1 flex items-center gap-2.5 rounded-lg border px-2.5 py-2 transition-colors ${
+              pathname === APP_ROUTES.sesion
+                ? "border-[var(--brand-green-border)]/45 bg-[var(--brand-green)]/12"
+                : "border-[var(--border-subtle)] bg-[var(--surface-canvas)] hover:border-[var(--border-strong)]"
+            }`}
           >
             <UserCircle2 className="size-5 shrink-0 text-[var(--ink-primary)]" />
             {!sidebarCollapsed ? (
@@ -232,13 +244,13 @@ export function PanelLayout(): ReactElement {
                 </span>
               </div>
             ) : null}
-          </NavLink>
+          </Link>
         </div>
       </aside>
 
       <header className="flex flex-col gap-2 border-b border-[var(--border-subtle)] bg-[var(--surface-panel)] px-3 py-2.5 md:hidden">
         <div className="flex items-center justify-between gap-2">
-          <Link to={APP_ROUTES.reposiciones} className="flex items-center gap-2">
+          <Link href={APP_ROUTES.reposiciones} className="flex items-center gap-2">
             <img src="/favicon.svg" alt="GoodStock" className="block size-7 rounded-lg" />
             <span className="font-display text-sm font-bold text-[var(--ink-primary)]">
               GoodStock Panel
@@ -262,22 +274,23 @@ export function PanelLayout(): ReactElement {
               label: "Sesión",
               icon: <UserCircle2 className="size-3.5 shrink-0" />,
             },
-          ].map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              className={({ isActive }) =>
-                `inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium ${
+          ].map((item) => {
+            const isActive = pathname === item.to;
+            return (
+              <Link
+                key={item.to}
+                href={item.to}
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium ${
                   isActive
                     ? "border-[var(--brand-green-border)]/45 bg-[var(--brand-green)]/12 text-[var(--ink-primary)]"
                     : "border-[var(--border-subtle)] text-[var(--ink-secondary)]"
-                }`
-              }
-            >
-              {item.icon}
-              <span>{item.label}</span>
-            </NavLink>
-          ))}
+                }`}
+              >
+                {item.icon}
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
         </nav>
       </header>
 
@@ -302,7 +315,7 @@ export function PanelLayout(): ReactElement {
           </div>
         ) : null}
 
-        <Outlet />
+        {children}
       </main>
     </div>
   );

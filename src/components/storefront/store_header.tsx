@@ -8,7 +8,7 @@ import {
   UserCircle2,
   X,
 } from "lucide-react";
-import { Link } from "react-router";
+import Link from "next/link";
 import { CuadraLogo } from "./cuadra_logo";
 
 export type StoreHeaderProps = {
@@ -222,7 +222,7 @@ export function StoreHeader({
 
         <div className="order-2 ms-auto flex items-center gap-2 lg:order-3 lg:ms-0">
           <Link
-            to="/panel/reposiciones"
+            href="/panel/reposiciones"
             className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-transparent px-3 py-1.5 text-sm font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-subtle)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink-primary)]"
           >
             <UserCircle2 aria-hidden="true" className="size-4 shrink-0" />
@@ -230,7 +230,7 @@ export function StoreHeader({
           </Link>
 
           <Link
-            to="/tienda/carrito"
+            href="/tienda/carrito"
             aria-label={`Carrito de compras, ${cartCount} ${cartCount === 1 ? "producto" : "productos"}`}
             className="relative inline-flex min-h-10 items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-3.5 py-1.5 text-sm font-medium text-[var(--ink-primary)] transition-colors hover:border-[var(--border-strong)]"
           >

@@ -1,7 +1,7 @@
-@theme {
-  --font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
-  --font-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+@theme inline {
+  --font-display: var(--font-display-loaded), system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-sans-loaded), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-mono-loaded), ui-monospace, SFMono-Regular, monospace;
 }
 
 :root {

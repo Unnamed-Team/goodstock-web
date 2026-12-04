@@ -1,3 +1,5 @@
+"use client";
+
 import { useCallback, useState, type FormEvent, type ReactElement } from "react";
 import {
   Activity,

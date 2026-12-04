@@ -1,3 +1,5 @@
+"use client";
+
 import { useState, type FormEvent, type ReactElement } from "react";
 import { Save, UserCheck } from "lucide-react";
 import { useGoodStockStore } from "../lib/ws_store";

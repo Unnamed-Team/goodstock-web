@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { Link } from "react-router";
+import Link from "next/link";
 import { CuadraLogo } from "./cuadra_logo";
 
 export function StoreFooter(): ReactElement {
@@ -25,7 +25,7 @@ export function StoreFooter(): ReactElement {
             <ul className="space-y-1.5 text-sm text-[var(--ink-secondary)]">
               <li>
                 <Link
-                  to="/tienda/carrito"
+                  href="/tienda/carrito"
                   className="transition-colors hover:text-[var(--ink-primary)]"
                 >
                   Revisar mi carrito
@@ -43,7 +43,7 @@ export function StoreFooter(): ReactElement {
             <ul className="space-y-1.5 text-sm text-[var(--ink-secondary)]">
               <li>
                 <Link
-                  to="/tienda"
+                  href="/tienda"
                   className="transition-colors hover:text-[var(--ink-primary)]"
                 >
                   Catálogo de tienda
@@ -51,7 +51,7 @@ export function StoreFooter(): ReactElement {
               </li>
               <li>
                 <Link
-                  to="/panel/reposiciones"
+                  href="/panel/reposiciones"
                   className="transition-colors hover:text-[var(--ink-primary)]"
                 >
                   Panel operativo

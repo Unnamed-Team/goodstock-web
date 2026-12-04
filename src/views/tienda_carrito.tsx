@@ -1,3 +1,5 @@
+"use client";
+
 import { useMemo, type ReactElement } from "react";
 import {
   AlertTriangle,
@@ -11,7 +13,8 @@ import {
   Truck,
   X,
 } from "lucide-react";
-import { Link, useNavigate } from "react-router";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { formatClp, ProductImageBox } from "../components/storefront/product_card";
 import { StoreFooter } from "../components/storefront/store_footer";
 import { StoreHeader } from "../components/storefront/store_header";
@@ -20,7 +23,7 @@ import { APP_ROUTES } from "../routes_config";
 import { useStorefrontStore } from "../stores/storefront_store";
 
 export function TiendaCarritoPage(): ReactElement {
-  const navigate = useNavigate();
+  const router = useRouter();
 
   const storeName = useGoodStockStore((state) => state.storeName);
   const scenarioId = useGoodStockStore((state) => state.scenarioId);
@@ -84,24 +87,24 @@ export function TiendaCarritoPage(): ReactElement {
         onSelectCategory={(cat) => {
           setDealsOnly(false);
           setSelectedCategory(cat);
-          void navigate(APP_ROUTES.tienda);
+          router.push(APP_ROUTES.tienda);
         }}
         onToggleDeals={() => {
           setSelectedCategory(null);
           setDealsOnly(true);
-          void navigate(APP_ROUTES.tienda);
+          router.push(APP_ROUTES.tienda);
         }}
         onSearchChange={(q) => {
           setSearchQuery(q);
           if (q.trim().length > 0) {
-            void navigate(APP_ROUTES.tienda);
+            router.push(APP_ROUTES.tienda);
           }
         }}
         onGoHome={() => {
           setSelectedCategory(null);
           setSearchQuery("");
           setDealsOnly(false);
-          void navigate(APP_ROUTES.tienda);
+          router.push(APP_ROUTES.tienda);
         }}
       />
 
@@ -118,7 +121,7 @@ export function TiendaCarritoPage(): ReactElement {
           </div>
 
           <Link
-            to={APP_ROUTES.tienda}
+            href={APP_ROUTES.tienda}
             className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-panel)] px-4 text-xs font-semibold text-[var(--ink-primary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-elevated)]"
           >
             <ArrowLeft aria-hidden="true" className="size-3.5" />
@@ -174,7 +177,7 @@ export function TiendaCarritoPage(): ReactElement {
 
             <div className="flex items-center justify-between pt-1">
               <Link
-                to={APP_ROUTES.tienda}
+                href={APP_ROUTES.tienda}
                 onClick={resetOrderFeedback}
                 className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--cuadra-accent)] px-6 text-sm font-semibold text-[var(--cuadra-accent-ink)] hover:bg-[var(--cuadra-accent-hover)]"
               >
@@ -226,7 +229,7 @@ export function TiendaCarritoPage(): ReactElement {
               </p>
             </div>
             <Link
-              to={APP_ROUTES.tienda}
+              href={APP_ROUTES.tienda}
               className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--cuadra-accent)] px-6 text-sm font-semibold text-[var(--cuadra-accent-ink)] hover:bg-[var(--cuadra-accent-hover)]"
             >
               Explorar productos

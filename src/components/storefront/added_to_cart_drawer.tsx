@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, type ReactElement } from "react";
 import { CheckCircle2, Minus, Plus, Truck, X } from "lucide-react";
-import { Link } from "react-router";
+import Link from "next/link";
 import type { ProductSpec, SkuInventoryState } from "../../services/api_client";
 import { formatClp, ProductImageBox } from "./product_card";
 
@@ -208,7 +208,7 @@ export function AddedToCartDrawer({
 
           <div className="flex flex-col gap-2.5">
             <Link
-              to="/tienda/carrito"
+              href="/tienda/carrito"
               onClick={onClose}
               className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-[var(--cuadra-accent)] px-5 py-2.5 text-sm font-semibold text-[var(--cuadra-accent-ink)] transition-colors hover:bg-[var(--cuadra-accent-hover)]"
             >

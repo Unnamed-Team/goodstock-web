@@ -1,3 +1,5 @@
+"use client";
+
 import { useMemo, type ReactElement } from "react";
 import { ChevronRight, RotateCcw, SearchX } from "lucide-react";
 import { AddedToCartDrawer } from "../components/storefront/added_to_cart_drawer";
@@ -8,8 +10,19 @@ import { PromoBanners } from "../components/storefront/promo_banners";
 import { StoreFooter } from "../components/storefront/store_footer";
 import { StoreHeader } from "../components/storefront/store_header";
 import { useGoodStockStore } from "../lib/ws_store";
-import type { ProductSpec } from "../services/api_client";
+import type {
+  CausalLink,
+  ProductSpec,
+  SkuInventoryState,
+} from "../services/api_client";
 import { useStorefrontStore } from "../stores/storefront_store";
+
+export type TiendaPageProps = {
+  initialStoreName?: string;
+  initialProducts?: ProductSpec[];
+  initialCausalLinks?: CausalLink[];
+  initialInventoryBySku?: Record<string, SkuInventoryState>;
+};
 
 const DEAL_SKU_IDS = new Set<string>([
   "SKU-PAN-COMPLETO",
@@ -20,14 +33,40 @@ const DEAL_SKU_IDS = new Set<string>([
   "SKU-LECHE-COLUN",
 ]);
 
-export function TiendaPage(): ReactElement {
-  const storeName = useGoodStockStore((state) => state.storeName);
-  const products = useGoodStockStore((state) => state.products);
-  const productsBySku = useGoodStockStore((state) => state.productsBySku);
-  const inventoryBySku = useGoodStockStore((state) => state.inventoryBySku);
-  const causalLinks = useGoodStockStore((state) => state.causalLinks);
+export function TiendaPage({
+  initialStoreName = "Cuadra",
+  initialProducts = [],
+  initialCausalLinks = [],
+  initialInventoryBySku = {},
+}: TiendaPageProps): ReactElement {
+  const storeNameState = useGoodStockStore((state) => state.storeName);
+  const productsState = useGoodStockStore((state) => state.products);
+  const productsBySkuState = useGoodStockStore((state) => state.productsBySku);
+  const inventoryBySkuState = useGoodStockStore((state) => state.inventoryBySku);
+  const causalLinksState = useGoodStockStore((state) => state.causalLinks);
   const connectionStatus = useGoodStockStore((state) => state.connectionStatus);
   const initialize = useGoodStockStore((state) => state.initialize);
+
+  const storeName =
+    productsState.length > 0 ? storeNameState : initialStoreName;
+  const products =
+    productsState.length > 0 ? productsState : initialProducts;
+  const productsBySku = useMemo((): Record<string, ProductSpec> => {
+    if (productsState.length > 0) {
+      return productsBySkuState;
+    }
+    const map: Record<string, ProductSpec> = {};
+    for (const product of initialProducts) {
+      map[product.sku_id] = product;
+    }
+    return map;
+  }, [initialProducts, productsBySkuState, productsState.length]);
+  const inventoryBySku =
+    Object.keys(inventoryBySkuState).length > 0
+      ? inventoryBySkuState
+      : initialInventoryBySku;
+  const causalLinks =
+    causalLinksState.length > 0 ? causalLinksState : initialCausalLinks;
 
   const items = useStorefrontStore((state) => state.items);
   const fulfillmentMode = useStorefrontStore((state) => state.fulfillmentMode);

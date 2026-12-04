@@ -1,3 +1,5 @@
+"use client";
+
 import { useMemo, useState, type ReactElement } from "react";
 import { Search } from "lucide-react";
 import { RestockActionButton } from "../components/ui/restock_action_button";

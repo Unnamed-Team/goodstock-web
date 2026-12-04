@@ -1,3 +1,5 @@
+"use client";
+
 import { useCallback, useMemo, useReducer, useState, type ReactElement } from "react";
 import { ClipboardCheck } from "lucide-react";
 import { AlertCard } from "../components/ops_dashboard/alert_card";

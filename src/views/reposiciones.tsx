@@ -1,6 +1,8 @@
+"use client";
+
 import { useMemo, type ReactElement } from "react";
 import { ArrowRight, ShieldAlert } from "lucide-react";
-import { Link } from "react-router";
+import Link from "next/link";
 import { PriorityQueue } from "../components/ops_dashboard/priority_queue";
 import { SpatialTelemetryPanel } from "../components/ops_dashboard/spatial_telemetry_panel";
 import { useGoodStockStore } from "../lib/ws_store";
@@ -28,7 +30,7 @@ export function ReposicionesPage(): ReactElement {
             </span>
           </div>
           <Link
-            to={APP_ROUTES.alertas}
+            href={APP_ROUTES.alertas}
             className="inline-flex items-center gap-1.5 font-semibold text-[var(--ink-primary)] hover:underline"
           >
             <span>Ir a Alertas</span>
