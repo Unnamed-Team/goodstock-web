@@ -23,6 +23,7 @@ const cspHeader = [
 const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
+  compress: false,
   images: {
     unoptimized: true,
   },
