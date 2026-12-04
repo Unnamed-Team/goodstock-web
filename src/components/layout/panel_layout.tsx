@@ -46,7 +46,6 @@ export function PanelLayout({ children }: PanelLayoutProps): ReactElement {
 
   const scenarioId = useGoodStockStore((state) => state.scenarioId);
   const connectionStatus = useGoodStockStore((state) => state.connectionStatus);
-  const lastSeq = useGoodStockStore((state) => state.lastSeq);
   const tasks = useGoodStockStore((state) => state.tasks);
   const alerts = useGoodStockStore((state) => state.alerts);
   const products = useGoodStockStore((state) => state.products);
@@ -189,11 +188,17 @@ export function PanelLayout({ children }: PanelLayoutProps): ReactElement {
                 <span className={`size-2 rounded-full ${statusDotClass}`} />
                 {scenarioLabel}
               </span>
-              <span className="font-mono tabular-nums text-[var(--ink-muted)]">#{lastSeq}</span>
+              <span className="text-[var(--ink-muted)]">
+                {connectionStatus === "live"
+                  ? "En vivo"
+                  : connectionStatus === "offline"
+                    ? "Sin conexión"
+                    : "Conectando"}
+              </span>
             </div>
           ) : (
             <div
-              title={`${scenarioLabel} · #${lastSeq}`}
+              title={scenarioLabel}
               className="mx-auto mb-1 flex size-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-canvas)]"
             >
               <span className={`size-2 rounded-full ${statusDotClass}`} />
@@ -238,8 +243,8 @@ export function PanelLayout({ children }: PanelLayoutProps): ReactElement {
                 <span className="truncate text-xs font-semibold text-[var(--ink-primary)]">
                   {operatorSession?.operator_name ?? "Operador Turno"}
                 </span>
-                <span className="truncate font-mono text-[10px] text-[var(--ink-muted)]">
-                  {operatorSession?.role ?? "SUPERVISOR"} ·{" "}
+                <span className="truncate text-[11px] text-[var(--ink-muted)]">
+                  {operatorSession?.role === "RESTOCKER" ? "Reponedor" : "Supervisor"} ·{" "}
                   {operatorSession?.store_name ?? "Tienda"}
                 </span>
               </div>

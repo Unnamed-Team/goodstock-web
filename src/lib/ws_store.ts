@@ -121,12 +121,12 @@ function indexInventory(
 
 function formatError(error: unknown): string {
   if (error instanceof GoodStockApiError) {
-    return `[${error.errorCode}] ${error.message}`;
+    return error.message;
   }
   if (error instanceof Error && error.message.length > 0) {
     return error.message;
   }
-  return "Unexpected network error";
+  return "No se pudo conectar con el servidor. Intenta nuevamente.";
 }
 
 export const useGoodStockStore = create<GoodStockStoreState>((set, get) => {

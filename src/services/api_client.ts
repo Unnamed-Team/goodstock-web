@@ -87,7 +87,7 @@ function parseApiError(error: unknown, response: Response): GoodStockApiError {
   return new GoodStockApiError(
     response.status,
     "HTTP_ERROR",
-    `HTTP ${response.status} ${response.statusText}`,
+    "No se pudo completar la solicitud. Intenta nuevamente.",
   );
 }
 

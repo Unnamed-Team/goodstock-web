@@ -130,7 +130,7 @@ export function SesionPage(): ReactElement {
           Sesión y turno operativo
         </h1>
         <p className="text-sm text-[var(--ink-secondary)]">
-          Identidad del operador, rol activo y sucursal asignada en SQLite.
+          Datos del operador activo, rol de turno y sucursal asignada.
         </p>
       </div>
 
@@ -142,8 +142,8 @@ export function SesionPage(): ReactElement {
               {operatorSession?.operator_name ?? "Operador Turno"}
             </div>
             <div className="font-mono text-[11px] text-[var(--ink-muted)]">
-              {operatorSession?.active ? "TURNO ACTIVO" : "EN PAUSA"} ·{" "}
-              {operatorSession?.role ?? "SUPERVISOR"}
+              {operatorSession?.active ? "Turno activo" : "En pausa"} ·{" "}
+              {operatorSession?.role === "RESTOCKER" ? "Reponedor" : "Supervisor"}
             </div>
           </div>
         </div>

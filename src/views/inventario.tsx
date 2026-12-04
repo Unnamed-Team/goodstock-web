@@ -66,7 +66,7 @@ export function InventarioPage(): ReactElement {
             Inventario en tienda
           </h1>
           <p className="text-sm text-[var(--ink-secondary)]">
-            Conciliación en vivo entre góndola observada, trastienda, carros y ERP.
+            Control en vivo entre góndola, bodega, carros en sala y registro contable.
           </p>
         </div>
 
@@ -77,7 +77,7 @@ export function InventarioPage(): ReactElement {
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Buscar SKU, producto o pasillo..."
+              placeholder="Buscar producto, marca o pasillo..."
               className="h-9 w-64 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-panel)] pr-3 pl-8 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
             />
           </label>
@@ -116,7 +116,7 @@ export function InventarioPage(): ReactElement {
               <th className="px-3 py-3 text-right font-semibold">Góndola</th>
               <th className="px-3 py-3 text-right font-semibold">Trastienda</th>
               <th className="px-3 py-3 text-right font-semibold">En carros</th>
-              <th className="px-3 py-3 text-right font-semibold">ERP</th>
+              <th className="px-3 py-3 text-right font-semibold">Contable</th>
               <th className="px-3 py-3 text-right font-semibold">Online</th>
               <th className="px-3 py-3 text-right font-semibold">Total tienda</th>
               <th className="px-4 py-3 font-semibold">Acción</th>
@@ -135,7 +135,7 @@ export function InventarioPage(): ReactElement {
                   <td className="px-4 py-3">
                     <div className="font-semibold text-[var(--ink-primary)]">{product.name}</div>
                     <div className="font-mono text-[11px] text-[var(--ink-muted)]">
-                      {product.sku_id} · ${product.price_clp.toLocaleString("es-CL")}
+                      {product.brand} · ${product.price_clp.toLocaleString("es-CL")}
                     </div>
                   </td>
                   <td className="px-3 py-3 text-[var(--ink-secondary)]">{product.aisle}</td>

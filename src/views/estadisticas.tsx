@@ -11,6 +11,7 @@ export function EstadisticasPage(): ReactElement {
   const metrics = useGoodStockStore((state) => state.metrics);
   const metricsHistory = useGoodStockStore((state) => state.metricsHistory);
   const tasks = useGoodStockStore((state) => state.tasks);
+  const productsBySku = useGoodStockStore((state) => state.productsBySku);
 
   const totalCbarClp = useMemo(
     () => tasks.reduce((sum, task) => sum + task.total_cbar_clp, 0),
@@ -72,15 +73,15 @@ export function EstadisticasPage(): ReactElement {
       tone: "text-[var(--brand-green-text)]",
     },
     {
-      label: "Pérdida ERP ciega",
+      label: "Pérdidas sin registro",
       value: formatClp(metrics?.erp_lost_revenue_clp ?? 0),
-      sub: `${metrics?.erp_blind_stockouts ?? 0} quiebres ciegos`,
+      sub: `${metrics?.erp_blind_stockouts ?? 0} quiebres no detectados`,
       tone: "text-[var(--signal-critical)]",
     },
     {
-      label: "Riesgo CBaR en sala",
+      label: "Ventas en riesgo en sala",
       value: formatClp(totalCbarClp),
-      sub: "Impacto directo + cascada",
+      sub: "Producto faltante y compras asociadas",
       tone: "text-[var(--signal-amber)]",
     },
     {
@@ -98,7 +99,7 @@ export function EstadisticasPage(): ReactElement {
           Estadísticas e impacto económico
         </h1>
         <p className="text-sm text-[var(--ink-secondary)]">
-          Comparativa en vivo ERP tradicional vs GoodStock y riesgo de canasta causal (CBaR).
+          Comparativa entre el registro contable tradicional y el monitoreo en sala, más ventas en riesgo por faltantes.
         </p>
       </div>
 
@@ -124,23 +125,23 @@ export function EstadisticasPage(): ReactElement {
               Evolución temporal de impacto (CLP)
             </h2>
             <p className="text-xs text-[var(--ink-muted)]">
-              Últimos {metricsHistory.length} snapshots registrados en SQLite · Latencia motor:{" "}
-              {metrics !== null ? `${metrics.engine_latency_ms.toFixed(2)} ms` : "—"}
+              Últimos {metricsHistory.length}{" "}
+              {metricsHistory.length === 1 ? "registro histórico" : "registros históricos"} en vivo
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-4 text-xs">
             <span className="inline-flex items-center gap-1.5 text-[var(--brand-green-text)]">
               <span className="size-2.5 rounded-full bg-[var(--brand-green)]" />
-              Rescatado GoodStock
+              Ventas rescatadas
             </span>
             <span className="inline-flex items-center gap-1.5 text-[var(--signal-critical)]">
               <span className="size-2.5 rounded-full bg-[var(--signal-critical)]" />
-              Pérdida ERP
+              Pérdidas sin registro
             </span>
             <span className="inline-flex items-center gap-1.5 text-[var(--signal-amber)]">
               <span className="size-2.5 rounded-full bg-[var(--signal-amber)]" />
-              CBaR en riesgo
+              Ventas en riesgo
             </span>
           </div>
         </div>
@@ -154,7 +155,7 @@ export function EstadisticasPage(): ReactElement {
             viewBox={`0 0 ${chartGeometry.width} ${chartGeometry.height}`}
             className="h-52 w-full overflow-visible rounded-lg bg-[var(--surface-canvas)] p-2"
             role="img"
-            aria-label="Serie temporal de ingresos rescatados, pérdida ERP y CBaR"
+            aria-label="Evolución de ingresos rescatados, pérdidas sin registro y ventas en riesgo"
           >
             <path
               d={chartGeometry.cbarPath}
@@ -182,18 +183,18 @@ export function EstadisticasPage(): ReactElement {
       <section className="overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-panel)]">
         <div className="border-b border-[var(--border-subtle)] px-4 py-3">
           <h2 className="text-base font-semibold text-[var(--ink-primary)]">
-            Exposición por SKU (CBaR directo y en cascada)
+            Riesgo por producto e impacto en compras asociadas
           </h2>
         </div>
         <table className="w-full border-collapse text-left text-xs">
           <thead>
             <tr className="border-b border-[var(--border-subtle)] bg-[var(--surface-elevated)] text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
               <th className="px-4 py-2.5 font-semibold">Producto</th>
-              <th className="px-3 py-2.5 text-right font-semibold">Prob. quiebre</th>
+              <th className="px-3 py-2.5 text-right font-semibold">Prob. de quiebre</th>
               <th className="px-3 py-2.5 text-right font-semibold">Pérdida directa</th>
-              <th className="px-3 py-2.5 text-right font-semibold">Cascada</th>
-              <th className="px-3 py-2.5 text-right font-semibold">Total CBaR</th>
-              <th className="px-4 py-2.5 font-semibold">SKUs afectados</th>
+              <th className="px-3 py-2.5 text-right font-semibold">Compras asociadas</th>
+              <th className="px-3 py-2.5 text-right font-semibold">Riesgo total</th>
+              <th className="px-4 py-2.5 font-semibold">Productos asociados</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--border-subtle)]">
@@ -214,9 +215,11 @@ export function EstadisticasPage(): ReactElement {
                 <td className="px-3 py-2.5 text-right font-mono font-bold tabular-nums text-[var(--ink-primary)]">
                   {formatClp(task.total_cbar_clp)}
                 </td>
-                <td className="px-4 py-2.5 font-mono text-[11px] text-[var(--ink-muted)]">
+                <td className="px-4 py-2.5 text-[11px] text-[var(--ink-muted)]">
                   {task.affected_companion_skus.length > 0
-                    ? task.affected_companion_skus.join(", ")
+                    ? task.affected_companion_skus
+                        .map((sku) => productsBySku[sku]?.name ?? sku)
+                        .join(", ")
                     : "—"}
                 </td>
               </tr>

@@ -168,7 +168,7 @@ export function ConfiguracionPage(): ReactElement {
           Configuración y sistema
         </h1>
         <p className="text-sm text-[var(--ink-secondary)]">
-          Apariencia, origen de telemetría, parámetros operativos y estado del servicio.
+          Apariencia, modo de operación, parámetros de sala y estado del servicio.
         </p>
       </div>
 
@@ -205,7 +205,7 @@ export function ConfiguracionPage(): ReactElement {
           </div>
 
           <h2 className="mt-2 text-sm font-semibold text-[var(--ink-primary)]">
-            Origen de telemetría
+            Modo de operación
           </h2>
           <div className="grid grid-cols-2 gap-2 text-xs">
             <button
@@ -270,18 +270,22 @@ export function ConfiguracionPage(): ReactElement {
             <div>
               <dt className="text-[11px] text-[var(--ink-muted)]">Estado</dt>
               <dd className="font-semibold text-[var(--brand-green-text)]">
-                {apiHealth?.status ?? "—"}
+                {apiHealth !== null
+                  ? apiHealth.status === "ok"
+                    ? "En línea"
+                    : apiHealth.status
+                  : "—"}
               </dd>
             </div>
             <div>
-              <dt className="text-[11px] text-[var(--ink-muted)]">Uptime</dt>
+              <dt className="text-[11px] text-[var(--ink-muted)]">Tiempo activo</dt>
               <dd className="font-semibold text-[var(--ink-primary)]">
                 {apiHealth !== null ? `${Math.round(apiHealth.uptime_ms / 1000)}s` : "—"}
               </dd>
             </div>
             <div>
-              <dt className="text-[11px] text-[var(--ink-muted)]">Secuencia</dt>
-              <dd className="font-semibold text-[var(--ink-primary)]">#{lastSeq}</dd>
+              <dt className="text-[11px] text-[var(--ink-muted)]">Actualizaciones</dt>
+              <dd className="font-semibold text-[var(--ink-primary)]">{lastSeq}</dd>
             </div>
           </dl>
         </section>
@@ -289,7 +293,7 @@ export function ConfiguracionPage(): ReactElement {
 
       <section className="flex flex-col gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-panel)] p-4">
         <h2 className="text-sm font-semibold text-[var(--ink-primary)]">
-          Reglas de conciliación persistidas
+          Parámetros de control en sala
         </h2>
         {settings !== null ? (
           <StoreSettingsForm
@@ -339,7 +343,7 @@ export function ConfiguracionPage(): ReactElement {
                   </span>
                 </div>
                 <p className="text-xs text-[var(--ink-muted)]">
-                  Genera extracciones, devoluciones y ventas POS automáticas para pruebas de carga.
+                  Simula retiros, devoluciones y compras en caja automáticamente.
                 </p>
               </div>
               <button
@@ -379,7 +383,7 @@ export function ConfiguracionPage(): ReactElement {
               className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-canvas)] px-3 text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)] disabled:opacity-50"
             >
               <Ghost className="size-3.5 text-[var(--signal-critical)]" />
-              <span>Inyectar stock fantasma</span>
+              <span>Simular diferencia de inventario</span>
             </button>
             <button
               type="button"
@@ -388,7 +392,7 @@ export function ConfiguracionPage(): ReactElement {
               className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--signal-critical)]/40 bg-[var(--signal-critical)]/10 px-3 text-xs font-medium text-[var(--signal-critical)] hover:bg-[var(--signal-critical)]/20 disabled:opacity-50"
             >
               <RotateCcw className="size-3.5" />
-              <span>Reiniciar escenario</span>
+              <span>Restablecer tienda de prueba</span>
             </button>
           </div>
         </div>
@@ -400,9 +404,9 @@ export function ConfiguracionPage(): ReactElement {
         tone="danger"
         badge="Acción destructiva"
         icon={<RotateCcw className="size-5" />}
-        title="¿Reiniciar escenario?"
-        description="Se restablecerá el stock, las alertas pendientes y la serie histórica de este escenario al estado inicial."
-        confirmLabel="Sí, reiniciar"
+        title="¿Restablecer tienda de prueba?"
+        description="Se restablecerán el stock, las alertas pendientes y el historial de esta vista al estado inicial."
+        confirmLabel="Sí, restablecer"
         cancelLabel="Cancelar"
         onClose={handleDialogClose}
       />

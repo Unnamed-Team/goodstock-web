@@ -117,7 +117,7 @@ export function AlertasPage(): ReactElement {
             Alertas de conciliación
           </h1>
           <p className="text-sm text-[var(--ink-secondary)]">
-            Divergencias detectadas entre visión de cámara, ERP y ventas POS.
+            Diferencias detectadas entre góndola, registro contable y ventas en caja.
           </p>
         </div>
 

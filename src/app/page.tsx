@@ -20,7 +20,7 @@ export default function HomePage(): ReactElement {
     url: `${origin}/`,
     image: `${origin}/og/og-goodstock.webp`,
     description:
-      "Plataforma operativa de inventario en tiempo real: priorización de reposiciones, conciliación visión-POS, detección de stock cautivo y gemelo digital 3D.",
+      "Plataforma operativa de inventario en tiempo real: priorización de reposiciones, control en sala, disponibilidad online y mapa interactivo de tienda.",
   };
 
   return (
@@ -36,7 +36,7 @@ export default function HomePage(): ReactElement {
         GoodStock · Inteligencia de Inventario en Tiempo Real
       </h1>
       <p className="text-sm text-[var(--ink-secondary)]">
-        Priorización causal de reposiciones, conciliación visión-POS, detección de stock cautivo en carros y gemelo digital 3D conectado al storefront Cuadra.
+        Priorización inteligente de reposiciones, control de inventario en sala, mapa interactivo de tienda y disponibilidad en vivo conectada a Cuadra.
       </p>
       <div className="flex flex-wrap items-center justify-center gap-3">
         <Link
