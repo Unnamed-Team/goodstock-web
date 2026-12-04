@@ -13,24 +13,24 @@ export const PALETTE = {
 } as const;
 
 export const LAYOUT = {
-  width: 16,
-  depth: 12,
+  width: 24,
+  depth: 14,
   wallHeight: 3,
   lowWallHeight: 0.4,
-  entrance: { zMin: 1.6, zMax: 4.2 },
-  mainShelf: { x: 0.2, z: -1.6, slotWidth: 2.1, depth: 0.9, levels: [0.25, 1.35] },
+  entrance: { zMin: 1.8, zMax: 4.6 },
+  mainShelf: { x: 0.25, z: -2.0, slotWidth: 1.85, depth: 0.9, levels: [0.25, 1.35] },
   decorShelves: [
-    { x: -6.0, z: 1.7, length: 3.6 },
-    { x: -3.0, z: 2.1, length: 3.2 },
+    { x: -5.2, z: 3.8, length: 2.8 },
+    { x: -1.2, z: 3.8, length: 2.8 },
   ],
-  checkout: { x: 5.8, z: -0.6, width: 1.0, length: 2.8 },
-  checkoutLabel: { x: 7.2, y: 3.2, z: 0.4 },
-  checkoutZone: { x: 5.8, z: 1.6, width: 1.8, depth: 1.3 },
-  storage: { xMax: -3.4, zMax: -2.8, doorMin: -5.2, doorMax: -3.9, wallHeight: 1.3 },
-  fridge: { x: 5.2, z: -5.55, width: 2.4, height: 2.2, depth: 0.8 },
+  checkout: { x: 8.9, z: -0.4, width: 1.0, length: 2.8 },
+  checkoutLabel: { x: 10.2, y: 3.2, z: 0.6 },
+  checkoutZone: { x: 8.9, z: 2.0, width: 1.8, depth: 1.3 },
+  storage: { xMax: -7.2, zMax: -3.6, doorMin: -9.1, doorMax: -7.7, wallHeight: 1.3 },
+  fridge: { x: 7.4, z: -6.55, width: 2.6, height: 2.2, depth: 0.8 },
   carts: [
-    { x: 7.0, z: 5.1 },
-    { x: 5.8, z: 5.1 },
+    { x: 10.7, z: 5.9 },
+    { x: 9.4, z: 5.9 },
   ],
-  spawnPoint: { x: 2.8, z: 3.4 },
+  spawnPoint: { x: 4.5, z: 4.2 },
 } as const;

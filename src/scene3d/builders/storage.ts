@@ -19,7 +19,11 @@ export function buildStorage(): Built {
   wall(xMax, (zMin + zMax) / 2, 0.18, zMax - zMin);
 
   const stacks: [number, number, number][] = [
-    [-7.3, -5.3, 3], [-6.4, -5.3, 2], [-5.5, -5.4, 3], [-4.3, -5.3, 1], [-7.3, -4.2, 2],
+    [xMin + 0.7, zMin + 0.7, 3],
+    [xMin + 1.6, zMin + 0.7, 2],
+    [xMin + 2.5, zMin + 0.6, 3],
+    [xMin + 3.7, zMin + 0.7, 1],
+    [xMin + 0.7, zMin + 1.8, 2],
   ];
   for (const [x, z, n] of stacks) {
     for (let i = 0; i < n; i++) {

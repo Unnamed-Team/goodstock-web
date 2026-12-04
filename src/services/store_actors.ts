@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { EnvironmentHandle, Vec3 } from "../scene3d";
+import { LAYOUT } from "../scene3d/layout";
 import type { AssignmentStatus } from "./api_client";
 
 type Waypoint2D = {
@@ -39,17 +40,25 @@ type WorkerAgent = {
 const SHOPPER_SHIRTS = ["#3D7DCA", "#E4572E", "#D97706"];
 const WORKER_VEST = "#22C55E";
 const WORKER_PANTS = "#09090B";
-const TRASTIENDA_HOME: Waypoint2D = { x: -5.0, z: -4.2 };
-const TRASTIENDA_DOOR_IN: Waypoint2D = { x: -4.55, z: -2.2 };
-const TRASTIENDA_DOOR_OUT: Waypoint2D = { x: -4.55, z: -0.35 };
-const CHECKOUT_SPOT: Waypoint2D = { x: 4.5, z: 1.55 };
+const DOOR_CENTER_X = (LAYOUT.storage.doorMin + LAYOUT.storage.doorMax) / 2;
+const SHELF_FRONT_Z = LAYOUT.mainShelf.z + LAYOUT.mainShelf.depth / 2;
+const AISLE_Z = SHELF_FRONT_Z + 1.65;
+const RESTOCK_Z = SHELF_FRONT_Z + 0.7;
+const TRASTIENDA_HOME: Waypoint2D = { x: DOOR_CENTER_X, z: LAYOUT.storage.zMax - 1.3 };
+const TRASTIENDA_DOOR_IN: Waypoint2D = { x: DOOR_CENTER_X, z: LAYOUT.storage.zMax - 0.2 };
+const TRASTIENDA_DOOR_OUT: Waypoint2D = { x: DOOR_CENTER_X, z: LAYOUT.storage.zMax + 1.1 };
+const AISLE_ENTRY: Waypoint2D = { x: DOOR_CENTER_X, z: AISLE_Z };
+const CHECKOUT_SPOT: Waypoint2D = {
+  x: LAYOUT.checkout.x - LAYOUT.checkout.width / 2 - 1.0,
+  z: LAYOUT.checkoutZone.z - 0.2,
+};
 const BROWSE_SPOTS: Waypoint2D[] = [
-  { x: 2.8, z: 3.2 },
-  { x: -1.4, z: 2.2 },
-  { x: -1.6, z: -0.35 },
-  { x: 1.8, z: -0.35 },
-  { x: 3.4, z: -2.4 },
-  { x: 0.4, z: 0.45 },
+  { x: 6.2, z: 3.6 },
+  { x: 2.4, z: 3.8 },
+  { x: 0.8, z: 0.8 },
+  { x: -3.0, z: 0.8 },
+  { x: -6.6, z: 1.2 },
+  { x: -2.8, z: 1.2 },
 ];
 
 function createPart(
@@ -236,7 +245,9 @@ export class StoreActorsManager {
           queue: [
             TRASTIENDA_DOOR_IN,
             TRASTIENDA_DOOR_OUT,
-            { x: anchor.x, z: -0.45 },
+            AISLE_ENTRY,
+            { x: anchor.x, z: AISLE_Z },
+            { x: anchor.x, z: RESTOCK_Z },
           ],
           phase: 0,
           swing: 0,
@@ -247,10 +258,19 @@ export class StoreActorsManager {
         existing.status = status;
         if (existing.returning) {
           existing.returning = false;
-          existing.queue = [
-            TRASTIENDA_DOOR_OUT,
-            { x: anchor.x, z: -0.45 },
-          ];
+          existing.bayX = anchor.x;
+          const inCorridor = existing.mesh.root.position.x < LAYOUT.storage.xMax + 0.3;
+          existing.queue = inCorridor
+            ? [
+                AISLE_ENTRY,
+                { x: anchor.x, z: AISLE_Z },
+                { x: anchor.x, z: RESTOCK_Z },
+              ]
+            : [
+                { x: existing.mesh.root.position.x, z: AISLE_Z },
+                { x: anchor.x, z: AISLE_Z },
+                { x: anchor.x, z: RESTOCK_Z },
+              ];
         }
       }
     }
@@ -259,11 +279,20 @@ export class StoreActorsManager {
       if (!activeMap.has(skuId) && !worker.returning) {
         worker.returning = true;
         worker.status = "IDLE";
-        worker.queue = [
-          TRASTIENDA_DOOR_OUT,
-          TRASTIENDA_DOOR_IN,
-          TRASTIENDA_HOME,
-        ];
+        const inCorridor = worker.mesh.root.position.x < LAYOUT.storage.xMax + 0.3;
+        worker.queue = inCorridor
+          ? [
+              TRASTIENDA_DOOR_OUT,
+              TRASTIENDA_DOOR_IN,
+              TRASTIENDA_HOME,
+            ]
+          : [
+              { x: worker.mesh.root.position.x, z: AISLE_Z },
+              AISLE_ENTRY,
+              TRASTIENDA_DOOR_OUT,
+              TRASTIENDA_DOOR_IN,
+              TRASTIENDA_HOME,
+            ];
       }
     }
   }
@@ -283,7 +312,8 @@ export class StoreActorsManager {
     shopper.pauseSeconds = 0.7;
     shopper.targetYaw = Math.PI;
     shopper.queue = [
-      { x: anchor.x + jitterX, z: -0.42 },
+      { x: anchor.x + jitterX, z: RESTOCK_Z },
+      { x: anchor.x + jitterX, z: AISLE_Z },
       CHECKOUT_SPOT,
     ];
   }

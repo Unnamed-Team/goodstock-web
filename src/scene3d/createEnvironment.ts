@@ -18,7 +18,7 @@ const AZIMUTH = Math.PI / 4;
 const ELEVATION = THREE.MathUtils.degToRad(35);
 const ZOOM = { initial: 1, min: 0.65, max: 6.5 };
 const BAY_ZONE_DEPTH = 1.4;
-const TAG = { width: 2.28, height: 0.43, lift: 0.15, towardCamera: 0.9 };
+const TAG = { width: 1.82, height: 0.36, lift: 0.15, towardCamera: 0.95 };
 const BAY_LABEL_LIFT = 0.45;
 
 export function createEnvironment(options: EnvironmentOptions): EnvironmentHandle {
@@ -281,10 +281,10 @@ class StoreEnvironment implements EnvironmentHandle {
     sun.shadow.bias = -0.0004;
     sun.shadow.normalBias = 0.025;
     const c = sun.shadow.camera;
-    c.left = c.bottom = -11;
-    c.right = c.top = 11;
+    c.left = c.bottom = -16;
+    c.right = c.top = 16;
     c.near = 4;
-    c.far = 32;
+    c.far = 38;
     const fill = new THREE.DirectionalLight('#CFE0FF', 0.4);
     fill.position.set(10, 6, -3);
     this.scene.add(sun, fill);
@@ -298,8 +298,8 @@ class StoreEnvironment implements EnvironmentHandle {
     const { right, bottom } = this.insets;
     const freeWidth = Math.max(1, width - right);
     const freeHeight = Math.max(1, height - bottom);
-    const frameHeight = this.fixedCamera ? 9.4 : 7.8;
-    const frameWidth = this.fixedCamera ? 11.5 : 10.8;
+    const frameHeight = this.fixedCamera ? 11.0 : 10.2;
+    const frameWidth = this.fixedCamera ? 15.2 : 14.4;
     const half = Math.max((frameHeight * height) / freeHeight, (frameWidth * height) / freeWidth);
     const aspect = width / height;
     Object.assign(this.camera, { left: -half * aspect, right: half * aspect, top: half, bottom: -half });

@@ -97,16 +97,8 @@ export function RestockActionButton({
 
   const tooltipId = useId();
   const triggerRef = useRef<HTMLButtonElement | null>(null);
-  const closeTimerRef = useRef<number | null>(null);
   const [tooltipOpen, setTooltipOpen] = useState(false);
   const [coords, setCoords] = useState<TooltipCoords | null>(null);
-
-  const clearCloseTimer = useCallback((): void => {
-    if (closeTimerRef.current !== null) {
-      window.clearTimeout(closeTimerRef.current);
-      closeTimerRef.current = null;
-    }
-  }, []);
 
   const updateCoords = useCallback((): void => {
     const el = triggerRef.current;
@@ -123,17 +115,13 @@ export function RestockActionButton({
   }, []);
 
   const openTooltip = useCallback((): void => {
-    clearCloseTimer();
     updateCoords();
     setTooltipOpen(true);
-  }, [clearCloseTimer, updateCoords]);
+  }, [updateCoords]);
 
-  const scheduleCloseTooltip = useCallback((): void => {
-    clearCloseTimer();
-    closeTimerRef.current = window.setTimeout(() => {
-      setTooltipOpen(false);
-    }, 120);
-  }, [clearCloseTimer]);
+  const closeTooltip = useCallback((): void => {
+    setTooltipOpen(false);
+  }, []);
 
   useEffect(() => {
     if (!tooltipOpen) {
@@ -141,7 +129,6 @@ export function RestockActionButton({
     }
     const handleKeyDown = (event: KeyboardEvent): void => {
       if (event.key === "Escape") {
-        clearCloseTimer();
         setTooltipOpen(false);
       }
     };
@@ -156,9 +143,7 @@ export function RestockActionButton({
       window.removeEventListener("scroll", handleViewportChange, true);
       window.removeEventListener("resize", handleViewportChange);
     };
-  }, [tooltipOpen, clearCloseTimer, updateCoords]);
-
-  useEffect(() => clearCloseTimer, [clearCloseTimer]);
+  }, [tooltipOpen, updateCoords]);
 
   return (
     <div className={`flex shrink-0 flex-col gap-2 ${size === "compact" ? "w-40" : "w-full sm:w-44"}`}>
@@ -170,16 +155,15 @@ export function RestockActionButton({
         onClick={(event) => {
           event.stopPropagation();
           if (tooltipOpen) {
-            clearCloseTimer();
-            setTooltipOpen(false);
+            closeTooltip();
           } else {
             openTooltip();
           }
         }}
         onPointerEnter={openTooltip}
-        onPointerLeave={scheduleCloseTooltip}
+        onPointerLeave={closeTooltip}
         onFocus={openTooltip}
-        onBlur={scheduleCloseTooltip}
+        onBlur={closeTooltip}
         className="flex min-h-11 w-full cursor-help flex-col justify-center gap-1 rounded-md px-1 py-0.5 text-left hover:bg-[var(--surface-elevated)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
       >
         <div className="flex items-baseline justify-between font-mono text-xs tabular-nums">
@@ -209,14 +193,12 @@ export function RestockActionButton({
             <div
               id={tooltipId}
               role="tooltip"
-              onPointerEnter={clearCloseTimer}
-              onPointerLeave={scheduleCloseTooltip}
               style={{
                 top: `${coords.top}px`,
                 right: `${coords.right}px`,
                 transform: coords.placeBelow ? "translateY(0)" : "translateY(-100%)",
               }}
-              className="fixed z-50 w-56 rounded-xl border border-[var(--border-strong)] bg-[var(--surface-elevated)] p-3 text-xs shadow-lg"
+              className="pointer-events-none fixed z-50 w-56 rounded-xl border border-[var(--border-strong)] bg-[var(--surface-elevated)] p-3 text-xs shadow-lg"
             >
               <div className="mb-2 flex items-center justify-between border-b border-[var(--border-subtle)] pb-1.5">
                 <span className="font-semibold text-[var(--ink-primary)]">Total en tienda</span>
