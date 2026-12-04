@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import type {
   ABMetrics,
+  CausalLink,
   HealthResponse,
   HumanResolutionAction,
   MetricsHistoryPoint,
@@ -20,7 +21,6 @@ import { GoodStockApiError } from "../services/api_client";
 import {
   fetchAlerts,
   fetchApiHealth,
-  fetchCatalogProducts,
   fetchInventory,
   fetchMetrics,
   fetchMetricsHistory,
@@ -28,6 +28,7 @@ import {
   fetchStoreAnchors,
   fetchStoreSettings,
   fetchTasks,
+  getCatalog,
   postCancelRestockDispatch,
   postDispatchRestock,
   postResetScenario,
@@ -39,7 +40,6 @@ import {
 } from "../services/operations_service";
 import { GoodStockWsClient } from "../services/ws_client";
 import type { WsConnectionState } from "../services/ws_client";
-import { SIMULATOR_SCENARIO, useStoreSimulator } from "../stores/store_simulator";
 
 export type ConnectionStatus = WsConnectionState;
 
@@ -53,6 +53,8 @@ export type GoodStockStoreState = {
   scenarioId: ScenarioId;
   connectionStatus: ConnectionStatus;
   lastSeq: number;
+  storeName: string;
+  causalLinks: CausalLink[];
   products: ProductSpec[];
   productsBySku: Record<string, ProductSpec>;
   anchors: StoreAnchorsContract | null;
@@ -164,9 +166,6 @@ export const useGoodStockStore = create<GoodStockStoreState>((set, get) => {
         }
       } else if (envelope.frame_type === "SCENARIO_RESET") {
         detectedDrop = null;
-        if (envelope.scenario_id === SIMULATOR_SCENARIO) {
-          useStoreSimulator.getState().reset();
-        }
       }
 
       const nextSelectedTaskId =
@@ -214,6 +213,8 @@ export const useGoodStockStore = create<GoodStockStoreState>((set, get) => {
     scenarioId: "sim_lider",
     connectionStatus: "offline",
     lastSeq: 0,
+    storeName: "Cuadra",
+    causalLinks: [],
     products: [],
     productsBySku: {},
     anchors: null,
@@ -244,7 +245,7 @@ export const useGoodStockStore = create<GoodStockStoreState>((set, get) => {
       try {
         const existingAnchors = get().anchors;
         const [
-          products,
+          catalog,
           inventory,
           tasks,
           alerts,
@@ -255,7 +256,7 @@ export const useGoodStockStore = create<GoodStockStoreState>((set, get) => {
           operatorSession,
           apiHealth,
         ] = await Promise.all([
-          fetchCatalogProducts(targetScenario),
+          getCatalog(),
           fetchInventory(targetScenario),
           fetchTasks(targetScenario),
           fetchAlerts(targetScenario),
@@ -274,8 +275,10 @@ export const useGoodStockStore = create<GoodStockStoreState>((set, get) => {
         }
 
         set({
-          products,
-          productsBySku: indexProducts(products),
+          storeName: catalog.store_name,
+          causalLinks: catalog.causal_links,
+          products: catalog.products,
+          productsBySku: indexProducts(catalog.products),
           anchors,
           inventoryBySku: indexInventory(inventory),
           tasks,

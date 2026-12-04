@@ -9,4 +9,5 @@ export const APP_ROUTES = {
   configuracion: "/panel/configuracion",
   sesion: "/panel/sesion",
   tienda: "/tienda",
+  tiendaCarrito: "/tienda/carrito",
 } as const;

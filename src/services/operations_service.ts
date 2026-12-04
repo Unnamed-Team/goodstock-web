@@ -1,4 +1,4 @@
-import type { ApiSchemas } from "./api_client";
+import type { ApiSchemas, CatalogContract } from "./api_client";
 import { apiClient, unwrapApiResult } from "./api_client";
 
 function isStoreAnchorsContract(value: unknown): value is ApiSchemas["StoreAnchorsContract"] {
@@ -18,6 +18,10 @@ function isStoreAnchorsContract(value: unknown): value is ApiSchemas["StoreAncho
 
 export async function fetchApiHealth(): Promise<ApiSchemas["HealthResponse"]> {
   return unwrapApiResult(await apiClient.GET("/api/health"));
+}
+
+export async function getCatalog(): Promise<CatalogContract> {
+  return unwrapApiResult(await apiClient.GET("/api/catalog"));
 }
 
 export async function fetchCatalogProducts(

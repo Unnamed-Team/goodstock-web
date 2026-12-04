@@ -152,6 +152,7 @@ export type components = {
       "hourly_velocity": number;
       "substitute_sku_ids": string[];
       "image_slug": string;
+      "image_url": string;
     };
     ReconciliationAlert: {
       "alert_id": string;
@@ -267,6 +268,9 @@ export type components = {
       "shopper_sim_enabled": boolean;
       "updated_at_ms": number;
     };
+    UpdateProductImageRequest: {
+      "image_url": string;
+    };
     UpdateSessionRequest: {
       "operator_name": string;
       "role": components["schemas"]["OperatorRole"];
@@ -319,6 +323,12 @@ export type paths = {
   };
   "/api/products": {
     get: operations["list_products"];
+  };
+  "/api/catalog": {
+    get: operations["get_store_catalog"];
+  };
+  "/api/products/{sku_id}/image": {
+    put: operations["update_product_image"];
   };
   "/api/inventory": {
     get: operations["list_inventory"];
@@ -408,6 +418,54 @@ export type operations = {
       422: {
         content: {
           "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_store_catalog: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        content: {
+          "application/json": components["schemas"]["CatalogContract"];
+        };
+      };
+    };
+  };
+  update_product_image: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        "sku_id": string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateProductImageRequest"];
+      };
+    };
+    responses: {
+      200: {
+        content: {
+          "application/json": components["schemas"]["ProductSpec"];
+        };
+      };
+      404: {
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
+        };
+      };
+      422: {
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
         };
       };
     };

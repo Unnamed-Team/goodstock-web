@@ -12,7 +12,6 @@ import { useGoodStockStore } from "../lib/ws_store";
 import { scaleShelfUnits, selectRepresentativeBays } from "../services/spatial_projection";
 import type { BayMappingEntry } from "../services/spatial_projection";
 import { StoreActorsManager } from "../services/store_actors";
-import { SIMULATOR_SCENARIO } from "../stores/store_simulator";
 
 type UseIsometricSceneResult = {
   containerRef: RefObject<HTMLDivElement | null>;
@@ -32,8 +31,8 @@ export function useIsometricScene(): UseIsometricSceneResult {
   const selectedBayId = useGoodStockStore((state) => state.selectedBayId);
   const lastShelfDrop = useGoodStockStore((state) => state.lastShelfDrop);
   const shoppersActive = useGoodStockStore((state) =>
-    state.scenarioId === SIMULATOR_SCENARIO &&
-    state.settings?.scenario_id === SIMULATOR_SCENARIO &&
+    state.scenarioId === "sim_lider" &&
+    state.settings?.scenario_id === "sim_lider" &&
     state.settings.shopper_sim_enabled,
   );
   const selectBay = useGoodStockStore((state) => state.selectBay);

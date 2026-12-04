@@ -19,7 +19,6 @@ import { useNativeDialog } from "../hooks/use_native_dialog";
 import { useGoodStockStore } from "../lib/ws_store";
 import type { ScenarioId, StoreSettings } from "../services/api_client";
 import { useOpsUiStore } from "../stores/ops_ui_store";
-import { SIMULATOR_SCENARIO } from "../stores/store_simulator";
 
 type SettingsFormProps = {
   settings: StoreSettings;
@@ -122,7 +121,7 @@ export function ConfiguracionPage(): ReactElement {
 
   const isBusy = pendingAction !== null;
   const automaticTrafficEnabled =
-    settings?.scenario_id === SIMULATOR_SCENARIO && settings.shopper_sim_enabled;
+    settings?.scenario_id === "sim_lider" && settings.shopper_sim_enabled;
 
   const handleToggleAutomaticTraffic = (): void => {
     if (settings === null || isBusy) {
@@ -287,7 +286,7 @@ export function ConfiguracionPage(): ReactElement {
         </summary>
 
         <div className="flex flex-col gap-3 border-t border-[var(--border-subtle)] p-4">
-          {scenarioId === SIMULATOR_SCENARIO && settings !== null ? (
+          {scenarioId === "sim_lider" && settings !== null ? (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-3">
               <div className="space-y-0.5">
                 <div className="flex items-center gap-2">

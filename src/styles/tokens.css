@@ -34,6 +34,11 @@
 
   --scrollbar-track: light-dark(#f4f4f5, #111113);
   --scrollbar-thumb: light-dark(#a1a1aa, #52525b);
+
+  --cuadra-accent: #ff4d00;
+  --cuadra-accent-hover: #e04400;
+  --cuadra-accent-ink: #ffffff;
+  --cuadra-accent-soft: light-dark(rgb(255 77 0 / 0.1), rgb(255 77 0 / 0.18));
 }
 
 :root[data-theme="light"] {

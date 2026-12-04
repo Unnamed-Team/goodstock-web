@@ -9,6 +9,7 @@ import { InventarioPage } from "./pages/inventario";
 import { ReposicionesPage } from "./pages/reposiciones";
 import { SesionPage } from "./pages/sesion";
 import { TiendaPage } from "./pages/tienda";
+import { TiendaCarritoPage } from "./pages/tienda_carrito";
 import { APP_ROUTES } from "./routes_config";
 
 export { APP_ROUTES };
@@ -72,6 +73,10 @@ export const routeObjects: RouteObject[] = [
       {
         path: APP_ROUTES.tienda.slice(1),
         Component: TiendaPage,
+      },
+      {
+        path: APP_ROUTES.tiendaCarrito.slice(1),
+        Component: TiendaCarritoPage,
       },
       {
         path: "*",

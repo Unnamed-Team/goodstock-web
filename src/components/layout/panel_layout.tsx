@@ -201,12 +201,12 @@ export function PanelLayout(): ReactElement {
 
           <Link
             to={APP_ROUTES.tienda}
-            aria-label="Tienda 3D"
-            title={sidebarCollapsed ? "Tienda 3D" : undefined}
+            aria-label="Tienda Virtual"
+            title={sidebarCollapsed ? "Tienda Virtual" : undefined}
             className="flex min-h-11 items-center gap-2.5 rounded-lg border border-transparent px-2.5 py-2 text-sm font-medium text-[var(--ink-secondary)] transition-colors hover:bg-[var(--surface-elevated)] hover:text-[var(--ink-primary)]"
           >
             <ShoppingBag aria-hidden="true" className="size-4 shrink-0 text-[var(--brand-green-text)]" />
-            {!sidebarCollapsed ? <span>Tienda 3D</span> : null}
+            {!sidebarCollapsed ? <span>Tienda Virtual</span> : null}
           </Link>
 
           <NavLink
