@@ -5,7 +5,7 @@ import {
   AlertTriangle,
   BarChart3,
   Boxes,
-  Compass,
+  CircleHelp,
   PackageCheck,
   PanelLeftClose,
   PanelLeftOpen,
@@ -196,26 +196,29 @@ export function PanelLayout({ children }: PanelLayoutProps): ReactElement {
 
         <div className="flex flex-col gap-1 border-t border-[var(--border-subtle)] p-3">
           <div
-            title={`${scenarioLabel}: ${connectionLabel}`}
-            className={`mb-1 flex items-center gap-2.5 px-3 py-1.5 text-sm ${
-              sidebarCollapsed ? "justify-center px-0" : ""
+            className={`mb-1 flex items-center gap-2 py-1.5 text-sm ${
+              sidebarCollapsed ? "flex-col justify-center px-0" : "justify-between pr-1 pl-3"
             }`}
           >
-            <span aria-hidden="true" className={`size-2.5 shrink-0 rounded-full ${statusDotClass}`} />
-            <span className={sidebarCollapsed ? "sr-only" : "flex min-w-0 flex-col leading-tight"}>
-              <span className="truncate font-bold">{connectionLabel}</span>
-              <span className="truncate text-[var(--ink-muted)]">{scenarioLabel}</span>
-            </span>
+            <div
+              title={`${scenarioLabel}: ${connectionLabel}`}
+              className="flex min-w-0 items-center gap-2.5"
+            >
+              <span aria-hidden="true" className={`size-2.5 shrink-0 rounded-full ${statusDotClass}`} />
+              <span className={sidebarCollapsed ? "sr-only" : "flex min-w-0 flex-col leading-tight"}>
+                <span className="truncate font-bold">{connectionLabel}</span>
+                <span className="truncate text-[var(--ink-muted)]">{scenarioLabel}</span>
+              </span>
+            </div>
+            <Link
+              href={`${APP_ROUTES.reposiciones}?paso=1`}
+              aria-label="Ver recorrido"
+              title="Ver recorrido"
+              className="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-[var(--ink-muted)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink-primary)]"
+            >
+              <CircleHelp aria-hidden="true" className="size-4" />
+            </Link>
           </div>
-
-          <Link
-            href={`${APP_ROUTES.reposiciones}?paso=1`}
-            title={sidebarCollapsed ? "Ver recorrido" : undefined}
-            className={sideLinkClass(false)}
-          >
-            <Compass aria-hidden="true" className="size-5 shrink-0" />
-            <span className={sidebarCollapsed ? "sr-only" : ""}>Ver recorrido</span>
-          </Link>
 
           <Link
             href={APP_ROUTES.configuracion}
@@ -272,7 +275,7 @@ export function PanelLayout({ children }: PanelLayoutProps): ReactElement {
             aria-label="Ver recorrido"
             className={headerIconClass(false)}
           >
-            <Compass className="size-5" />
+            <CircleHelp className="size-5" />
           </Link>
           <Link
             href={APP_ROUTES.configuracion}

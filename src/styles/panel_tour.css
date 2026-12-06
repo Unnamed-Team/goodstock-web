@@ -73,6 +73,38 @@
   font-weight: 600;
 }
 
+.gs-tour .gs-tour-skip-btn {
+  background: transparent;
+  border-color: var(--border-subtle);
+  color: var(--ink-secondary);
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+
+.gs-tour .gs-tour-skip-btn:hover {
+  color: var(--ink-primary);
+  border-color: var(--border-strong);
+  background: var(--surface-elevated);
+}
+
+.gs-tour .gs-tour-skip-highlight {
+  background: var(--attention);
+  border-color: var(--attention-ink);
+  color: var(--attention-ink);
+  box-shadow: 0 0 0 3px var(--attention);
+  animation: gs-tour-skip-pulse 450ms ease-in-out 2;
+}
+
+@keyframes gs-tour-skip-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.08);
+  }
+}
+
 .gs-tour .driver-popover-footer-btn:hover {
   filter: brightness(0.94);
 }

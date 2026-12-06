@@ -164,6 +164,26 @@ export function PanelTour(): null {
     }
 
     let mounted = true;
+    let skipButtonEl: HTMLButtonElement | null = null;
+    let highlightTimer: number | null = null;
+
+    const highlightSkip = (): void => {
+      if (skipButtonEl === null) {
+        return;
+      }
+      if (highlightTimer !== null) {
+        window.clearTimeout(highlightTimer);
+      }
+      skipButtonEl.classList.remove("gs-tour-skip-highlight");
+      void skipButtonEl.offsetWidth;
+      skipButtonEl.classList.add("gs-tour-skip-highlight");
+      skipButtonEl.focus({ preventScroll: true });
+      highlightTimer = window.setTimeout(() => {
+        skipButtonEl?.classList.remove("gs-tour-skip-highlight");
+        highlightTimer = null;
+      }, 950);
+    };
+
     const guide = driver({
       popoverClass:
         path === routes.tienda || path === routes.tiendaCarrito
@@ -172,13 +192,33 @@ export function PanelTour(): null {
       stageRadius: 10,
       overlayOpacity: 0.55,
       animate: false,
+      allowClose: false,
+      overlayClickBehavior: () => {
+        highlightSkip();
+      },
+      showButtons: ["previous", "next"],
       disableActiveInteraction: true,
       showProgress: true,
       progressText: "{{current}} de {{total}}",
       nextBtnText: "Siguiente",
       prevBtnText: "Atrás",
       doneBtnText: "Finalizar",
-      closeBtnLabel: "Cerrar recorrido",
+      onPopoverRender: (popover) => {
+        const existingSkip = popover.footerButtons.querySelector(".gs-tour-skip-btn");
+        if (existingSkip !== null) {
+          existingSkip.remove();
+        }
+        const skipButton = document.createElement("button");
+        skipButton.type = "button";
+        skipButton.textContent = "Skip";
+        skipButton.setAttribute("aria-label", "Saltar recorrido");
+        skipButton.className = "driver-popover-footer-btn gs-tour-skip-btn";
+        skipButton.addEventListener("click", () => {
+          guide.destroy();
+        });
+        popover.footerButtons.prepend(skipButton);
+        skipButtonEl = skipButton;
+      },
       steps: stops.map(({ target, title, description }) => ({
         element: document.querySelector(target) ?? undefined,
         popover: { title, description },
@@ -196,6 +236,11 @@ export function PanelTour(): null {
         }
       },
       onDestroyed: () => {
+        if (highlightTimer !== null) {
+          window.clearTimeout(highlightTimer);
+          highlightTimer = null;
+        }
+        skipButtonEl = null;
         if (mounted) {
           router.replace(path, { scroll: false });
         }
@@ -204,6 +249,9 @@ export function PanelTour(): null {
     guide.drive(index);
     return () => {
       mounted = false;
+      if (highlightTimer !== null) {
+        window.clearTimeout(highlightTimer);
+      }
       if (guide.isActive()) {
         guide.destroy();
       }
