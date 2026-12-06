@@ -53,6 +53,10 @@ const nextConfig: NextConfig = {
       process.env.GOODSTOCK_INTERNAL_API_URL ?? "http://127.0.0.1:7860";
     return [
       {
+        source: "/ws/:path*",
+        destination: `${internalApi}/ws/:path*`,
+      },
+      {
         source: "/api/:path*",
         destination: `${internalApi}/api/:path*`,
       },
