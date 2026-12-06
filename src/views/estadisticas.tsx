@@ -77,7 +77,7 @@ export function EstadisticasPage(): ReactElement {
       </section>
 
       <section className="flex flex-col gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-panel)] p-4">
-        <h2 className="text-lg font-extrabold">Cómo ha cambiado</h2>
+        <h2 id="impacto-historico" className="text-lg font-extrabold">Cómo ha cambiado</h2>
         {metricsHistory.length < 2 ? (
           <div className="flex min-h-32 flex-col items-center justify-center gap-1 rounded-md border-2 border-dashed border-[var(--border-strong)] p-4 text-center">
             <p className="font-bold">
@@ -93,7 +93,7 @@ export function EstadisticasPage(): ReactElement {
       </section>
 
       <section className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-panel)]">
-        <h2 className="border-b border-[var(--border-subtle)] px-4 py-3 text-lg font-extrabold">
+        <h2 id="riesgo-por-producto" className="border-b border-[var(--border-subtle)] px-4 py-3 text-lg font-extrabold">
           Productos con más plata en riesgo
         </h2>
         {topRiskTasks.length === 0 ? (

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Atkinson_Hyperlegible_Next } from "next/font/google";
-import type { ReactElement, ReactNode } from "react";
+import { Suspense, type ReactElement, type ReactNode } from "react";
+import { PanelTour } from "../components/ops_dashboard/panel_tour";
 import { resolvePublicOrigin } from "../lib/server_api";
 import { DEFAULT_SEO_ROUTE } from "../seo_routes";
 import "../styles/app.css";
@@ -78,7 +79,7 @@ export default function RootLayout({ children }: RootLayoutProps): ReactElement 
       lang="es-CL"
       className={`${archivo.variable} ${atkinson.variable}`}
     >
-      <body>{children}</body>
+      <body>{children}<Suspense fallback={null}><PanelTour /></Suspense></body>
     </html>
   );
 }

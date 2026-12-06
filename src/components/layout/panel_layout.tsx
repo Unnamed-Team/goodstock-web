@@ -275,6 +275,9 @@ export function PanelLayout({ children }: PanelLayoutProps): ReactElement {
       </header>
 
       <main className="flex min-w-0 flex-1 flex-col gap-4 p-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:p-6">
+        <Link href={APP_ROUTES.reposiciones + "?paso=1"} className="btn btn-secondary self-end">
+          Ver recorrido
+        </Link>
         {errorBanner !== null ? (
           <div
             role="alert"
