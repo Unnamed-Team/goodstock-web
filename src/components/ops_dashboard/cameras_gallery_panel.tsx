@@ -34,7 +34,7 @@ export function CamerasGalleryPanel({
               type="button"
               aria-pressed={isCamActive}
               onClick={() => onSelectCamera(cam.camera_id)}
-              className={`cursor-pointer rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
+              className={`min-h-11 cursor-pointer rounded-md border px-3 text-sm font-bold transition-colors ${
                 isCamActive
                   ? "border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-primary-ink)]"
                   : "border-[var(--border-subtle)] bg-[var(--surface-canvas)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"

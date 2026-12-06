@@ -16,11 +16,11 @@ export const SITE_HOSTNAME = "https://goodstock.up.railway.app";
 
 export const DEFAULT_SEO_ROUTE: SeoRouteEntry = {
   path: APP_ROUTES.root,
-  title: "GoodStock · Inteligencia de Inventario y Reposición en Tiempo Real",
+  title: "GoodStock: qué reponer primero y dónde está",
   description:
     "Plataforma operativa de inventario en tiempo real: priorización de reposiciones, alertas en sala y mapa interactivo de tienda.",
   imagePath: "/og/og-goodstock.webp",
-  themeColor: "#22C55E",
+  themeColor: "#1F4FD1",
   robots: "index, follow",
   includeInSitemap: true,
   priority: 1.0,
@@ -31,11 +31,11 @@ export const SEO_ROUTES: readonly SeoRouteEntry[] = [
   DEFAULT_SEO_ROUTE,
   {
     path: APP_ROUTES.reposiciones,
-    title: "GoodStock · Reposiciones",
+    title: "Reposiciones | GoodStock",
     description:
       "Cola priorizada de reposición en tienda, mapa interactivo y monitoreo de cámaras en tiempo real.",
     imagePath: "/og/og-goodstock.webp",
-    themeColor: "#22C55E",
+    themeColor: "#1F4FD1",
     robots: "noindex, nofollow",
     includeInSitemap: false,
     priority: 0.5,
@@ -43,11 +43,11 @@ export const SEO_ROUTES: readonly SeoRouteEntry[] = [
   },
   {
     path: APP_ROUTES.alertas,
-    title: "GoodStock · Alertas de Conciliación",
+    title: "Alertas de conciliación | GoodStock",
     description:
       "Revisión de diferencias de inventario, retiros pendientes de cierre en caja y alertas en góndola.",
     imagePath: "/og/og-goodstock.webp",
-    themeColor: "#22C55E",
+    themeColor: "#1F4FD1",
     robots: "noindex, nofollow",
     includeInSitemap: false,
     priority: 0.4,
@@ -55,11 +55,11 @@ export const SEO_ROUTES: readonly SeoRouteEntry[] = [
   },
   {
     path: APP_ROUTES.inventario,
-    title: "GoodStock · Inventario en Vivo",
+    title: "Inventario en vivo | GoodStock",
     description:
       "Seguimiento detallado por producto entre góndola, bodega, carros de clientes y disponibilidad online.",
     imagePath: "/og/og-goodstock.webp",
-    themeColor: "#22C55E",
+    themeColor: "#1F4FD1",
     robots: "noindex, nofollow",
     includeInSitemap: false,
     priority: 0.4,
@@ -67,11 +67,11 @@ export const SEO_ROUTES: readonly SeoRouteEntry[] = [
   },
   {
     path: APP_ROUTES.estadisticas,
-    title: "GoodStock · Estadísticas",
+    title: "Estadísticas | GoodStock",
     description:
       "Indicadores de ventas rescatadas, pérdidas evitadas, quiebres no detectados e historial de tienda.",
     imagePath: "/og/og-goodstock.webp",
-    themeColor: "#22C55E",
+    themeColor: "#1F4FD1",
     robots: "noindex, nofollow",
     includeInSitemap: false,
     priority: 0.4,
@@ -79,10 +79,10 @@ export const SEO_ROUTES: readonly SeoRouteEntry[] = [
   },
   {
     path: APP_ROUTES.configuracion,
-    title: "GoodStock · Configuración",
+    title: "Configuración | GoodStock",
     description: "Parámetros operativos, apariencia y reglas de conciliación de GoodStock.",
     imagePath: "/og/og-goodstock.webp",
-    themeColor: "#22C55E",
+    themeColor: "#1F4FD1",
     robots: "noindex, nofollow",
     includeInSitemap: false,
     priority: 0.2,
@@ -90,10 +90,10 @@ export const SEO_ROUTES: readonly SeoRouteEntry[] = [
   },
   {
     path: APP_ROUTES.sesion,
-    title: "GoodStock · Sesión Operativa",
+    title: "Sesión operativa | GoodStock",
     description: "Perfil de operador y sucursal activa en GoodStock.",
     imagePath: "/og/og-goodstock.webp",
-    themeColor: "#22C55E",
+    themeColor: "#1F4FD1",
     robots: "noindex, nofollow",
     includeInSitemap: false,
     priority: 0.2,
@@ -101,7 +101,7 @@ export const SEO_ROUTES: readonly SeoRouteEntry[] = [
   },
   {
     path: APP_ROUTES.tienda,
-    title: "Cuadra · Supermercado Online con Stock en Tiempo Real",
+    title: "Cuadra, supermercado en línea",
     description:
       "Comestibles frescos con disponibilidad omnicanal verificada al instante y despacho hoy en Cuadra.",
     imagePath: "/og/og-cuadra.webp",
@@ -113,7 +113,7 @@ export const SEO_ROUTES: readonly SeoRouteEntry[] = [
   },
   {
     path: APP_ROUTES.tiendaCarrito,
-    title: "Cuadra · Carrito de Compras",
+    title: "Carrito | Cuadra",
     description: "Resumen y pago seguro de tu pedido de comestibles en Cuadra.",
     imagePath: "/og/og-cuadra.webp",
     themeColor: "#FF4D00",

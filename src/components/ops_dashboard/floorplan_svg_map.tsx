@@ -82,20 +82,13 @@ export function FloorplanSvgMap({
           <polyline
             points={routePoints}
             fill="none"
-            stroke="var(--brand-green)"
+            stroke="var(--action-text)"
             strokeWidth="3.5"
             strokeLinecap="round"
             strokeLinejoin="round"
             strokeDasharray="8 6"
-          >
-            <animate
-              attributeName="stroke-dashoffset"
-              from="28"
-              to="0"
-              dur="1.1s"
-              repeatCount="indefinite"
-            />
-          </polyline>
+            className="route-line"
+          />
         ) : null}
 
         <g>
@@ -138,7 +131,7 @@ export function FloorplanSvgMap({
               ? "var(--signal-critical)"
               : health === "warn"
                 ? "var(--signal-amber)"
-                : "var(--brand-green-text)";
+                : "var(--state-ok)";
 
           const shortAisle = bay.aisle.split("·")[0]?.trim() ?? bay.aisle;
 
@@ -162,15 +155,9 @@ export function FloorplanSvgMap({
                   fill="none"
                   stroke="var(--signal-critical)"
                   strokeWidth="2"
-                  strokeOpacity="0.55"
-                >
-                  <animate
-                    attributeName="stroke-opacity"
-                    values="0.85;0.15;0.85"
-                    dur="1.4s"
-                    repeatCount="indefinite"
-                  />
-                </rect>
+                  strokeOpacity="0.85"
+                  className="bay-pulse"
+                />
               ) : null}
 
               <rect

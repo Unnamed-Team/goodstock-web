@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, type ReactElement } from "react";
-import { ChevronRight, RotateCcw, SearchX } from "lucide-react";
+import { RotateCcw, SearchX } from "lucide-react";
 import { AddedToCartDrawer } from "../components/storefront/added_to_cart_drawer";
 import { CategoryStrip } from "../components/storefront/category_strip";
 import { ProductCard } from "../components/storefront/product_card";
@@ -180,22 +180,15 @@ export function TiendaPage({
   };
 
   const handleAddCombo = (skuIds: string[]): void => {
-    let lastAdded: ProductSpec | null = null;
-    for (const skuId of skuIds) {
+    const addable = skuIds.flatMap((skuId): ProductSpec[] => {
       const product = productsBySku[skuId];
       if (product === undefined) {
-        continue;
+        return [];
       }
       const available = inventoryBySku[skuId]?.available_online ?? product.initial_stock;
-      const inCart = cartQtyBySku[skuId] ?? 0;
-      if (available > inCart) {
-        addItem(product, 1, false);
-        lastAdded = product;
-      }
-    }
-    if (lastAdded !== null) {
-      addItem(lastAdded, 0, true);
-    }
+      return available > (cartQtyBySku[skuId] ?? 0) ? [product] : [];
+    });
+    addable.forEach((product, index) => addItem(product, 1, index === addable.length - 1));
   };
 
   const isFilteredView =
@@ -207,21 +200,15 @@ export function TiendaPage({
       ? selectedCategory
       : searchQuery.trim().length > 0
         ? `Resultados para "${searchQuery.trim()}"`
-        : "Supermercado";
+        : "¿Qué falta en tu casa?";
 
   return (
     <div className="flex min-h-dvh flex-col bg-[var(--surface-canvas)] text-[var(--ink-primary)]">
       <StoreHeader
         storeName={storeName}
-        categories={categories}
-        selectedCategory={selectedCategory}
         dealsOnly={dealsOnly}
         searchQuery={searchQuery}
         cartCount={cartCount}
-        onSelectCategory={(cat) => {
-          setDealsOnly(false);
-          setSelectedCategory(cat);
-        }}
         onToggleDeals={() => {
           setSelectedCategory(null);
           setDealsOnly(!dealsOnly);
@@ -231,31 +218,7 @@ export function TiendaPage({
       />
 
       <main className="mx-auto flex w-full max-w-[90rem] flex-1 flex-col gap-8 px-4 py-6 sm:px-6 lg:px-8">
-        <div className="flex flex-col items-center gap-2 text-center">
-          <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
-            {headingTitle}
-          </h1>
-          <nav
-            aria-label="Ruta de navegación"
-            className="flex items-center gap-1.5 text-xs text-[var(--ink-secondary)]"
-          >
-            <button
-              type="button"
-              onClick={handleGoHome}
-              className="cursor-pointer hover:text-[var(--ink-primary)] hover:underline"
-            >
-              {storeName}
-            </button>
-            <ChevronRight aria-hidden="true" className="size-3.5" />
-            <span>Comestibles</span>
-            {selectedCategory !== null ? (
-              <>
-                <ChevronRight aria-hidden="true" className="size-3.5" />
-                <span className="font-medium text-[var(--ink-primary)]">{selectedCategory}</span>
-              </>
-            ) : null}
-          </nav>
-        </div>
+        <h1 className="text-3xl font-extrabold sm:text-4xl">{headingTitle}</h1>
 
         <CategoryStrip
           categories={categories}
@@ -269,6 +232,7 @@ export function TiendaPage({
         {!isFilteredView && products.length > 0 ? (
           <>
             <PromoBanners
+              productsBySku={productsBySku}
               onAddCombo={handleAddCombo}
               onSelectCategory={(cat) => {
                 setDealsOnly(false);
@@ -280,19 +244,19 @@ export function TiendaPage({
               <div className="flex items-baseline justify-between gap-2">
                 <h2
                   id="trending-heading"
-                  className="font-display text-xl font-bold text-[var(--ink-primary)]"
+                  className="text-2xl font-extrabold"
                 >
                   Más llevados hoy
                 </h2>
                 <button
                   type="button"
                   onClick={() => setDealsOnly(true)}
-                  className="cursor-pointer text-xs font-semibold text-[var(--cuadra-accent)] hover:underline"
+                  className="min-h-11 cursor-pointer text-sm font-bold text-[var(--cuadra-accent-text)] underline underline-offset-4"
                 >
                   Ver ofertas
                 </button>
               </div>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
                 {trendingProducts.map((product) => {
                   const available =
                     inventoryBySku[product.sku_id]?.available_online ?? product.initial_stock;
@@ -318,7 +282,7 @@ export function TiendaPage({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2
               id="catalog-heading"
-              className="font-display text-xl font-bold text-[var(--ink-primary)]"
+              className="text-2xl font-extrabold"
             >
               {isFilteredView ? `${filteredProducts.length} productos` : "Explora toda la tienda"}
             </h2>
@@ -326,7 +290,7 @@ export function TiendaPage({
               <button
                 type="button"
                 onClick={handleGoHome}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-panel)] px-3 py-1.5 text-xs font-medium text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
+                className="btn-cuadra-outline"
               >
                 <RotateCcw aria-hidden="true" className="size-3.5" />
                 <span>Limpiar filtros</span>
@@ -338,14 +302,14 @@ export function TiendaPage({
             <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-panel)] px-6 py-14 text-center">
               <p className="text-sm text-[var(--ink-secondary)]">
                 {connectionStatus === "offline"
-                  ? "No fue posible conectar con el catálogo de la tienda."
-                  : "Cargando catálogo de productos…"}
+                  ? "No pudimos cargar los productos. Revisa tu conexión y vuelve a intentar."
+                  : "Cargando los productos…"}
               </p>
               {connectionStatus === "offline" ? (
                 <button
                   type="button"
                   onClick={() => void initialize()}
-                  className="cursor-pointer rounded-full bg-[var(--cuadra-accent)] px-5 py-2.5 text-sm font-semibold text-[var(--cuadra-accent-ink)] hover:bg-[var(--cuadra-accent-hover)]"
+                  className="btn-cuadra"
                 >
                   Reintentar conexión
                 </button>
@@ -355,12 +319,12 @@ export function TiendaPage({
             <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-panel)] px-6 py-14 text-center">
               <SearchX aria-hidden="true" className="size-8 text-[var(--ink-muted)]" />
               <p className="text-sm font-medium text-[var(--ink-primary)]">
-                No encontramos productos con ese filtro.
+                No encontramos productos. Prueba con otra palabra o categoría.
               </p>
               <button
                 type="button"
                 onClick={handleGoHome}
-                className="cursor-pointer rounded-full bg-[var(--cuadra-accent)] px-5 py-2 text-xs font-semibold text-[var(--cuadra-accent-ink)] hover:bg-[var(--cuadra-accent-hover)]"
+                className="btn-cuadra"
               >
                 Ver todo el catálogo
               </button>

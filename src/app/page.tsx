@@ -24,7 +24,7 @@ export default function HomePage(): ReactElement {
   };
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-3xl flex-col items-center justify-center gap-6 px-6 py-12 text-center">
+    <main className="mx-auto flex min-h-dvh max-w-2xl flex-col items-start justify-center gap-6 px-6 py-12">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -32,24 +32,22 @@ export default function HomePage(): ReactElement {
         }}
       />
       <RedirectToPanel />
-      <h1 className="font-display text-3xl font-bold tracking-tight text-[var(--ink-primary)]">
-        GoodStock · Inteligencia de Inventario en Tiempo Real
-      </h1>
-      <p className="text-sm text-[var(--ink-secondary)]">
-        Priorización inteligente de reposiciones, control de inventario en sala, mapa interactivo de tienda y disponibilidad en vivo conectada a Cuadra.
+      <p className="flex items-center gap-3">
+        <img src="/favicon.svg" alt="" className="size-11" />
+        <span className="font-display text-xl font-extrabold">GoodStock</span>
       </p>
-      <div className="flex flex-wrap items-center justify-center gap-3">
-        <Link
-          href={APP_ROUTES.reposiciones}
-          className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--brand-green)] px-6 text-sm font-semibold text-[var(--brand-green-ink)]"
-        >
-          Abrir Panel de Reposiciones
+      <h1 className="text-4xl font-extrabold leading-tight sm:text-5xl">
+        Qué reponer primero y dónde está
+      </h1>
+      <p className="text-lg text-[var(--ink-secondary)]">
+        El panel de sala ordena las reposiciones, avisa las diferencias de stock y muestra cada producto en el mapa de la tienda.
+      </p>
+      <div className="flex w-full flex-col gap-3 sm:flex-row">
+        <Link href={APP_ROUTES.reposiciones} className="btn btn-primary min-h-13">
+          Abrir el panel
         </Link>
-        <Link
-          href={APP_ROUTES.tienda}
-          className="inline-flex min-h-11 items-center justify-center rounded-full border border-[var(--border-strong)] px-6 text-sm font-semibold text-[var(--ink-primary)]"
-        >
-          Ir a Tienda Virtual Cuadra
+        <Link href={APP_ROUTES.tienda} className="btn btn-secondary min-h-13">
+          Ver la tienda de ejemplo, Cuadra
         </Link>
       </div>
     </main>

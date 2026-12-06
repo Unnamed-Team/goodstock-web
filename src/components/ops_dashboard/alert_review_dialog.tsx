@@ -1,6 +1,7 @@
 import { useId } from "react";
 import type { ChangeEvent, ReactElement, RefObject, SyntheticEvent } from "react";
 import type { ReconciliationAlert } from "../../services/api_client";
+import { formatAisle } from "../../lib/format_aisle";
 import { ALERT_KIND_LABELS } from "./alert_card";
 
 type AlertReviewDialogProps = {
@@ -34,23 +35,19 @@ export function AlertReviewDialog({
       onClose={onClose}
       className="m-auto w-full"
     >
-      <div className="flex flex-col gap-4 p-5">
+      <div className="flex flex-col gap-4 overflow-y-auto p-5">
         <div className="flex flex-col gap-1.5">
-          <h1
-            id={dialogTitleId}
-            className="text-lg font-semibold"
-            style={{ color: "var(--ink-primary)" }}
-          >
-            Verificar diferencia de inventario
-          </h1>
+          <h2 id={dialogTitleId} className="text-xl font-extrabold">
+            Verificar diferencia
+          </h2>
           {activeAlert !== null ? (
-            <div className="flex flex-col gap-1 text-sm" style={{ color: "var(--ink-secondary)" }}>
-              <p className="font-medium" style={{ color: "var(--ink-primary)" }}>
-                {activeAlert.product_name} · {aisleLabel}
-              </p>
+            <div className="flex flex-col gap-1 text-[var(--ink-secondary)]">
+              <p className="font-bold text-[var(--ink-primary)]">{activeAlert.product_name}</p>
+              <p className="font-bold text-[var(--ink-primary)]">{formatAisle(aisleLabel)}</p>
               <p>{activeAlert.message}</p>
-              <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
-                {ALERT_KIND_LABELS[activeAlert.alert_kind]} · {activeAlert.quantity} u.
+              <p className="text-sm text-[var(--ink-muted)]">
+                {ALERT_KIND_LABELS[activeAlert.alert_kind]}, {activeAlert.quantity}{" "}
+                {activeAlert.quantity === 1 ? "unidad" : "unidades"}
               </p>
             </div>
           ) : null}
@@ -58,77 +55,34 @@ export function AlertReviewDialog({
 
         <form method="dialog" className="flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
-            <label
-              htmlFor={noteInputId}
-              className="text-xs font-medium"
-              style={{ color: "var(--ink-secondary)" }}
-            >
-              Nota operativa (opcional)
+            <label htmlFor={noteInputId} className="text-sm font-bold">
+              Nota (opcional)
             </label>
             <textarea
               id={noteInputId}
               rows={3}
               value={note}
               onChange={handleInputChange}
-              placeholder="Ej. Verificado físicamente en góndola junto al equipo de sala."
-              className="w-full rounded-lg border px-3 py-2 text-sm"
-              style={{
-                backgroundColor: "var(--surface-canvas)",
-                borderColor: "var(--border-strong)",
-                color: "var(--ink-primary)",
-              }}
+              placeholder="Ej.: lo revisé en la góndola"
+              className="w-full rounded-md border border-[var(--border-strong)] bg-[var(--surface-canvas)] px-3 py-2 text-base"
             />
           </div>
 
-          <div className="flex flex-wrap justify-end gap-2">
-            <button
-              type="submit"
-              value="cancel"
-              autoFocus
-              className="cursor-pointer rounded-lg border px-3 py-2 text-xs font-medium"
-              style={{
-                backgroundColor: "var(--surface-elevated)",
-                borderColor: "var(--border-strong)",
-                color: "var(--ink-primary)",
-              }}
-            >
-              Cancelar
-            </button>
-            <button
-              type="submit"
-              value="DISMISS"
-              className="cursor-pointer rounded-lg border px-3 py-2 text-xs font-medium"
-              style={{
-                backgroundColor: "transparent",
-                borderColor: "var(--border-strong)",
-                color: "var(--ink-secondary)",
-              }}
-            >
-              Descartar
-            </button>
-            <button
-              type="submit"
-              value="MARK_RETURNED"
-              className="cursor-pointer rounded-lg border px-3 py-2 text-xs font-semibold"
-              style={{
-                backgroundColor: "var(--brand-green)",
-                borderColor: "var(--brand-green-border)",
-                color: "var(--brand-green-ink)",
-              }}
-            >
+          <div className="flex flex-col gap-2">
+            <button type="submit" value="MARK_RETURNED" className="btn btn-primary">
               Confirmar retorno a góndola
             </button>
-            <button
-              type="submit"
-              value="APPROVE_ADJUSTMENT"
-              className="cursor-pointer rounded-lg px-3 py-2 text-xs font-semibold"
-              style={{
-                backgroundColor: "var(--accent-primary)",
-                color: "var(--accent-primary-ink)",
-              }}
-            >
+            <button type="submit" value="APPROVE_ADJUSTMENT" className="btn btn-secondary">
               Aprobar ajuste
             </button>
+            <div className="flex justify-between gap-2">
+            <button type="submit" value="DISMISS" className="btn btn-quiet">
+              Descartar alerta
+            </button>
+            <button type="submit" value="cancel" autoFocus className="btn btn-quiet">
+              Cancelar
+            </button>
+            </div>
           </div>
         </form>
       </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, type ReactElement } from "react";
-import { ArrowRight, ShieldAlert } from "lucide-react";
+import { Map as MapIcon, ShieldAlert } from "lucide-react";
 import Link from "next/link";
 import { PriorityQueue } from "../components/ops_dashboard/priority_queue";
 import { SpatialTelemetryPanel } from "../components/ops_dashboard/spatial_telemetry_panel";
@@ -19,31 +19,33 @@ export function ReposicionesPage(): ReactElement {
   return (
     <div className="flex flex-col gap-4">
       {pendingAlerts > 0 ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--signal-amber)]/40 bg-[var(--signal-amber)]/10 px-4 py-2.5 text-sm">
-          <div className="flex items-center gap-2 text-[var(--signal-amber)]">
-            <ShieldAlert className="size-4 shrink-0" />
-            <span className="font-medium">
-              {pendingAlerts}{" "}
-              {pendingAlerts === 1
-                ? "diferencia de stock por verificar"
-                : "diferencias de stock por verificar"}
-            </span>
-          </div>
-          <Link
-            href={APP_ROUTES.alertas}
-            className="inline-flex items-center gap-1.5 font-semibold text-[var(--ink-primary)] hover:underline"
-          >
-            <span>Ir a Alertas</span>
-            <ArrowRight className="size-3.5" />
-          </Link>
-        </div>
+        <Link
+          href={APP_ROUTES.alertas}
+          className="flex min-h-11 items-center gap-2 rounded-md bg-[var(--attention)] px-3 py-2 text-[var(--attention-ink)]"
+        >
+          <ShieldAlert aria-hidden="true" className="size-5 shrink-0" />
+          <span className="flex-1 font-bold leading-snug">
+            {pendingAlerts}{" "}
+            {pendingAlerts === 1
+              ? "diferencia de stock por verificar"
+              : "diferencias de stock por verificar"}
+          </span>
+          <span className="shrink-0 font-bold underline underline-offset-4">Revisar</span>
+        </Link>
       ) : null}
 
-      <div className="grid w-full grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="grid w-full grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-4">
+          <a
+            href="#mapa-de-sala"
+            className="inline-flex min-h-11 items-center gap-1.5 self-start font-bold text-[var(--action-text)] underline underline-offset-4 lg:hidden"
+          >
+            <MapIcon aria-hidden="true" className="size-4" />
+            Ir al mapa de sala
+          </a>
           <PriorityQueue />
         </div>
-        <div className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-4 lg:self-start">
+        <div id="mapa-de-sala" className="flex min-w-0 scroll-mt-4 flex-col gap-4 lg:sticky lg:top-4 lg:self-start">
           <SpatialTelemetryPanel />
         </div>
       </div>

@@ -4,13 +4,14 @@ import {
   useId,
   useRef,
   useState,
+  type CSSProperties,
   type ReactElement,
 } from "react";
 import { createPortal } from "react-dom";
-import { Check, Cog, Footprints, PackagePlus, PackageX } from "lucide-react";
+import { Check, Footprints, PackagePlus, PackageX, Send } from "lucide-react";
 import type { AssignmentStatus, UrgencyLevel } from "../../services/api_client";
 
-type RestockProgressControlProps = {
+type ShelfMeterProps = {
   observedStock: number;
   shelfCapacity: number;
   backroomStock: number;
@@ -20,8 +21,15 @@ type RestockProgressControlProps = {
   storeTotalStock: number;
   assignmentStatus: AssignmentStatus;
   urgency: UrgencyLevel;
+};
+
+type RestockActionProps = {
+  observedStock: number;
+  shelfCapacity: number;
+  backroomStock: number;
+  assignmentStatus: AssignmentStatus;
   isLoading: boolean;
-  size?: "tile" | "compact";
+  emphasis?: "primary" | "secondary";
   onDispatch: () => void;
   onCancel: () => void;
 };
@@ -37,29 +45,13 @@ function resolveSeverityTone(
   shelfCapacity: number,
   urgency: UrgencyLevel,
 ): "bad" | "danger" | "normal" {
-  const safeCap = Math.max(1, shelfCapacity);
-  if (observedStock >= safeCap) {
+  if (observedStock >= shelfCapacity) {
     return "normal";
   }
-  const ratio = observedStock / safeCap;
-  if (urgency === "CRITICAL" || observedStock <= 2 || ratio <= 0.15) {
+  if (urgency === "CRITICAL") {
     return "bad";
   }
-  if (urgency === "HIGH" || ratio <= 0.45) {
-    return "danger";
-  }
-  return "normal";
-}
-
-function stockNumberColorClass(tone: "bad" | "danger" | "normal"): string {
-  switch (tone) {
-    case "bad":
-      return "text-[var(--signal-critical)]";
-    case "danger":
-      return "text-[var(--signal-amber)]";
-    case "normal":
-      return "text-[var(--ink-primary)]";
-  }
+  return urgency === "HIGH" ? "danger" : "normal";
 }
 
 function barFillClass(
@@ -67,19 +59,19 @@ function barFillClass(
   tone: "bad" | "danger" | "normal",
 ): string {
   if (assignmentStatus === "RESTOCKING") {
-    return "bg-[var(--brand-green)]";
+    return "bg-[var(--state-ok)]";
   }
   switch (tone) {
     case "bad":
       return "bg-[var(--signal-critical)]";
     case "danger":
-      return "bg-[var(--signal-amber)]";
+      return "bg-[var(--attention)]";
     case "normal":
       return "bg-[var(--ink-primary)]";
   }
 }
 
-export function RestockActionButton({
+export function ShelfMeter({
   observedStock,
   shelfCapacity,
   backroomStock,
@@ -89,16 +81,11 @@ export function RestockActionButton({
   storeTotalStock,
   assignmentStatus,
   urgency,
-  isLoading,
-  size = "tile",
-  onDispatch,
-  onCancel,
-}: RestockProgressControlProps): ReactElement {
+}: ShelfMeterProps): ReactElement {
   const safeCap = Math.max(1, shelfCapacity);
   const resolvedMisplaced = misplacedQty ?? 0;
   const resolvedCartQty = activeCartQty ?? Math.max(0, pendingRemovals - resolvedMisplaced);
   const pct = Math.max(0, Math.min(100, Math.round((observedStock / safeCap) * 100)));
-  const isFull = observedStock >= safeCap;
   const tone = resolveSeverityTone(observedStock, safeCap, urgency);
 
   const tooltipId = useId();
@@ -151,8 +138,10 @@ export function RestockActionButton({
     };
   }, [tooltipOpen, updateCoords]);
 
+  const segmented = safeCap <= 48;
+
   return (
-    <div className={`flex shrink-0 flex-col gap-2 ${size === "compact" ? "w-40" : "w-full sm:w-44"}`}>
+    <div className="w-full">
       <button
         ref={triggerRef}
         type="button"
@@ -170,28 +159,27 @@ export function RestockActionButton({
         onPointerLeave={closeTooltip}
         onFocus={openTooltip}
         onBlur={closeTooltip}
-        className="flex min-h-11 w-full cursor-help flex-col justify-center gap-1 rounded-md px-1 py-0.5 text-left hover:bg-[var(--surface-elevated)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
+        className="flex min-h-11 w-full cursor-help flex-col justify-center gap-1.5 rounded text-left"
       >
-        <div className="flex items-baseline justify-between font-mono text-xs tabular-nums">
-          <span className="text-[var(--ink-secondary)]">Góndola</span>
-          <span className={`text-sm font-bold leading-none ${stockNumberColorClass(tone)}`}>
-            {observedStock}
-          </span>
-          <span className="text-[var(--ink-muted)]">/ {safeCap}</span>
-        </div>
-        <div
+        <span
           role="progressbar"
           aria-label="Nivel en góndola observado por cámaras"
           aria-valuemin={0}
           aria-valuemax={safeCap}
           aria-valuenow={observedStock}
-          className="h-2 w-full overflow-hidden rounded-full bg-[var(--surface-sunken)]"
+          style={{ "--units": safeCap } as CSSProperties}
+          className={`block h-3.5 w-full ${segmented ? "shelf-units" : "rounded-sm"}`}
         >
-          <div
-            style={{ width: `${pct}%` }}
-            className={`h-full rounded-full transition-[width] duration-300 ${barFillClass(assignmentStatus, tone)}`}
+          <span
+            style={{
+              backgroundImage: `linear-gradient(90deg, transparent ${pct}%, var(--surface-sunken) ${pct}%)`,
+            }}
+            className={`block size-full ${barFillClass(assignmentStatus, tone)}`}
           />
-        </div>
+        </span>
+        <span className="text-sm tabular-nums text-[var(--ink-secondary)]">
+          <strong className="text-[var(--ink-primary)]">{observedStock}</strong> de {safeCap} en sala
+        </span>
       </button>
 
       {tooltipOpen && coords !== null
@@ -208,11 +196,11 @@ export function RestockActionButton({
             >
               <div className="mb-2 flex items-center justify-between border-b border-[var(--border-subtle)] pb-1.5">
                 <span className="font-semibold text-[var(--ink-primary)]">Total en tienda</span>
-                <span className="font-mono text-sm font-bold tabular-nums text-[var(--ink-primary)]">
+                <span className="tabular-nums text-sm font-bold tabular-nums text-[var(--ink-primary)]">
                   {storeTotalStock} un.
                 </span>
               </div>
-              <dl className="flex flex-col gap-1 font-mono text-[11px] tabular-nums">
+              <dl className="flex flex-col gap-1 text-xs tabular-nums">
                 <div className="flex items-center justify-between">
                   <dt className="text-[var(--ink-secondary)]">En trastienda</dt>
                   <dd className="font-semibold text-[var(--ink-primary)]">{backroomStock} un.</dd>
@@ -237,54 +225,74 @@ export function RestockActionButton({
           )
         : null}
 
-      {assignmentStatus === "IDLE" && isFull ? (
-        <button
-          type="button"
-          disabled
-          className="flex min-h-11 w-full cursor-default items-center justify-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-sunken)] px-3 text-xs font-medium text-[var(--ink-muted)]"
-        >
-          <Check className="size-3.5 shrink-0" />
-          <span>Góndola llena</span>
-        </button>
-      ) : assignmentStatus === "IDLE" && backroomStock <= 0 ? (
-        <button
-          type="button"
-          disabled
-          className="flex min-h-11 w-full cursor-default items-center justify-center gap-1.5 rounded-lg border border-[var(--signal-amber)]/35 bg-[var(--signal-amber)]/10 px-3 text-xs font-medium text-[var(--signal-amber)]"
-        >
-          <PackageX className="size-3.5 shrink-0" />
-          <span>Sin stock en bodega</span>
-        </button>
-      ) : assignmentStatus === "IDLE" ? (
-        <button
-          type="button"
-          disabled={isLoading}
-          onClick={onDispatch}
-          className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[var(--brand-green-border)] bg-[var(--brand-green)] px-3 text-sm font-semibold text-[var(--brand-green-ink)] hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          <Cog className="size-3.5 shrink-0 stroke-[2.25]" />
-          <span>{isLoading ? "Enviando…" : "Enviar reposición"}</span>
-        </button>
-      ) : assignmentStatus === "DISPATCHED" ? (
-        <div>
-          <p role="status" className="flex items-center gap-1.5 px-1 text-sm font-semibold">
-            <Footprints aria-hidden="true" className="size-4 text-[var(--brand-green-text)]" /> En camino
-          </p>
-          <button
-            type="button"
-            disabled={isLoading}
-            onClick={onCancel}
-            className="min-h-11 px-1 text-sm text-[var(--signal-critical)] hover:underline disabled:opacity-50"
-          >
-            {isLoading ? "Cancelando…" : "Cancelar envío"}
-          </button>
-        </div>
-      ) : (
-        <div role="status" className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg bg-[var(--brand-green)]/15 px-3 text-sm font-semibold text-[var(--brand-green-text)]">
-          <PackagePlus aria-hidden="true" className="size-4 shrink-0" />
-          <span>Reponiendo</span>
-        </div>
-      )}
     </div>
+  );
+}
+
+export function RestockAction({
+  observedStock,
+  shelfCapacity,
+  backroomStock,
+  assignmentStatus,
+  isLoading,
+  emphasis = "secondary",
+  onDispatch,
+  onCancel,
+}: RestockActionProps): ReactElement {
+  const isFull = observedStock >= Math.max(1, shelfCapacity);
+
+  if (assignmentStatus === "IDLE" && isFull) {
+    return (
+      <p className="flex min-h-11 items-center gap-1.5 text-sm font-bold text-[var(--state-ok)]">
+        <Check aria-hidden="true" className="size-4 shrink-0" />
+        Góndola llena
+      </p>
+    );
+  }
+
+  if (assignmentStatus === "IDLE" && backroomStock <= 0) {
+    return (
+      <p className="flex min-h-11 items-center gap-1.5 text-sm font-bold text-[var(--signal-amber)]">
+        <PackageX aria-hidden="true" className="size-4 shrink-0" />
+        Sin stock en bodega
+      </p>
+    );
+  }
+
+  if (assignmentStatus === "IDLE") {
+    return (
+      <button
+        type="button"
+        disabled={isLoading}
+        onClick={onDispatch}
+        className={`btn ${emphasis === "primary" ? "btn-primary min-h-13 w-full text-base" : "btn-secondary"}`}
+      >
+        <Send aria-hidden="true" className="size-4 shrink-0" />
+        {isLoading ? "Enviando…" : "Enviar reposición"}
+      </button>
+    );
+  }
+
+  if (assignmentStatus === "DISPATCHED") {
+    return (
+      <div className="flex flex-wrap items-center gap-x-1">
+        <p role="status" className="flex items-center gap-1.5 text-sm font-bold text-[var(--state-ok)]">
+          <Footprints aria-hidden="true" className="size-4" /> En camino
+        </p>
+        <button type="button" disabled={isLoading} onClick={onCancel} className="btn btn-quiet">
+          {isLoading ? "Cancelando…" : "Cancelar envío"}
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <p
+      role="status"
+      className="flex min-h-11 items-center gap-1.5 rounded-md bg-[var(--state-ok-soft)] px-3 text-sm font-bold text-[var(--state-ok)]"
+    >
+      <PackagePlus aria-hidden="true" className="size-4 shrink-0" />
+      Reponiendo
+    </p>
   );
 }

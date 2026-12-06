@@ -33,7 +33,7 @@ export function SpatialTabs({
             id={`spatial-tab-${tab.id}`}
             aria-selected={isSelected}
             onClick={() => onChangeTab(tab.id)}
-            className={`relative inline-flex cursor-pointer items-center justify-center gap-2 px-3 py-2 text-sm font-semibold transition-colors ${
+            className={`relative inline-flex cursor-pointer items-center justify-center min-h-11 gap-2 px-2 text-sm font-bold transition-colors ${
               isSelected
                 ? "text-[var(--ink-primary)]"
                 : "text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
@@ -44,7 +44,7 @@ export function SpatialTabs({
             {isSelected ? (
               <span
                 aria-hidden="true"
-                className="absolute inset-x-0 bottom-0 border-b-[3px] border-[var(--brand-green)]"
+                className="absolute inset-x-0 bottom-0 border-b-[3px] border-[var(--action-text)]"
               />
             ) : null}
           </button>

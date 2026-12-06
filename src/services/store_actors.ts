@@ -69,8 +69,8 @@ type RetrievalWorkerAgent = {
 };
 
 const SHOPPER_SHIRTS = ["#3D7DCA", "#E4572E", "#D97706"];
-const WORKER_VEST = "#22C55E";
-const WORKER_PANTS = "#09090B";
+const WORKER_VEST = "#1F4FD1";
+const WORKER_PANTS = "#17222E";
 const MAX_CART_SLOTS = 6;
 const DOOR_CENTER_X = (LAYOUT.storage.doorMin + LAYOUT.storage.doorMax) / 2;
 const SHELF_FRONT_Z = LAYOUT.mainShelf.z + LAYOUT.mainShelf.depth / 2;
@@ -227,7 +227,7 @@ function buildPersonMesh(
   body.add(createPart(new THREE.CapsuleGeometry(0.24, 0.38, 3, 10), shirtColor, 0, 0.66, 0));
   body.add(createPart(new THREE.SphereGeometry(0.22, 10, 8), "#E8B08A", 0, 1.3, 0));
 
-  const headTopColor = role === "worker" ? "#22C55E" : "#3B2A20";
+  const headTopColor = role === "worker" ? "#1F4FD1" : "#3B2A20";
   const headTop = createPart(
     new THREE.SphereGeometry(0.24, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2),
     headTopColor,

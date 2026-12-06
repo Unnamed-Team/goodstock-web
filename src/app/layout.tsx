@@ -1,28 +1,21 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Sans, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import { Archivo, Atkinson_Hyperlegible_Next } from "next/font/google";
 import type { ReactElement, ReactNode } from "react";
 import { resolvePublicOrigin } from "../lib/server_api";
 import { DEFAULT_SEO_ROUTE } from "../seo_routes";
 import "../styles/app.css";
 
-const spaceGrotesk = Space_Grotesk({
+const archivo = Archivo({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  axes: ["wdth"],
   variable: "--font-display-loaded",
   display: "swap",
 });
 
-const ibmPlexSans = IBM_Plex_Sans({
+const atkinson = Atkinson_Hyperlegible_Next({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
   variable: "--font-sans-loaded",
-  display: "swap",
-});
-
-const jetBrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-mono-loaded",
+  adjustFontFallback: false,
   display: "swap",
 });
 
@@ -83,7 +76,7 @@ export default function RootLayout({ children }: RootLayoutProps): ReactElement 
   return (
     <html
       lang="es-CL"
-      className={`${spaceGrotesk.variable} ${ibmPlexSans.variable} ${jetBrainsMono.variable}`}
+      className={`${archivo.variable} ${atkinson.variable}`}
     >
       <body>{children}</body>
     </html>
