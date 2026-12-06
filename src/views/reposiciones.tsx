@@ -19,21 +19,19 @@ export function ReposicionesPage(): ReactElement {
   return (
     <div className="flex flex-col gap-4">
       {pendingAlerts > 0 ? (
-        <div className="flex flex-wrap items-center justify-between gap-x-3 rounded-md bg-[var(--attention)] py-1 pr-1 pl-3 text-[var(--attention-ink)]">
-          <p className="flex items-center gap-2 py-2 font-bold">
-            <ShieldAlert aria-hidden="true" className="size-5 shrink-0" />
+        <Link
+          href={APP_ROUTES.alertas}
+          className="flex min-h-11 items-center gap-2 rounded-md bg-[var(--attention)] px-3 py-2 text-[var(--attention-ink)]"
+        >
+          <ShieldAlert aria-hidden="true" className="size-5 shrink-0" />
+          <span className="flex-1 font-bold leading-snug">
             {pendingAlerts}{" "}
             {pendingAlerts === 1
               ? "diferencia de stock por verificar"
               : "diferencias de stock por verificar"}
-          </p>
-          <Link
-            href={APP_ROUTES.alertas}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded px-3 font-bold underline underline-offset-4"
-          >
-            Revisar alertas
-          </Link>
-        </div>
+          </span>
+          <span className="shrink-0 font-bold underline underline-offset-4">Revisar</span>
+        </Link>
       ) : null}
 
       <div className="grid w-full grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">

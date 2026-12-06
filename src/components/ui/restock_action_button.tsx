@@ -50,18 +50,13 @@ function resolveSeverityTone(
   shelfCapacity: number,
   urgency: UrgencyLevel,
 ): "bad" | "danger" | "normal" {
-  const safeCap = Math.max(1, shelfCapacity);
-  if (observedStock >= safeCap) {
+  if (observedStock >= shelfCapacity) {
     return "normal";
   }
-  const ratio = observedStock / safeCap;
-  if (urgency === "CRITICAL" || observedStock <= 2 || ratio <= 0.15) {
+  if (urgency === "CRITICAL") {
     return "bad";
   }
-  if (urgency === "HIGH" || ratio <= 0.45) {
-    return "danger";
-  }
-  return "normal";
+  return urgency === "HIGH" ? "danger" : "normal";
 }
 
 function barFillClass(
