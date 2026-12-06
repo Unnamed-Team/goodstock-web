@@ -56,6 +56,24 @@ table {
   letter-spacing: 0;
 }
 
+.cuadra {
+  color: var(--ink-primary);
+}
+
+.cuadra h1,
+.cuadra h2,
+.cuadra h3,
+.cuadra .font-display,
+.cuadra .font-price {
+  font-family: var(--font-cuadra-loaded), system-ui, sans-serif;
+  font-stretch: normal;
+}
+
+.font-price {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
 ::selection {
   background-color: var(--attention);
   color: var(--attention-ink);
@@ -135,6 +153,61 @@ table {
     background-color: var(--ink-primary);
     color: var(--surface-panel);
     font-weight: 700;
+  }
+
+  .btn-cuadra,
+  .btn-cuadra-outline {
+    display: inline-flex;
+    min-block-size: 2.75rem;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 1.5px solid transparent;
+    border-radius: 999px;
+    padding-inline: 1.25rem;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .btn-cuadra {
+    background-color: var(--cuadra-accent);
+    color: var(--cuadra-accent-ink);
+  }
+
+  .btn-cuadra:hover:not(:disabled) {
+    background-color: var(--cuadra-accent-hover);
+  }
+
+  .btn-cuadra-outline {
+    border-color: var(--border-strong);
+    color: var(--ink-primary);
+  }
+
+  .btn-cuadra-outline:hover:not(:disabled) {
+    background-color: var(--surface-elevated);
+  }
+
+  .btn-cuadra:disabled,
+  .btn-cuadra-outline:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  .step-button {
+    display: grid;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    flex-shrink: 0;
+    cursor: pointer;
+    place-items: center;
+    border-radius: 999px;
+  }
+
+  .step-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
   }
 
   .shelf-units {

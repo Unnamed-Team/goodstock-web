@@ -1,21 +1,5 @@
-import {
-  useCallback,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type ReactElement,
-} from "react";
-import {
-  Check,
-  ChevronDown,
-  Search,
-  ShoppingCart,
-  Store,
-  Tag,
-  UserCircle2,
-  X,
-} from "lucide-react";
+import { useCallback, useId, type ReactElement } from "react";
+import { Search, ShoppingCart, Store, Tag, UserCircle2, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useNativeDialog } from "../../hooks/use_native_dialog";
@@ -25,12 +9,9 @@ import { CuadraLogo } from "./cuadra_logo";
 
 export type StoreHeaderProps = {
   storeName: string;
-  categories: string[];
-  selectedCategory: string | null;
   dealsOnly: boolean;
   searchQuery: string;
   cartCount: number;
-  onSelectCategory: (cat: string | null) => void;
   onToggleDeals: () => void;
   onSearchChange: (q: string) => void;
   onGoHome: () => void;
@@ -38,21 +19,14 @@ export type StoreHeaderProps = {
 
 export function StoreHeader({
   storeName,
-  categories,
-  selectedCategory,
   dealsOnly,
   searchQuery,
   cartCount,
-  onSelectCategory,
   onToggleDeals,
   onSearchChange,
   onGoHome,
 }: StoreHeaderProps): ReactElement {
   const router = useRouter();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement | null>(null);
-  const triggerRef = useRef<HTMLButtonElement | null>(null);
-  const menuId = useId();
   const searchInputId = useId();
   const accountTooltipId = useId();
 
@@ -71,154 +45,22 @@ export function StoreHeader({
     handleDialogClose: handleAccountDialogClose,
   } = useNativeDialog(handleResolveAccountDialog);
 
-  useEffect(() => {
-    if (!menuOpen) {
-      return;
-    }
-
-    const handlePointerDown = (event: PointerEvent): void => {
-      const target = event.target;
-      if (
-        target instanceof Node &&
-        dropdownRef.current !== null &&
-        !dropdownRef.current.contains(target)
-      ) {
-        setMenuOpen(false);
-      }
-    };
-
-    const handleKeyDown = (event: KeyboardEvent): void => {
-      if (event.key === "Escape") {
-        setMenuOpen(false);
-        triggerRef.current?.focus();
-      }
-    };
-
-    document.addEventListener("pointerdown", handlePointerDown);
-    document.addEventListener("keydown", handleKeyDown);
-    return (): void => {
-      document.removeEventListener("pointerdown", handlePointerDown);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [menuOpen]);
-
-  const handleChooseCategory = (category: string | null): void => {
-    onSelectCategory(category);
-    setMenuOpen(false);
-  };
-
   return (
     <header className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--surface-panel)]/95 backdrop-blur-md">
       <div className="mx-auto flex max-w-[90rem] flex-wrap items-center gap-3 px-4 py-3 sm:px-6 lg:flex-nowrap lg:gap-4">
-        <div className="flex items-center gap-3 sm:gap-4">
-          <button
-            type="button"
-            onClick={onGoHome}
-            aria-label={`Ir al inicio de ${storeName}`}
-            className="cursor-pointer rounded-lg p-0.5 transition-opacity hover:opacity-90"
-          >
-            <CuadraLogo />
-          </button>
-
-          <div ref={dropdownRef} className="relative">
-            <button
-              ref={triggerRef}
-              type="button"
-              aria-haspopup="menu"
-              aria-expanded={menuOpen}
-              aria-controls={menuId}
-              onClick={() => setMenuOpen((prev) => !prev)}
-              className={`inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${
-                selectedCategory !== null || menuOpen
-                  ? "border-[var(--border-strong)] bg-[var(--surface-elevated)] text-[var(--ink-primary)]"
-                  : "border-transparent text-[var(--ink-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink-primary)]"
-              }`}
-            >
-              <span>{selectedCategory ?? "Categorías"}</span>
-              <ChevronDown
-                aria-hidden="true"
-                className={`size-4 transition-transform ${menuOpen ? "rotate-180" : ""}`}
-              />
-            </button>
-
-            {menuOpen ? (
-              <div
-                id={menuId}
-                role="menu"
-                aria-label="Categorías de productos"
-                className="absolute start-0 top-full z-40 mt-2 w-60 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-panel)] p-1.5 shadow-2xl"
-              >
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => handleChooseCategory(null)}
-                  className={`flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-left text-sm transition-colors ${
-                    selectedCategory === null
-                      ? "bg-[var(--cuadra-accent-soft)] font-semibold text-[var(--ink-primary)]"
-                      : "text-[var(--ink-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink-primary)]"
-                  }`}
-                >
-                  <span>Todas las categorías</span>
-                  {selectedCategory === null ? (
-                    <Check
-                      aria-hidden="true"
-                      className="size-4 text-[var(--cuadra-accent)]"
-                    />
-                  ) : null}
-                </button>
-                <hr className="my-1 border-[var(--border-subtle)]" />
-                {categories.map((category) => {
-                  const isSelected = selectedCategory === category;
-                  return (
-                    <button
-                      key={category}
-                      type="button"
-                      role="menuitem"
-                      onClick={() => handleChooseCategory(category)}
-                      className={`flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-left text-sm transition-colors ${
-                        isSelected
-                          ? "bg-[var(--cuadra-accent-soft)] font-semibold text-[var(--ink-primary)]"
-                          : "text-[var(--ink-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink-primary)]"
-                      }`}
-                    >
-                      <span>{category}</span>
-                      {isSelected ? (
-                        <Check
-                          aria-hidden="true"
-                          className="size-4 text-[var(--cuadra-accent)]"
-                        />
-                      ) : null}
-                    </button>
-                  );
-                })}
-              </div>
-            ) : null}
-          </div>
-
-          <button
-            type="button"
-            aria-pressed={dealsOnly}
-            onClick={onToggleDeals}
-            className={`inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${
-              dealsOnly
-                ? "border-[var(--cuadra-accent)] bg-[var(--cuadra-accent-soft)] text-[var(--ink-primary)]"
-                : "border-transparent text-[var(--ink-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink-primary)]"
-            }`}
-          >
-            <Tag
-              aria-hidden="true"
-              className={`size-4 ${
-                dealsOnly ? "text-[var(--cuadra-accent)]" : ""
-              }`}
-            />
-            <span>Ofertas</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={onGoHome}
+          aria-label={`Ir al inicio de ${storeName}`}
+          className="flex min-h-11 cursor-pointer items-center rounded-lg"
+        >
+          <CuadraLogo />
+        </button>
 
         <form
           role="search"
           onSubmit={(event) => event.preventDefault()}
-          className="order-3 w-full lg:order-2 lg:mx-auto lg:max-w-xl lg:flex-1"
+          className="order-last w-full lg:order-none lg:mx-auto lg:w-auto lg:max-w-xl lg:flex-1"
         >
           <label htmlFor={searchInputId} className="sr-only">
             Buscar productos
@@ -234,14 +76,14 @@ export function StoreHeader({
               value={searchQuery}
               onChange={(event) => onSearchChange(event.currentTarget.value)}
               placeholder="¿Qué necesitas hoy?"
-              className="h-10 w-full rounded-full border border-[var(--border-subtle)] bg-[var(--surface-elevated)] ps-10 pe-9 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--border-strong)] focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+              className="h-11 w-full rounded-full border border-[var(--border-subtle)] bg-[var(--surface-elevated)] ps-10 pe-11 text-base text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] [&::-webkit-search-cancel-button]:hidden"
             />
             {searchQuery.length > 0 ? (
               <button
                 type="button"
                 aria-label="Limpiar búsqueda"
                 onClick={() => onSearchChange("")}
-                className="absolute end-2 grid size-7 cursor-pointer place-items-center rounded-full text-[var(--ink-muted)] transition-colors hover:bg-[var(--surface-panel)] hover:text-[var(--ink-primary)]"
+                className="absolute end-0 grid size-11 cursor-pointer place-items-center rounded-full text-[var(--ink-muted)] transition-colors hover:bg-[var(--surface-panel)] hover:text-[var(--ink-primary)]"
               >
                 <X aria-hidden="true" className="size-3.5" />
               </button>
@@ -249,16 +91,30 @@ export function StoreHeader({
           </div>
         </form>
 
-        <div className="order-2 ms-auto flex items-center gap-2 lg:order-3 lg:ms-0">
+        <div className="ms-auto flex items-center gap-1 sm:gap-2 lg:ms-0">
+          <button
+            type="button"
+            aria-pressed={dealsOnly}
+            onClick={onToggleDeals}
+            className={`inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full px-3 text-sm font-bold ${
+              dealsOnly
+                ? "bg-[var(--cuadra-accent)] text-[var(--cuadra-accent-ink)]"
+                : "text-[var(--ink-secondary)] hover:bg-[var(--surface-elevated)]"
+            }`}
+          >
+            <Tag aria-hidden="true" className="size-4 shrink-0" />
+            <span>Ofertas</span>
+          </button>
+
           <div className="group relative">
             <button
               type="button"
               aria-describedby={accountTooltipId}
               onClick={openAccountDialog}
-              className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-transparent px-3 py-1.5 text-sm font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-subtle)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink-primary)]"
+              className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-transparent px-2 sm:px-3 text-sm font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-subtle)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink-primary)]"
             >
               <UserCircle2 aria-hidden="true" className="size-4 shrink-0" />
-              <span className="hidden sm:inline">Cuenta</span>
+              <span className="sr-only sm:not-sr-only">Cuenta</span>
             </button>
             <span
               id={accountTooltipId}
@@ -272,11 +128,11 @@ export function StoreHeader({
           <Link
             href="/tienda/carrito"
             aria-label={`Carrito de compras, ${cartCount} ${cartCount === 1 ? "producto" : "productos"}`}
-            className="relative inline-flex min-h-10 items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-3.5 py-1.5 text-sm font-medium text-[var(--ink-primary)] transition-colors hover:border-[var(--border-strong)]"
+            className="relative inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-3.5 py-1.5 text-sm font-medium text-[var(--ink-primary)] transition-colors hover:border-[var(--border-strong)]"
           >
             <ShoppingCart aria-hidden="true" className="size-4 shrink-0" />
             <span
-              className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 tabular-nums text-xs font-semibold tabular-nums ${
+              className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 tabular-nums text-xs font-bold ${
                 cartCount > 0
                   ? "bg-[var(--cuadra-accent)] text-[var(--cuadra-accent-ink)]"
                   : "bg-[var(--surface-panel)] text-[var(--ink-secondary)]"
@@ -292,7 +148,7 @@ export function StoreHeader({
         dialogRef={accountDialogRef}
         brand="storefront"
         tone="accent"
-        badge="Portal interno · Cuadra"
+        badge="Portal interno de Cuadra"
         icon={<Store className="size-5" />}
         title="¿Ir al panel de empleados?"
         description="Saldrás de la tienda virtual para ingresar al panel operativo de inventario y reposiciones."

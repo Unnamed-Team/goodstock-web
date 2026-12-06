@@ -77,18 +77,18 @@ export function ConfirmDialog({
     tone === "danger"
       ? "bg-[var(--signal-critical)]/12 text-[var(--signal-critical)] ring-1 ring-[var(--signal-critical)]/25"
       : isStorefront
-        ? "bg-[var(--cuadra-accent-soft)] text-[var(--cuadra-accent)] ring-1 ring-[var(--cuadra-accent)]/25"
+        ? "bg-[var(--cuadra-accent-soft)] text-[var(--cuadra-accent-text)] ring-1 ring-[var(--cuadra-accent)]/25"
         : tone === "accent"
-          ? "bg-[var(--action-soft)] text-[var(--state-ok)] ring-1 ring-[var(--action)]/25"
+          ? "bg-[var(--action-soft)] text-[var(--action-text)] ring-1 ring-[var(--action)]/25"
           : "bg-[var(--surface-elevated)] text-[var(--ink-primary)] ring-1 ring-[var(--border-subtle)]";
 
   const badgeClass =
     tone === "danger"
       ? "bg-[var(--signal-critical)]/12 text-[var(--signal-critical)]"
       : isStorefront
-        ? "bg-[var(--cuadra-accent-soft)] text-[var(--cuadra-accent)]"
+        ? "bg-[var(--cuadra-accent-soft)] text-[var(--cuadra-accent-text)]"
         : tone === "accent"
-          ? "bg-[var(--action-soft)] text-[var(--state-ok)]"
+          ? "bg-[var(--action-soft)] text-[var(--action-text)]"
           : "bg-[var(--surface-elevated)] text-[var(--ink-secondary)]";
 
   const radiusButtonClass = isStorefront ? "rounded-full" : "rounded-lg";
@@ -131,17 +131,17 @@ export function ConfirmDialog({
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
             {badge !== undefined ? (
               <span
-                className={`inline-flex w-fit items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold tracking-wide ${badgeClass}`}
+                className={`inline-flex w-fit items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${badgeClass}`}
               >
                 {badge}
               </span>
             ) : null}
-            <h1
+            <h2
               id={titleId}
               className="font-display text-lg font-bold leading-snug text-[var(--ink-primary)]"
             >
               {title}
-            </h1>
+            </h2>
             <p
               id={descriptionId}
               className="text-sm leading-relaxed text-[var(--ink-secondary)]"
@@ -154,7 +154,7 @@ export function ConfirmDialog({
             type="submit"
             value="cancel"
             aria-label="Cerrar ventana"
-            className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-full text-[var(--ink-muted)] transition-colors hover:bg-[var(--surface-elevated)] hover:text-[var(--ink-primary)]"
+            className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-[var(--ink-muted)] transition-colors hover:bg-[var(--surface-elevated)] hover:text-[var(--ink-primary)]"
           >
             <X aria-hidden="true" className="size-4" />
           </button>
@@ -165,14 +165,14 @@ export function ConfirmDialog({
             type="submit"
             value="cancel"
             autoFocus
-            className={`inline-flex min-h-10 cursor-pointer items-center justify-center border border-[var(--border-strong)] bg-[var(--surface-panel)] px-4 text-sm font-medium text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-elevated)] ${radiusButtonClass}`}
+            className={`inline-flex min-h-11 cursor-pointer items-center justify-center border border-[var(--border-strong)] bg-[var(--surface-panel)] px-4 text-sm font-medium text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-elevated)] ${radiusButtonClass}`}
           >
             {cancelLabel}
           </button>
           <button
             type="submit"
             value="confirm"
-            className={`inline-flex min-h-10 cursor-pointer items-center justify-center px-5 text-sm font-semibold transition-colors ${radiusButtonClass} ${confirmButtonClass}`}
+            className={`inline-flex min-h-11 cursor-pointer items-center justify-center px-5 text-sm font-semibold transition-colors ${radiusButtonClass} ${confirmButtonClass}`}
           >
             {confirmLabel}
           </button>

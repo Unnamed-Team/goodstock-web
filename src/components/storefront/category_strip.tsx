@@ -36,41 +36,8 @@ export function CategoryStrip({
   };
 
   return (
-    <section aria-label="Categorías del catálogo" className="space-y-5">
-      <div className="flex items-center gap-2 overflow-x-auto pb-1">
-        <button
-          type="button"
-          aria-pressed={selectedCategory === null}
-          onClick={() => onSelectCategory(null)}
-          className={`shrink-0 cursor-pointer rounded-full border px-4 py-1.5 text-sm font-medium transition-colors ${
-            selectedCategory === null
-              ? "border-[var(--cuadra-accent)] bg-[var(--cuadra-accent)] text-[var(--cuadra-accent-ink)]"
-              : "border-[var(--border-subtle)] bg-[var(--surface-panel)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
-          }`}
-        >
-          Todo
-        </button>
-        {categories.map((category) => {
-          const isActive = selectedCategory === category;
-          return (
-            <button
-              key={category}
-              type="button"
-              aria-pressed={isActive}
-              onClick={() => onSelectCategory(category)}
-              className={`shrink-0 cursor-pointer rounded-full border px-4 py-1.5 text-sm font-medium transition-colors ${
-                isActive
-                  ? "border-[var(--cuadra-accent)] bg-[var(--cuadra-accent)] text-[var(--cuadra-accent-ink)]"
-                  : "border-[var(--border-subtle)] bg-[var(--surface-panel)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
-              }`}
-            >
-              {category}
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="flex items-start gap-4 overflow-x-auto px-1 py-1 sm:gap-6">
+    <section aria-label="Categorías del catálogo">
+      <div className="flex items-start gap-3 overflow-x-auto px-1 py-2 sm:gap-6">
         <button
           type="button"
           aria-pressed={selectedCategory === null}
@@ -84,10 +51,10 @@ export function CategoryStrip({
                 : "border border-[var(--border-subtle)]"
             }`}
           >
-            <LayoutGrid aria-hidden="true" className="size-7 text-zinc-900" />
+            <LayoutGrid aria-hidden="true" className="size-7 text-[#231712]" />
           </span>
           <span
-            className={`text-xs font-medium ${
+            className={`text-sm ${
               selectedCategory === null
                 ? "font-semibold text-[var(--ink-primary)]"
                 : "text-[var(--ink-secondary)] group-hover:text-[var(--ink-primary)]"
@@ -119,7 +86,7 @@ export function CategoryStrip({
                 }`}
               >
                 {showFallback ? (
-                  <ShoppingBag aria-hidden="true" className="size-7 text-zinc-700" />
+                  <ShoppingBag aria-hidden="true" className="size-7 text-[#5a4840]" />
                 ) : (
                   <img
                     src={imageUrl}
@@ -133,7 +100,7 @@ export function CategoryStrip({
                 )}
               </span>
               <span
-                className={`text-xs font-medium ${
+                className={`text-sm ${
                   isActive
                     ? "font-semibold text-[var(--ink-primary)]"
                     : "text-[var(--ink-secondary)] group-hover:text-[var(--ink-primary)]"

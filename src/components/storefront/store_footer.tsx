@@ -8,25 +8,25 @@ export function StoreFooter(): ReactElement {
       <div className="mx-auto max-w-[90rem] px-4 py-10 sm:px-6">
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-3">
           <div className="space-y-2.5">
-            <h2 className="font-display text-sm font-semibold text-[var(--ink-primary)]">
+            <h2 className="font-display text-base font-extrabold">
               Sucursales
             </h2>
             <ul className="space-y-1.5 text-sm text-[var(--ink-secondary)]">
-              <li>Cuadra · Sucursal Centro</li>
+              <li>Sucursal Centro</li>
               <li>Lunes a domingo, 08:00 a 22:00 hrs</li>
               <li>Retiro en tienda en minutos</li>
             </ul>
           </div>
 
           <div className="space-y-2.5">
-            <h2 className="font-display text-sm font-semibold text-[var(--ink-primary)]">
+            <h2 className="font-display text-base font-extrabold">
               Ayuda
             </h2>
             <ul className="space-y-1.5 text-sm text-[var(--ink-secondary)]">
               <li>
                 <Link
                   href="/tienda/carrito"
-                  className="transition-colors hover:text-[var(--ink-primary)]"
+                  className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-[var(--ink-primary)]"
                 >
                   Revisar mi carrito
                 </Link>
@@ -37,14 +37,14 @@ export function StoreFooter(): ReactElement {
           </div>
 
           <div className="space-y-2.5">
-            <h2 className="font-display text-sm font-semibold text-[var(--ink-primary)]">
+            <h2 className="font-display text-base font-extrabold">
               Cuadra
             </h2>
             <ul className="space-y-1.5 text-sm text-[var(--ink-secondary)]">
               <li>
                 <Link
                   href="/tienda"
-                  className="transition-colors hover:text-[var(--ink-primary)]"
+                  className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-[var(--ink-primary)]"
                 >
                   Catálogo de tienda
                 </Link>
@@ -52,7 +52,7 @@ export function StoreFooter(): ReactElement {
               <li>
                 <Link
                   href="/panel/reposiciones"
-                  className="transition-colors hover:text-[var(--ink-primary)]"
+                  className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-[var(--ink-primary)]"
                 >
                   Panel operativo
                 </Link>

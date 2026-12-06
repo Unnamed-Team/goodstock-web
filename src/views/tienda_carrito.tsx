@@ -28,12 +28,10 @@ export function TiendaCarritoPage(): ReactElement {
 
   const storeName = useGoodStockStore((state) => state.storeName);
   const scenarioId = useGoodStockStore((state) => state.scenarioId);
-  const products = useGoodStockStore((state) => state.products);
   const productsBySku = useGoodStockStore((state) => state.productsBySku);
   const inventoryBySku = useGoodStockStore((state) => state.inventoryBySku);
 
   const items = useStorefrontStore((state) => state.items);
-  const selectedCategory = useStorefrontStore((state) => state.selectedCategory);
   const searchQuery = useStorefrontStore((state) => state.searchQuery);
   const dealsOnly = useStorefrontStore((state) => state.dealsOnly);
   const checkoutPhase = useStorefrontStore((state) => state.checkoutPhase);
@@ -55,18 +53,6 @@ export function TiendaCarritoPage(): ReactElement {
   const submitOrder = useStorefrontStore((state) => state.submitOrder);
   const acceptSubstitute = useStorefrontStore((state) => state.acceptSubstitute);
   const resetOrderFeedback = useStorefrontStore((state) => state.resetOrderFeedback);
-
-  const categories = useMemo((): string[] => {
-    const seen = new Set<string>();
-    const ordered: string[] = [];
-    for (const product of products) {
-      if (!seen.has(product.category)) {
-        seen.add(product.category);
-        ordered.push(product.category);
-      }
-    }
-    return ordered;
-  }, [products]);
 
   const cartCount = useMemo(
     () => items.reduce((sum, line) => sum + line.quantity, 0),
@@ -92,16 +78,9 @@ export function TiendaCarritoPage(): ReactElement {
     <div className="flex min-h-dvh flex-col bg-[var(--surface-canvas)] text-[var(--ink-primary)]">
       <StoreHeader
         storeName={storeName}
-        categories={categories}
-        selectedCategory={selectedCategory}
         dealsOnly={dealsOnly}
         searchQuery={searchQuery}
         cartCount={cartCount}
-        onSelectCategory={(cat) => {
-          setDealsOnly(false);
-          setSelectedCategory(cat);
-          router.push(APP_ROUTES.tienda);
-        }}
         onToggleDeals={() => {
           setSelectedCategory(null);
           setDealsOnly(true);
@@ -124,18 +103,17 @@ export function TiendaCarritoPage(): ReactElement {
       <main className="mx-auto flex w-full max-w-[78rem] flex-1 flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
+            <h1 className="text-3xl font-extrabold sm:text-4xl">
               Carrito
             </h1>
             <p className="tabular-nums text-sm tabular-nums text-[var(--ink-secondary)]">
-              {formatClp(subtotalClp)} total estimado · {cartCount}{" "}
-              {cartCount === 1 ? "producto" : "productos"}
+              {cartCount} {cartCount === 1 ? "producto" : "productos"}, {formatClp(subtotalClp)} en total
             </p>
           </div>
 
           <Link
             href={APP_ROUTES.tienda}
-            className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-panel)] px-4 text-xs font-semibold text-[var(--ink-primary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-elevated)]"
+            className="btn-cuadra-outline"
           >
             <ArrowLeft aria-hidden="true" className="size-3.5" />
             <span>Seguir comprando</span>
@@ -155,14 +133,14 @@ export function TiendaCarritoPage(): ReactElement {
                     Pedido confirmado
                   </h2>
                   <p className="tabular-nums text-xs text-[var(--ink-secondary)]">
-                    Orden #{confirmedOrderId ?? "confirmada"} · Despacho a domicilio
+                    Orden #{confirmedOrderId ?? "confirmada"}, con despacho a domicilio
                   </p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={resetOrderFeedback}
-                className="cursor-pointer rounded-full border border-[var(--border-subtle)] px-3 py-1.5 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                className="btn-cuadra-outline"
               >
                 Cerrar comprobante
               </button>
@@ -179,7 +157,7 @@ export function TiendaCarritoPage(): ReactElement {
                       {line.quantity} × {line.name}
                     </span>
                     {line.isSubstitute ? (
-                      <span className="rounded-full bg-[var(--cuadra-accent-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--cuadra-accent)]">
+                      <span className="rounded-full bg-[var(--cuadra-accent-soft)] px-2 py-0.5 text-xs font-semibold text-[var(--cuadra-accent-text)]">
                         Reemplazo
                       </span>
                     ) : null}
@@ -191,15 +169,15 @@ export function TiendaCarritoPage(): ReactElement {
               ))}
             </ul>
 
-            <div className="flex items-center justify-between pt-1">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
               <Link
                 href={APP_ROUTES.tienda}
                 onClick={resetOrderFeedback}
-                className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--cuadra-accent)] px-6 text-sm font-semibold text-[var(--cuadra-accent-ink)] hover:bg-[var(--cuadra-accent-hover)]"
+                className="btn-cuadra"
               >
                 Volver a la tienda
               </Link>
-              <p className="tabular-nums text-base font-bold tabular-nums">
+              <p className="text-base font-bold tabular-nums">
                 Total pagado: {formatClp(confirmedTotalClp)}
               </p>
             </div>
@@ -221,7 +199,7 @@ export function TiendaCarritoPage(): ReactElement {
                   Ya reservados en orden #{confirmedOrderId ?? "parcial"}
                 </h2>
               </div>
-              <span className="tabular-nums text-xs font-bold tabular-nums text-[var(--ink-primary)]">
+              <span className="text-xs font-bold tabular-nums text-[var(--ink-primary)]">
                 {formatClp(confirmedTotalClp)} confirmados
               </span>
             </div>
@@ -236,7 +214,7 @@ export function TiendaCarritoPage(): ReactElement {
                       {line.quantity} × {line.name}
                     </span>
                     {line.isSubstitute ? (
-                      <span className="rounded-full bg-[var(--cuadra-accent-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--cuadra-accent)]">
+                      <span className="rounded-full bg-[var(--cuadra-accent-soft)] px-2 py-0.5 text-xs font-semibold text-[var(--cuadra-accent-text)]">
                         Reemplazo
                       </span>
                     ) : null}
@@ -259,9 +237,9 @@ export function TiendaCarritoPage(): ReactElement {
             <p className="flex-1 font-medium">{checkoutError}</p>
             <button
               type="button"
-              aria-label="Cerrar alerta"
+              aria-label="Cerrar aviso"
               onClick={resetOrderFeedback}
-              className="cursor-pointer rounded p-1 hover:bg-[var(--surface-elevated)]"
+              className="step-button -my-2 hover:bg-[var(--surface-elevated)]"
             >
               <X aria-hidden="true" className="size-4" />
             </button>
@@ -278,12 +256,12 @@ export function TiendaCarritoPage(): ReactElement {
                 Tu carrito está vacío
               </h2>
               <p className="text-sm text-[var(--ink-secondary)]">
-                Explora nuestros comestibles con stock disponible en tiempo real.
+                Agrega productos desde la tienda y aparecerán aquí.
               </p>
             </div>
             <Link
               href={APP_ROUTES.tienda}
-              className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--cuadra-accent)] px-6 text-sm font-semibold text-[var(--cuadra-accent-ink)] hover:bg-[var(--cuadra-accent-hover)]"
+              className="btn-cuadra"
             >
               Explorar productos
             </Link>
@@ -296,9 +274,9 @@ export function TiendaCarritoPage(): ReactElement {
             >
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-3">
                 <div className="flex items-center gap-2">
-                  <Truck aria-hidden="true" className="size-4 text-[var(--cuadra-accent)]" />
+                  <Truck aria-hidden="true" className="size-4 text-[var(--cuadra-accent-text)]" />
                   <h2 className="text-sm font-semibold text-[var(--ink-primary)]">
-                    Despacho a domicilio · Hoy
+                    Despacho a domicilio hoy
                   </h2>
                 </div>
 
@@ -306,7 +284,7 @@ export function TiendaCarritoPage(): ReactElement {
                   type="button"
                   disabled={isBusy}
                   onClick={clearCart}
-                  className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--signal-critical)] disabled:opacity-50"
+                  className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-sm font-bold text-[var(--ink-secondary)] hover:text-[var(--signal-critical)] disabled:opacity-50"
                 >
                   <Trash2 aria-hidden="true" className="size-3.5" />
                   <span>Vaciar carrito</span>
@@ -333,12 +311,12 @@ export function TiendaCarritoPage(): ReactElement {
                     >
                       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                         <div className="flex min-w-0 flex-1 gap-4">
-                          <div className="size-24 shrink-0 overflow-hidden rounded-xl">
+                          <div className="size-20 shrink-0 sm:size-24 overflow-hidden rounded-xl">
                             <ProductImageBox imageUrl={product.image_url} alt={product.name} />
                           </div>
 
                           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                            <p className="text-[11px] font-medium uppercase tracking-wide text-[var(--ink-muted)]">
+                            <p className="text-xs font-medium text-[var(--ink-muted)]">
                               {product.brand}
                             </p>
                             <p className="text-sm font-semibold leading-snug text-[var(--ink-primary)]">
@@ -357,15 +335,15 @@ export function TiendaCarritoPage(): ReactElement {
                                   : exceedsStock
                                     ? `Cantidad supera el stock disponible (${available} ${available === 1 ? "unidad" : "unidades"})`
                                     : available <= 5
-                                      ? "Pocas unidades · Despacho hoy"
-                                      : "Disponible · Despacho hoy"}
+                                      ? "Pocas unidades, despacho hoy"
+                                      : "Disponible para despacho hoy"}
                               </p>
                               {exceedsStock ? (
                                 <button
                                   type="button"
                                   disabled={isBusy}
                                   onClick={() => setQuantity(product.sku_id, available)}
-                                  className="cursor-pointer rounded-full border border-[var(--border-strong)] bg-[var(--surface-canvas)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-elevated)] disabled:opacity-50"
+                                  className="min-h-11 cursor-pointer rounded-full border border-[var(--border-strong)] bg-[var(--surface-canvas)] px-4 text-sm font-bold text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-elevated)] disabled:opacity-50"
                                 >
                                   Ajustar a {available}
                                 </button>
@@ -373,17 +351,17 @@ export function TiendaCarritoPage(): ReactElement {
                             </div>
 
                             <div className="mt-1 flex items-center gap-2">
-                              <div className="inline-flex h-9 items-center rounded-full border border-[var(--border-strong)] bg-[var(--surface-canvas)] px-1">
+                              <div className="inline-flex min-h-11 items-center rounded-full border border-[var(--border-strong)] bg-[var(--surface-canvas)] px-1">
                                 <button
                                   type="button"
                                   aria-label={`Disminuir cantidad de ${product.name}`}
                                   disabled={isBusy}
                                   onClick={() => setQuantity(product.sku_id, quantity - 1)}
-                                  className="grid size-7 cursor-pointer place-items-center rounded-full text-[var(--ink-primary)] hover:bg-[var(--surface-elevated)] disabled:opacity-40"
+                                  className="grid size-11 cursor-pointer place-items-center rounded-full text-[var(--ink-primary)] hover:bg-[var(--surface-elevated)] disabled:opacity-40"
                                 >
                                   <Minus aria-hidden="true" className="size-3.5" />
                                 </button>
-                                <span className="min-w-8 text-center tabular-nums text-xs font-bold tabular-nums">
+                                <span className="min-w-8 text-center text-xs font-bold tabular-nums">
                                   {quantity}
                                 </span>
                                 <button
@@ -391,7 +369,7 @@ export function TiendaCarritoPage(): ReactElement {
                                   aria-label={`Aumentar cantidad de ${product.name}`}
                                   disabled={isBusy || quantity >= available}
                                   onClick={() => setQuantity(product.sku_id, quantity + 1)}
-                                  className="grid size-7 cursor-pointer place-items-center rounded-full text-[var(--ink-primary)] hover:bg-[var(--surface-elevated)] disabled:opacity-40"
+                                  className="grid size-11 cursor-pointer place-items-center rounded-full text-[var(--ink-primary)] hover:bg-[var(--surface-elevated)] disabled:opacity-40"
                                 >
                                   <Plus aria-hidden="true" className="size-3.5" />
                                 </button>
@@ -406,16 +384,16 @@ export function TiendaCarritoPage(): ReactElement {
                             aria-label={`Eliminar ${product.name}`}
                             disabled={isBusy}
                             onClick={() => removeItem(product.sku_id)}
-                            className="cursor-pointer rounded-md p-1 text-[var(--ink-muted)] hover:bg-[var(--surface-elevated)] hover:text-[var(--signal-critical)] disabled:opacity-40"
+                            className="step-button text-[var(--ink-muted)] hover:bg-[var(--surface-elevated)] hover:text-[var(--signal-critical)] disabled:opacity-40"
                           >
                             <X aria-hidden="true" className="size-4" />
                           </button>
-                          <div className="text-right tabular-nums tabular-nums">
+                          <div className="text-right tabular-nums">
                             <p className="text-base font-bold text-[var(--ink-primary)]">
                               {formatClp(product.price_clp * quantity)}
                             </p>
                             {quantity > 1 ? (
-                              <p className="text-[11px] text-[var(--ink-muted)]">
+                              <p className="text-xs text-[var(--ink-muted)]">
                                 {formatClp(product.price_clp)} c/u
                               </p>
                             ) : null}
@@ -431,15 +409,15 @@ export function TiendaCarritoPage(): ReactElement {
                                 imageUrl={substituteProduct?.image_url ?? ""}
                                 alt={rescueOffer.substitute_name}
                                 paddingClassName="p-1.5"
-                                iconClassName="size-6 text-zinc-400"
+                                iconClassName="size-6 text-[#6f5d54]"
                               />
                             </div>
                             <div className="min-w-0 flex-1 space-y-0.5">
                               <div className="flex flex-wrap items-center gap-2">
-                                <span className="text-[11px] font-bold uppercase tracking-wide text-[var(--cuadra-accent)]">
+                                <span className="text-xs font-bold text-[var(--cuadra-accent-text)]">
                                   Reemplazo disponible
                                 </span>
-                                <span className="rounded-full bg-[var(--cuadra-accent)] px-2 py-0.5 tabular-nums text-[10px] font-bold text-[var(--cuadra-accent-ink)]">
+                                <span className="rounded-full bg-[var(--cuadra-accent)] px-2 py-0.5 tabular-nums text-xs font-bold text-[var(--cuadra-accent-ink)]">
                                   -{rescueOffer.discount_pct}%
                                 </span>
                               </div>
@@ -454,19 +432,19 @@ export function TiendaCarritoPage(): ReactElement {
                                   {formatClp(rescueOffer.discounted_price_clp)} c/u
                                 </span>
                                 {rescueOffer.original_price_clp > rescueOffer.discounted_price_clp ? (
-                                  <span className="text-[11px] text-[var(--ink-muted)] line-through">
+                                  <span className="text-xs text-[var(--ink-muted)] line-through">
                                     {formatClp(rescueOffer.original_price_clp)}
                                   </span>
                                 ) : null}
                               </div>
                             </div>
                           </div>
-                          <div className="flex shrink-0 items-center gap-2">
+                          <div className="flex shrink-0 flex-wrap items-center gap-2">
                             <button
                               type="button"
                               disabled={isBusy}
                               onClick={() => void acceptSubstitute(product.sku_id, scenarioId)}
-                              className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--cuadra-accent)] px-4 text-xs font-semibold text-[var(--cuadra-accent-ink)] transition-colors hover:bg-[var(--cuadra-accent-hover)] disabled:opacity-50"
+                              className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--cuadra-accent)] px-4 text-xs font-semibold text-[var(--cuadra-accent-ink)] transition-colors hover:bg-[var(--cuadra-accent-hover)] disabled:opacity-50"
                             >
                               <RefreshCw aria-hidden="true" className="size-3.5" />
                               <span>
@@ -477,7 +455,7 @@ export function TiendaCarritoPage(): ReactElement {
                               type="button"
                               disabled={isBusy}
                               onClick={() => removeItem(product.sku_id)}
-                              className="inline-flex min-h-9 cursor-pointer items-center rounded-full border border-[var(--border-strong)] bg-[var(--surface-panel)] px-3 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] disabled:opacity-50"
+                              className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-[var(--border-strong)] bg-[var(--surface-panel)] px-3 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] disabled:opacity-50"
                             >
                               Quitar
                             </button>
@@ -495,10 +473,10 @@ export function TiendaCarritoPage(): ReactElement {
               className="flex flex-col gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-panel)] p-5 lg:sticky lg:top-24"
             >
               <div className="flex flex-col gap-1">
-                <p className="tabular-nums text-lg font-bold tabular-nums text-[var(--ink-primary)]">
+                <p className="text-lg font-bold tabular-nums text-[var(--ink-primary)]">
                   {formatClp(subtotalClp)}{" "}
-                  <span className="font-sans text-xs font-normal text-[var(--ink-secondary)]">
-                    · {cartCount} {cartCount === 1 ? "producto" : "productos"}
+                  <span className="text-sm font-normal text-[var(--ink-secondary)]">
+                    en {cartCount} {cartCount === 1 ? "producto" : "productos"}
                   </span>
                 </p>
               </div>
@@ -507,7 +485,7 @@ export function TiendaCarritoPage(): ReactElement {
                 type="button"
                 disabled={isBusy || items.length === 0}
                 onClick={() => void submitOrder(scenarioId)}
-                className="inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--cuadra-accent)] px-5 text-sm font-semibold text-[var(--cuadra-accent-ink)] transition-colors hover:bg-[var(--cuadra-accent-hover)] disabled:cursor-not-allowed disabled:opacity-50"
+                className="btn-cuadra min-h-13 w-full"
               >
                 <Lock aria-hidden="true" className="size-4" />
                 <span>{isSubmitting ? "Procesando pago…" : "Pagar ahora"}</span>
@@ -530,7 +508,7 @@ export function TiendaCarritoPage(): ReactElement {
                   </div>
                   <div className="mt-2 flex items-center justify-between border-t border-[var(--border-subtle)] pt-3 text-sm font-bold text-[var(--ink-primary)]">
                     <dt>Total estimado</dt>
-                    <dd className="tabular-nums tabular-nums">{formatClp(subtotalClp)}</dd>
+                    <dd className="tabular-nums">{formatClp(subtotalClp)}</dd>
                   </div>
                 </dl>
               </div>

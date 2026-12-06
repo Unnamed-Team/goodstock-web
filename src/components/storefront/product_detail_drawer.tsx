@@ -97,7 +97,7 @@ export function ProductDetailDrawer({
   const stockBadgeClass = isOutOfStock
     ? "border-[var(--signal-critical)]/40 bg-[var(--signal-critical)]/12 text-[var(--signal-critical)]"
     : isLowStock
-      ? "border-[var(--cuadra-accent)]/40 bg-[var(--cuadra-accent-soft)] text-[var(--cuadra-accent)]"
+      ? "border-[var(--cuadra-accent)]/40 bg-[var(--cuadra-accent-soft)] text-[var(--cuadra-accent-text)]"
       : "border-[var(--state-ok)]/40 bg-[var(--state-ok-soft)] text-[var(--state-ok)]";
 
   return (
@@ -137,7 +137,7 @@ export function ProductDetailDrawer({
           autoFocus
           aria-label="Cerrar vista rápida"
           onClick={onClose}
-          className="grid size-9 cursor-pointer place-items-center rounded-full border border-[var(--border-subtle)] text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink-primary)]"
+          className="grid size-11 cursor-pointer place-items-center rounded-full border border-[var(--border-subtle)] text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink-primary)]"
         >
           <X aria-hidden="true" className="size-4" />
         </button>
@@ -150,7 +150,7 @@ export function ProductDetailDrawer({
             alt={product.name}
             className="aspect-square w-full rounded-2xl"
             paddingClassName="p-6"
-            iconClassName="size-14 text-zinc-400"
+            iconClassName="size-14 text-[#6f5d54]"
           />
 
           <div className="space-y-3">
@@ -163,20 +163,20 @@ export function ProductDetailDrawer({
               </span>
             </div>
 
-            <h1
+            <h2
               id={titleId}
               className="font-display text-2xl font-bold leading-tight tracking-tight text-[var(--ink-primary)]"
             >
               {product.name}
-            </h1>
+            </h2>
 
-            <p className="tabular-nums text-3xl font-bold tracking-tight tabular-nums text-[var(--ink-primary)]">
+            <p className="text-3xl font-bold tracking-tight tabular-nums text-[var(--ink-primary)]">
               {formatClp(product.price_clp)}
             </p>
 
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <span
-                className={`inline-flex items-center rounded-full border px-3 py-1 tabular-nums text-xs font-semibold tabular-nums ${stockBadgeClass}`}
+                className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold tabular-nums ${stockBadgeClass}`}
               >
                 {stockLabel}
               </span>
@@ -210,7 +210,7 @@ export function ProductDetailDrawer({
               <div
                 role="group"
                 aria-label="Seleccionar cantidad"
-                className="inline-flex h-10 items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-1.5"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-1.5"
               >
                 <button
                   type="button"
@@ -222,11 +222,11 @@ export function ProductDetailDrawer({
                       qty: Math.max(1, effectiveQty - 1),
                     })
                   }
-                  className="grid size-7 cursor-pointer place-items-center rounded-full text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-panel)] disabled:cursor-not-allowed disabled:opacity-40"
+                  className="grid size-11 cursor-pointer place-items-center rounded-full text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-panel)] disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <Minus aria-hidden="true" className="size-4" />
                 </button>
-                <span className="min-w-8 text-center tabular-nums text-sm font-semibold tabular-nums text-[var(--ink-primary)]">
+                <span className="min-w-8 text-center text-sm font-semibold tabular-nums text-[var(--ink-primary)]">
                   {isOutOfStock ? 0 : effectiveQty}
                 </span>
                 <button
@@ -239,7 +239,7 @@ export function ProductDetailDrawer({
                       qty: Math.min(availableOnline, effectiveQty + 1),
                     })
                   }
-                  className="grid size-7 cursor-pointer place-items-center rounded-full text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-panel)] disabled:cursor-not-allowed disabled:opacity-40"
+                  className="grid size-11 cursor-pointer place-items-center rounded-full text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-panel)] disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <Plus aria-hidden="true" className="size-4" />
                 </button>
@@ -258,7 +258,7 @@ export function ProductDetailDrawer({
             >
               {isOutOfStock
                 ? "Agotado"
-                : `Agregar al carrito · ${formatClp(product.price_clp * effectiveQty)}`}
+                : `Agregar al carrito por ${formatClp(product.price_clp * effectiveQty)}`}
             </button>
           </div>
         </div>

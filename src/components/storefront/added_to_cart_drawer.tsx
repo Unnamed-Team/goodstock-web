@@ -119,19 +119,19 @@ export function AddedToCartDrawer({
             aria-hidden="true"
             className="size-5 shrink-0 text-[var(--state-ok)]"
           />
-          <h1
+          <h2
             id={titleId}
             className="font-display text-lg font-bold tracking-tight text-[var(--ink-primary)]"
           >
             Agregado al carrito
-          </h1>
+          </h2>
         </div>
         <button
           type="button"
           autoFocus
           aria-label="Cerrar panel"
           onClick={onClose}
-          className="grid size-9 cursor-pointer place-items-center rounded-full border border-[var(--border-subtle)] text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink-primary)]"
+          className="grid size-11 cursor-pointer place-items-center rounded-full border border-[var(--border-subtle)] text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink-primary)]"
         >
           <X aria-hidden="true" className="size-4" />
         </button>
@@ -145,7 +145,7 @@ export function AddedToCartDrawer({
               alt={product.name}
               className="size-20 shrink-0"
               paddingClassName="p-2"
-              iconClassName="size-7 text-zinc-400"
+              iconClassName="size-7 text-[#6f5d54]"
             />
             <div className="min-w-0 flex-1 space-y-1.5">
               <p className="text-xs font-medium text-[var(--ink-secondary)]">
@@ -155,11 +155,11 @@ export function AddedToCartDrawer({
                 {product.name}
               </p>
               <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-                <p className="tabular-nums text-base font-bold tabular-nums text-[var(--ink-primary)]">
+                <p className="text-base font-bold tabular-nums text-[var(--ink-primary)]">
                   {formatClp(product.price_clp * Math.max(1, productQty))}
                 </p>
 
-                <div className="inline-flex h-8 items-center rounded-full border border-[var(--border-strong)] bg-[var(--surface-panel)] px-1">
+                <div className="inline-flex min-h-11 items-center rounded-full border border-[var(--border-strong)] bg-[var(--surface-panel)] px-1">
                   <button
                     type="button"
                     aria-label={`Disminuir cantidad de ${product.name}`}
@@ -170,11 +170,11 @@ export function AddedToCartDrawer({
                         onClose();
                       }
                     }}
-                    className="grid size-6 cursor-pointer place-items-center rounded-full text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-elevated)]"
+                    className="grid size-11 cursor-pointer place-items-center rounded-full text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-elevated)]"
                   >
                     <Minus aria-hidden="true" className="size-3.5" />
                   </button>
-                  <span className="min-w-7 text-center tabular-nums text-xs font-bold tabular-nums">
+                  <span className="min-w-7 text-center text-xs font-bold tabular-nums">
                     {productQty}
                   </span>
                   <button
@@ -182,7 +182,7 @@ export function AddedToCartDrawer({
                     aria-label={`Aumentar cantidad de ${product.name}`}
                     disabled={productQty >= productAvailable}
                     onClick={() => onChangeQty(product.sku_id, productQty + 1)}
-                    className="grid size-6 cursor-pointer place-items-center rounded-full text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-elevated)] disabled:cursor-not-allowed disabled:opacity-40"
+                    className="grid size-11 cursor-pointer place-items-center rounded-full text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-elevated)] disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <Plus aria-hidden="true" className="size-3.5" />
                   </button>
@@ -196,7 +196,7 @@ export function AddedToCartDrawer({
               <span className="text-[var(--ink-secondary)]">
                 Subtotal ({cartCount} {cartCount === 1 ? "producto" : "productos"})
               </span>
-              <span className="tabular-nums text-base font-bold tabular-nums text-[var(--ink-primary)]">
+              <span className="text-base font-bold tabular-nums text-[var(--ink-primary)]">
                 {formatClp(subtotalClp)}
               </span>
             </div>
@@ -231,7 +231,7 @@ export function AddedToCartDrawer({
               <h2 className="font-display text-sm font-semibold text-[var(--ink-primary)]">
                 Frecuentemente llevados juntos
               </h2>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2">
                 {companions.map((companion) => {
                   const available =
                     inventoryBySku[companion.sku_id]?.available_online ??
@@ -253,10 +253,10 @@ export function AddedToCartDrawer({
                           alt={companion.name}
                           className="aspect-square w-full"
                           paddingClassName="p-2.5"
-                          iconClassName="size-6 text-zinc-400"
+                          iconClassName="size-6 text-[#6f5d54]"
                         />
                         <div className="space-y-0.5">
-                          <p className="tabular-nums text-sm font-bold tabular-nums text-[var(--ink-primary)]">
+                          <p className="text-sm font-bold tabular-nums text-[var(--ink-primary)]">
                             {formatClp(companion.price_clp)}
                           </p>
                           <p className="line-clamp-2 text-xs font-medium leading-snug text-[var(--ink-primary)]">
@@ -268,29 +268,29 @@ export function AddedToCartDrawer({
                         <button
                           type="button"
                           disabled
-                          className="inline-flex h-8 w-full cursor-not-allowed items-center justify-center rounded-full bg-[var(--surface-elevated)] px-3 text-xs font-semibold text-[var(--ink-muted)]"
+                          className="inline-flex min-h-11 w-full cursor-not-allowed items-center justify-center rounded-full bg-[var(--surface-elevated)] px-3 text-xs font-semibold text-[var(--ink-muted)]"
                         >
                           Agotado
                         </button>
                       ) : companionQty > 0 ? (
-                        <div className="inline-flex h-8 w-full items-center justify-between rounded-full border border-[var(--cuadra-accent)] bg-[var(--cuadra-accent-soft)] px-1">
+                        <div className="inline-flex min-h-11 w-full items-center justify-between rounded-full border border-[var(--cuadra-accent)] bg-[var(--cuadra-accent-soft)] px-1">
                           <button
                             type="button"
                             aria-label={`Disminuir ${companion.name}`}
                             onClick={() => onChangeQty(companion.sku_id, companionQty - 1)}
-                            className="grid size-6 cursor-pointer place-items-center rounded-full text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-panel)]"
+                            className="grid size-11 cursor-pointer place-items-center rounded-full text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-panel)]"
                           >
                             <Minus aria-hidden="true" className="size-3.5" />
                           </button>
-                          <span className="tabular-nums text-xs font-bold tabular-nums text-[var(--ink-primary)]">
-                            {companionQty} en carrito
+                          <span className="text-xs font-bold tabular-nums text-[var(--ink-primary)]">
+                            {companionQty}
                           </span>
                           <button
                             type="button"
                             aria-label={`Agregar otra unidad de ${companion.name}`}
                             disabled={companionQty >= available}
                             onClick={() => onChangeQty(companion.sku_id, companionQty + 1)}
-                            className="grid size-6 cursor-pointer place-items-center rounded-full text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-panel)] disabled:cursor-not-allowed disabled:opacity-40"
+                            className="grid size-11 cursor-pointer place-items-center rounded-full text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-panel)] disabled:cursor-not-allowed disabled:opacity-40"
                           >
                             <Plus aria-hidden="true" className="size-3.5" />
                           </button>
@@ -299,7 +299,7 @@ export function AddedToCartDrawer({
                         <button
                           type="button"
                           onClick={() => onAddCompanion(companion)}
-                          className="inline-flex h-8 w-full cursor-pointer items-center justify-center gap-1 rounded-full bg-[var(--cuadra-accent)] px-3 text-xs font-semibold text-[var(--cuadra-accent-ink)] transition-colors hover:bg-[var(--cuadra-accent-hover)]"
+                          className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-1 rounded-full bg-[var(--cuadra-accent)] px-3 text-xs font-semibold text-[var(--cuadra-accent-ink)] transition-colors hover:bg-[var(--cuadra-accent-hover)]"
                         >
                           <Plus aria-hidden="true" className="size-3.5" />
                           <span>Agregar</span>

@@ -50,9 +50,10 @@
   --scrollbar-thumb: var(--border-strong);
 
   --cuadra-accent: #ff4d00;
-  --cuadra-accent-hover: #e04400;
-  --cuadra-accent-ink: #ffffff;
-  --cuadra-accent-soft: light-dark(rgb(255 77 0 / 0.1), rgb(255 77 0 / 0.18));
+  --cuadra-accent-hover: #ff6b29;
+  --cuadra-accent-ink: #1f0d02;
+  --cuadra-accent-text: light-dark(#b33600, #ff8a55);
+  --cuadra-accent-soft: light-dark(#ffe8dc, #47210f);
 }
 
 :root[data-theme="light"] {
@@ -61,4 +62,17 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
+}
+
+.cuadra {
+  --surface-canvas: light-dark(#ffffff, #17100d);
+  --surface-panel: light-dark(#ffffff, #221915);
+  --surface-elevated: light-dark(#f7f4f2, #30241e);
+  --surface-sunken: light-dark(#eee8e5, #100a08);
+  --border-subtle: light-dark(#e8e0dc, #3d2e26);
+  --border-strong: light-dark(#9a8a82, #7a655a);
+  --ink-primary: light-dark(#231712, #fbf5f2);
+  --ink-secondary: light-dark(#5a4840, #d3c2ba);
+  --ink-muted: light-dark(#6f5d54, #b09d94);
+  --action-text: var(--cuadra-accent-text);
 }
