@@ -117,7 +117,7 @@ export function AddedToCartDrawer({
         <div className="flex items-center gap-2">
           <CheckCircle2
             aria-hidden="true"
-            className="size-5 shrink-0 text-[var(--brand-green)]"
+            className="size-5 shrink-0 text-[var(--state-ok)]"
           />
           <h1
             id={titleId}
@@ -155,7 +155,7 @@ export function AddedToCartDrawer({
                 {product.name}
               </p>
               <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-                <p className="font-mono text-base font-bold tabular-nums text-[var(--ink-primary)]">
+                <p className="tabular-nums text-base font-bold tabular-nums text-[var(--ink-primary)]">
                   {formatClp(product.price_clp * Math.max(1, productQty))}
                 </p>
 
@@ -174,7 +174,7 @@ export function AddedToCartDrawer({
                   >
                     <Minus aria-hidden="true" className="size-3.5" />
                   </button>
-                  <span className="min-w-7 text-center font-mono text-xs font-bold tabular-nums">
+                  <span className="min-w-7 text-center tabular-nums text-xs font-bold tabular-nums">
                     {productQty}
                   </span>
                   <button
@@ -196,7 +196,7 @@ export function AddedToCartDrawer({
               <span className="text-[var(--ink-secondary)]">
                 Subtotal ({cartCount} {cartCount === 1 ? "producto" : "productos"})
               </span>
-              <span className="font-mono text-base font-bold tabular-nums text-[var(--ink-primary)]">
+              <span className="tabular-nums text-base font-bold tabular-nums text-[var(--ink-primary)]">
                 {formatClp(subtotalClp)}
               </span>
             </div>
@@ -256,7 +256,7 @@ export function AddedToCartDrawer({
                           iconClassName="size-6 text-zinc-400"
                         />
                         <div className="space-y-0.5">
-                          <p className="font-mono text-sm font-bold tabular-nums text-[var(--ink-primary)]">
+                          <p className="tabular-nums text-sm font-bold tabular-nums text-[var(--ink-primary)]">
                             {formatClp(companion.price_clp)}
                           </p>
                           <p className="line-clamp-2 text-xs font-medium leading-snug text-[var(--ink-primary)]">
@@ -282,7 +282,7 @@ export function AddedToCartDrawer({
                           >
                             <Minus aria-hidden="true" className="size-3.5" />
                           </button>
-                          <span className="font-mono text-xs font-bold tabular-nums text-[var(--ink-primary)]">
+                          <span className="tabular-nums text-xs font-bold tabular-nums text-[var(--ink-primary)]">
                             {companionQty} en carrito
                           </span>
                           <button

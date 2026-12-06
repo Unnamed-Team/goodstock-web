@@ -78,7 +78,7 @@ function SessionEditorForm({ session, isBusy, onSave }: SessionFormProps): React
               onClick={() => setRole(option.id)}
               className={`cursor-pointer rounded-lg border p-3 text-left transition-colors ${
                 role === option.id
-                  ? "border-[var(--brand-green-border)] bg-[var(--brand-green)]/12"
+                  ? "border-[var(--action)] bg-[var(--action-soft)]"
                   : "border-[var(--border-subtle)] bg-[var(--surface-canvas)]"
               }`}
             >
@@ -100,7 +100,7 @@ function SessionEditorForm({ session, isBusy, onSave }: SessionFormProps): React
           type="checkbox"
           checked={active}
           onChange={(event) => setActive(event.target.checked)}
-          className="size-4 accent-[var(--brand-green)]"
+          className="size-4 accent-[var(--action)]"
         />
       </label>
 
@@ -108,7 +108,7 @@ function SessionEditorForm({ session, isBusy, onSave }: SessionFormProps): React
         <button
           type="submit"
           disabled={isBusy}
-          className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-[var(--brand-green-border)] bg-[var(--brand-green)] px-4 text-xs font-semibold text-[var(--brand-green-ink)] transition-opacity hover:opacity-90 disabled:opacity-50"
+          className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-[var(--action)] bg-[var(--action)] px-4 text-xs font-semibold text-[var(--action-ink)] transition-opacity hover:opacity-90 disabled:opacity-50"
         >
           <Save className="size-3.5" />
           <span>Actualizar sesión</span>
@@ -136,12 +136,12 @@ export function SesionPage(): ReactElement {
 
       <section className="flex flex-col gap-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-panel)] p-4">
         <div className="flex items-center gap-2.5 border-b border-[var(--border-subtle)] pb-3">
-          <UserCheck className="size-5 text-[var(--brand-green-text)]" />
+          <UserCheck className="size-5 text-[var(--state-ok)]" />
           <div className="text-xs">
             <div className="font-semibold text-[var(--ink-primary)]">
               {operatorSession?.operator_name ?? "Operador Turno"}
             </div>
-            <div className="font-mono text-[11px] text-[var(--ink-muted)]">
+            <div className="tabular-nums text-[11px] text-[var(--ink-muted)]">
               {operatorSession?.active ? "Turno activo" : "En pausa"} ·{" "}
               {operatorSession?.role === "RESTOCKER" ? "Reponedor" : "Supervisor"}
             </div>

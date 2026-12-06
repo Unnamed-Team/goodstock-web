@@ -44,7 +44,7 @@ export function SpatialTabs({
             {isSelected ? (
               <span
                 aria-hidden="true"
-                className="absolute inset-x-0 bottom-0 border-b-[3px] border-[var(--brand-green)]"
+                className="absolute inset-x-0 bottom-0 border-b-[3px] border-[var(--action)]"
               />
             ) : null}
           </button>

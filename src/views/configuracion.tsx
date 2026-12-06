@@ -66,7 +66,7 @@ function StoreSettingsForm({ settings, isBusy, onSave }: SettingsFormProps): Rea
             max={3600}
             value={windowSeconds}
             onChange={(event) => setWindowSeconds(event.target.value)}
-            className="h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-canvas)] px-3 font-mono text-xs text-[var(--ink-primary)]"
+            className="h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-canvas)] px-3 tabular-nums text-xs text-[var(--ink-primary)]"
           />
         </label>
 
@@ -81,7 +81,7 @@ function StoreSettingsForm({ settings, isBusy, onSave }: SettingsFormProps): Rea
             max={0.99}
             value={confidenceThreshold}
             onChange={(event) => setConfidenceThreshold(event.target.value)}
-            className="h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-canvas)] px-3 font-mono text-xs text-[var(--ink-primary)]"
+            className="h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-canvas)] px-3 tabular-nums text-xs text-[var(--ink-primary)]"
           />
         </label>
       </div>
@@ -90,7 +90,7 @@ function StoreSettingsForm({ settings, isBusy, onSave }: SettingsFormProps): Rea
         <button
           type="submit"
           disabled={isBusy}
-          className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-[var(--brand-green-border)] bg-[var(--brand-green)] px-4 text-xs font-semibold text-[var(--brand-green-ink)] transition-opacity hover:opacity-90 disabled:opacity-50"
+          className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-[var(--action)] bg-[var(--action)] px-4 text-xs font-semibold text-[var(--action-ink)] transition-opacity hover:opacity-90 disabled:opacity-50"
         >
           <Save className="size-3.5" />
           <span>Guardar parámetros</span>
@@ -214,7 +214,7 @@ export function ConfiguracionPage(): ReactElement {
               onClick={() => handleScenarioSwitch("sim_lider")}
               className={`cursor-pointer rounded-lg border px-3 py-2.5 text-left font-medium transition-colors ${
                 scenarioId === "sim_lider"
-                  ? "border-[var(--brand-green-border)] bg-[var(--brand-green)]/12 text-[var(--ink-primary)]"
+                  ? "border-[var(--action)] bg-[var(--action-soft)] text-[var(--ink-primary)]"
                   : "border-[var(--border-subtle)] bg-[var(--surface-canvas)] text-[var(--ink-secondary)]"
               }`}
             >
@@ -229,7 +229,7 @@ export function ConfiguracionPage(): ReactElement {
                 onClick={() => handleScenarioSwitch("live_camera")}
                 className={`inline-flex w-full items-center gap-2 rounded-lg border px-3 py-2.5 text-left font-medium transition-colors ${
                   scenarioId === "live_camera"
-                    ? "cursor-pointer border-[var(--brand-green-border)] bg-[var(--brand-green)]/12 text-[var(--ink-primary)]"
+                    ? "cursor-pointer border-[var(--action)] bg-[var(--action-soft)] text-[var(--ink-primary)]"
                     : liveCameraBlocked
                       ? "cursor-default border-[var(--border-subtle)] bg-[var(--surface-canvas)] text-[var(--ink-muted)] opacity-50"
                       : "cursor-pointer border-[var(--border-subtle)] bg-[var(--surface-canvas)] text-[var(--ink-secondary)]"
@@ -254,7 +254,7 @@ export function ConfiguracionPage(): ReactElement {
         <section className="flex flex-col justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-panel)] p-4">
           <div className="flex items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-sm font-semibold text-[var(--ink-primary)]">
-              <Activity className="size-4 text-[var(--brand-green-text)]" />
+              <Activity className="size-4 text-[var(--state-ok)]" />
               Estado del servicio
             </h2>
             <button
@@ -266,10 +266,10 @@ export function ConfiguracionPage(): ReactElement {
             </button>
           </div>
 
-          <dl className="grid grid-cols-3 gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-3 font-mono text-xs tabular-nums">
+          <dl className="grid grid-cols-3 gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-3 tabular-nums text-xs tabular-nums">
             <div>
               <dt className="text-[11px] text-[var(--ink-muted)]">Estado</dt>
-              <dd className="font-semibold text-[var(--brand-green-text)]">
+              <dd className="font-semibold text-[var(--state-ok)]">
                 {apiHealth !== null
                   ? apiHealth.status === "ok"
                     ? "En línea"
@@ -335,7 +335,7 @@ export function ConfiguracionPage(): ReactElement {
                     role="status"
                     className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
                       automaticTrafficEnabled
-                        ? "bg-[var(--brand-green)]/15 text-[var(--brand-green-text)]"
+                        ? "bg-[var(--action-soft)] text-[var(--state-ok)]"
                         : "bg-[var(--surface-elevated)] text-[var(--ink-secondary)]"
                     }`}
                   >
@@ -353,7 +353,7 @@ export function ConfiguracionPage(): ReactElement {
                 className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border px-3 text-xs font-semibold disabled:opacity-50 ${
                   automaticTrafficEnabled
                     ? "border-[var(--border-subtle)] bg-[var(--surface-panel)] text-[var(--ink-primary)] hover:bg-[var(--surface-elevated)]"
-                    : "border-[var(--brand-green-border)] bg-[var(--brand-green)] text-[var(--brand-green-ink)] hover:brightness-95"
+                    : "border-[var(--action)] bg-[var(--action)] text-[var(--action-ink)] hover:brightness-95"
                 }`}
               >
                 {automaticTrafficEnabled ? (

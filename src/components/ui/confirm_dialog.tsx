@@ -79,7 +79,7 @@ export function ConfirmDialog({
       : isStorefront
         ? "bg-[var(--cuadra-accent-soft)] text-[var(--cuadra-accent)] ring-1 ring-[var(--cuadra-accent)]/25"
         : tone === "accent"
-          ? "bg-[var(--brand-green)]/12 text-[var(--brand-green-text)] ring-1 ring-[var(--brand-green-border)]/25"
+          ? "bg-[var(--action-soft)] text-[var(--state-ok)] ring-1 ring-[var(--action)]/25"
           : "bg-[var(--surface-elevated)] text-[var(--ink-primary)] ring-1 ring-[var(--border-subtle)]";
 
   const badgeClass =
@@ -88,7 +88,7 @@ export function ConfirmDialog({
       : isStorefront
         ? "bg-[var(--cuadra-accent-soft)] text-[var(--cuadra-accent)]"
         : tone === "accent"
-          ? "bg-[var(--brand-green)]/12 text-[var(--brand-green-text)]"
+          ? "bg-[var(--action-soft)] text-[var(--state-ok)]"
           : "bg-[var(--surface-elevated)] text-[var(--ink-secondary)]";
 
   const radiusButtonClass = isStorefront ? "rounded-full" : "rounded-lg";
@@ -99,7 +99,7 @@ export function ConfirmDialog({
       : isStorefront
         ? "bg-[var(--cuadra-accent)] text-[var(--cuadra-accent-ink)] hover:bg-[var(--cuadra-accent-hover)]"
         : tone === "accent"
-          ? "bg-[var(--brand-green)] text-[var(--brand-green-ink)] hover:brightness-95"
+          ? "bg-[var(--action)] text-[var(--action-ink)] hover:brightness-95"
           : "bg-[var(--accent-primary)] text-[var(--accent-primary-ink)] hover:opacity-90";
 
   const dialogAttributes: Record<string, string> = {

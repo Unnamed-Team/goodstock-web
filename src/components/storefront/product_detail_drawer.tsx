@@ -98,7 +98,7 @@ export function ProductDetailDrawer({
     ? "border-[var(--signal-critical)]/40 bg-[var(--signal-critical)]/12 text-[var(--signal-critical)]"
     : isLowStock
       ? "border-[var(--cuadra-accent)]/40 bg-[var(--cuadra-accent-soft)] text-[var(--cuadra-accent)]"
-      : "border-[var(--brand-green-border)]/40 bg-[var(--brand-green)]/12 text-[var(--brand-green-text)]";
+      : "border-[var(--state-ok)]/40 bg-[var(--state-ok-soft)] text-[var(--state-ok)]";
 
   return (
     <dialog
@@ -170,13 +170,13 @@ export function ProductDetailDrawer({
               {product.name}
             </h1>
 
-            <p className="font-mono text-3xl font-bold tracking-tight tabular-nums text-[var(--ink-primary)]">
+            <p className="tabular-nums text-3xl font-bold tracking-tight tabular-nums text-[var(--ink-primary)]">
               {formatClp(product.price_clp)}
             </p>
 
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <span
-                className={`inline-flex items-center rounded-full border px-3 py-1 font-mono text-xs font-semibold tabular-nums ${stockBadgeClass}`}
+                className={`inline-flex items-center rounded-full border px-3 py-1 tabular-nums text-xs font-semibold tabular-nums ${stockBadgeClass}`}
               >
                 {stockLabel}
               </span>
@@ -226,7 +226,7 @@ export function ProductDetailDrawer({
                 >
                   <Minus aria-hidden="true" className="size-4" />
                 </button>
-                <span className="min-w-8 text-center font-mono text-sm font-semibold tabular-nums text-[var(--ink-primary)]">
+                <span className="min-w-8 text-center tabular-nums text-sm font-semibold tabular-nums text-[var(--ink-primary)]">
                   {isOutOfStock ? 0 : effectiveQty}
                 </span>
                 <button

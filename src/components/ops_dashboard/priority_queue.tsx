@@ -32,7 +32,7 @@ export function PriorityQueue(): ReactElement {
 
       {tasks.length === 0 ? (
         <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--surface-canvas)] px-4 py-12 text-center">
-          <PackageCheck className="size-8 text-[var(--brand-green-text)]" />
+          <PackageCheck className="size-8 text-[var(--state-ok)]" />
           <p className="text-sm font-medium text-[var(--ink-primary)]">
             {status === "live" ? "No hay reposiciones pendientes" : "Esperando el inventario de la tienda…"}
           </p>

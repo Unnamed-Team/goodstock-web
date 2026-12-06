@@ -85,7 +85,7 @@ export function ProductCard({
     ? "bg-[var(--signal-critical)]"
     : isLowStock
       ? "bg-[var(--cuadra-accent)]"
-      : "bg-[var(--brand-green)]";
+      : "bg-[var(--action)]";
 
   const availabilityTextClass = isOutOfStock
     ? "text-[var(--signal-critical)]"
@@ -118,7 +118,7 @@ export function ProductCard({
       </div>
 
       <div className="flex flex-1 flex-col gap-1.5">
-        <p className="font-mono text-lg font-bold tracking-tight tabular-nums text-[var(--ink-primary)]">
+        <p className="tabular-nums text-lg font-bold tracking-tight tabular-nums text-[var(--ink-primary)]">
           {formatClp(product.price_clp)}
         </p>
 
@@ -141,7 +141,7 @@ export function ProductCard({
             aria-hidden="true"
             className={`size-2 shrink-0 rounded-full ${availabilityDotClass}`}
           />
-          <span className={`font-mono tabular-nums ${availabilityTextClass}`}>
+          <span className={`tabular-nums tabular-nums ${availabilityTextClass}`}>
             {availabilityLabel}
           </span>
         </div>
@@ -166,7 +166,7 @@ export function ProductCard({
             >
               <Minus aria-hidden="true" className="size-4" />
             </button>
-            <span className="font-mono text-sm font-semibold tabular-nums text-[var(--ink-primary)]">
+            <span className="tabular-nums text-sm font-semibold tabular-nums text-[var(--ink-primary)]">
               {cartQuantity}
             </span>
             <button

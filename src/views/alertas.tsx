@@ -151,7 +151,7 @@ export function AlertasPage(): ReactElement {
 
       {filteredAlerts.length === 0 ? (
         <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--surface-panel)] px-4 py-12 text-center">
-          <ClipboardCheck className="size-7 text-[var(--brand-green-text)]" />
+          <ClipboardCheck className="size-7 text-[var(--state-ok)]" />
           <p className="text-sm text-[var(--ink-secondary)]">
             No hay alertas en esta vista.
           </p>

@@ -71,7 +71,7 @@ export function SpatialTelemetryPanel(): ReactElement {
       >
         {activeBay !== null ? (
           <div className="pointer-events-none absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 rounded-lg border border-zinc-700/80 bg-zinc-950/85 px-2.5 py-1 text-xs font-semibold text-zinc-50 shadow-md backdrop-blur-md">
-            <MapPin className="size-3.5 text-[var(--brand-green)]" />
+            <MapPin className="size-3.5 text-[var(--action)]" />
             <span>{activeBay.aisle}</span>
           </div>
         ) : null}

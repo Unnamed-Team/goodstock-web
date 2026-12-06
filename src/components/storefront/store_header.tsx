@@ -276,7 +276,7 @@ export function StoreHeader({
           >
             <ShoppingCart aria-hidden="true" className="size-4 shrink-0" />
             <span
-              className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 font-mono text-xs font-semibold tabular-nums ${
+              className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 tabular-nums text-xs font-semibold tabular-nums ${
                 cartCount > 0
                   ? "bg-[var(--cuadra-accent)] text-[var(--cuadra-accent-ink)]"
                   : "bg-[var(--surface-panel)] text-[var(--ink-secondary)]"

@@ -59,7 +59,7 @@ export function SelectedBaySummary({
                   {entry.product?.name ?? entry.skuId}
                 </p>
                 <p
-                  className={`font-mono text-[11px] font-semibold tabular-nums ${
+                  className={`tabular-nums text-[11px] font-semibold tabular-nums ${
                     lowShelf ? "text-[var(--signal-critical)]" : "text-[var(--ink-secondary)]"
                   }`}
                 >
@@ -77,7 +77,7 @@ export function SelectedBaySummary({
                   {isLoading ? "Cancelando…" : "Cancelar"}
                 </button>
               ) : status === "RESTOCKING" ? (
-                <span className="shrink-0 rounded-md bg-[var(--brand-green)]/15 px-2 py-1 text-[11px] font-semibold text-[var(--brand-green-text)]">
+                <span className="shrink-0 rounded-md bg-[var(--action-soft)] px-2 py-1 text-[11px] font-semibold text-[var(--state-ok)]">
                   Reponiendo
                 </span>
               ) : isFull ? (
@@ -93,7 +93,7 @@ export function SelectedBaySummary({
                   type="button"
                   disabled={isLoading}
                   onClick={() => onDispatch(entry.skuId)}
-                  className="min-h-8 shrink-0 cursor-pointer rounded-md border border-[var(--brand-green-border)] bg-[var(--brand-green)] px-2.5 text-[11px] font-semibold text-[var(--brand-green-ink)] hover:brightness-95 disabled:opacity-50"
+                  className="min-h-8 shrink-0 cursor-pointer rounded-md border border-[var(--action)] bg-[var(--action)] px-2.5 text-[11px] font-semibold text-[var(--action-ink)] hover:brightness-95 disabled:opacity-50"
                 >
                   {isLoading ? "Enviando…" : "Enviar"}
                 </button>

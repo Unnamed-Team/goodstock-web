@@ -41,7 +41,7 @@ export default function HomePage(): ReactElement {
       <div className="flex flex-wrap items-center justify-center gap-3">
         <Link
           href={APP_ROUTES.reposiciones}
-          className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--brand-green)] px-6 text-sm font-semibold text-[var(--brand-green-ink)]"
+          className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--action)] px-6 text-sm font-semibold text-[var(--action-ink)]"
         >
           Abrir Panel de Reposiciones
         </Link>

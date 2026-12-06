@@ -134,27 +134,27 @@ export function InventarioPage(): ReactElement {
                 >
                   <td className="px-4 py-3">
                     <div className="font-semibold text-[var(--ink-primary)]">{product.name}</div>
-                    <div className="font-mono text-[11px] text-[var(--ink-muted)]">
+                    <div className="tabular-nums text-[11px] text-[var(--ink-muted)]">
                       {product.brand} · ${product.price_clp.toLocaleString("es-CL")}
                     </div>
                   </td>
                   <td className="px-3 py-3 text-[var(--ink-secondary)]">{product.aisle}</td>
-                  <td className="px-3 py-3 text-right font-mono font-semibold tabular-nums text-[var(--ink-primary)]">
+                  <td className="px-3 py-3 text-right tabular-nums font-semibold tabular-nums text-[var(--ink-primary)]">
                     {observed} / {product.shelf_capacity}
                   </td>
-                  <td className="px-3 py-3 text-right font-mono tabular-nums text-[var(--ink-primary)]">
+                  <td className="px-3 py-3 text-right tabular-nums tabular-nums text-[var(--ink-primary)]">
                     {backroom}
                   </td>
-                  <td className="px-3 py-3 text-right font-mono tabular-nums text-[var(--ink-secondary)]">
+                  <td className="px-3 py-3 text-right tabular-nums tabular-nums text-[var(--ink-secondary)]">
                     {pending}
                   </td>
-                  <td className="px-3 py-3 text-right font-mono tabular-nums text-[var(--ink-secondary)]">
+                  <td className="px-3 py-3 text-right tabular-nums tabular-nums text-[var(--ink-secondary)]">
                     {inv?.erp_stock ?? 0}
                   </td>
-                  <td className="px-3 py-3 text-right font-mono tabular-nums text-[var(--ink-secondary)]">
+                  <td className="px-3 py-3 text-right tabular-nums tabular-nums text-[var(--ink-secondary)]">
                     {inv?.available_online ?? 0}
                   </td>
-                  <td className="px-3 py-3 text-right font-mono font-bold tabular-nums text-[var(--ink-primary)]">
+                  <td className="px-3 py-3 text-right tabular-nums font-bold tabular-nums text-[var(--ink-primary)]">
                     {totalStore}
                   </td>
                   <td className="px-4 py-2.5">

@@ -25,7 +25,7 @@ export const ALERT_KIND_LABELS: Record<AlertKind, string> = {
 const ALERT_STATUS_MAP: Record<AlertStatus, StatusPresentation> = {
   PENDING_REVIEW: { label: "Por verificar", color: "var(--signal-amber)" },
   APPROVED_ADJUSTMENT: { label: "Ajuste aplicado", color: "var(--ink-primary)" },
-  RETURNED_TO_SHELF: { label: "Devuelto a góndola", color: "var(--brand-green-text)" },
+  RETURNED_TO_SHELF: { label: "Devuelto a góndola", color: "var(--state-ok)" },
   DISMISSED: { label: "Descartado", color: "var(--ink-muted)" },
 };
 

@@ -127,7 +127,7 @@ export function TiendaCarritoPage(): ReactElement {
             <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
               Carrito
             </h1>
-            <p className="font-mono text-sm tabular-nums text-[var(--ink-secondary)]">
+            <p className="tabular-nums text-sm tabular-nums text-[var(--ink-secondary)]">
               {formatClp(subtotalClp)} total estimado · {cartCount}{" "}
               {cartCount === 1 ? "producto" : "productos"}
             </p>
@@ -145,16 +145,16 @@ export function TiendaCarritoPage(): ReactElement {
         {checkoutPhase === "completed" && confirmedLines.length > 0 ? (
           <section
             role="status"
-            className="flex flex-col gap-4 rounded-2xl border border-[var(--brand-green-border)]/50 bg-[var(--surface-panel)] p-6"
+            className="flex flex-col gap-4 rounded-2xl border border-[var(--state-ok)]/50 bg-[var(--surface-panel)] p-6"
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <CheckCircle2 className="size-7 shrink-0 text-[var(--brand-green-text)]" />
+                <CheckCircle2 className="size-7 shrink-0 text-[var(--state-ok)]" />
                 <div>
                   <h2 className="font-display text-lg font-bold text-[var(--ink-primary)]">
                     Pedido confirmado
                   </h2>
-                  <p className="font-mono text-xs text-[var(--ink-secondary)]">
+                  <p className="tabular-nums text-xs text-[var(--ink-secondary)]">
                     Orden #{confirmedOrderId ?? "confirmada"} · Despacho a domicilio
                   </p>
                 </div>
@@ -184,7 +184,7 @@ export function TiendaCarritoPage(): ReactElement {
                       </span>
                     ) : null}
                   </span>
-                  <span className="font-mono font-semibold tabular-nums">
+                  <span className="tabular-nums font-semibold tabular-nums">
                     {formatClp(line.totalClp)}
                   </span>
                 </li>
@@ -199,7 +199,7 @@ export function TiendaCarritoPage(): ReactElement {
               >
                 Volver a la tienda
               </Link>
-              <p className="font-mono text-base font-bold tabular-nums">
+              <p className="tabular-nums text-base font-bold tabular-nums">
                 Total pagado: {formatClp(confirmedTotalClp)}
               </p>
             </div>
@@ -209,19 +209,19 @@ export function TiendaCarritoPage(): ReactElement {
         {checkoutPhase !== "completed" && confirmedLines.length > 0 ? (
           <section
             aria-label="Productos ya reservados"
-            className="flex flex-col gap-3 rounded-2xl border border-[var(--brand-green-border)]/45 bg-[var(--brand-green)]/8 p-4"
+            className="flex flex-col gap-3 rounded-2xl border border-[var(--state-ok)]/45 bg-[var(--state-ok-soft)] p-4"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <CheckCircle2
                   aria-hidden="true"
-                  className="size-4 shrink-0 text-[var(--brand-green-text)]"
+                  className="size-4 shrink-0 text-[var(--state-ok)]"
                 />
                 <h2 className="text-sm font-semibold text-[var(--ink-primary)]">
                   Ya reservados en orden #{confirmedOrderId ?? "parcial"}
                 </h2>
               </div>
-              <span className="font-mono text-xs font-bold tabular-nums text-[var(--ink-primary)]">
+              <span className="tabular-nums text-xs font-bold tabular-nums text-[var(--ink-primary)]">
                 {formatClp(confirmedTotalClp)} confirmados
               </span>
             </div>
@@ -241,7 +241,7 @@ export function TiendaCarritoPage(): ReactElement {
                       </span>
                     ) : null}
                   </span>
-                  <span className="font-mono font-semibold tabular-nums">
+                  <span className="tabular-nums font-semibold tabular-nums">
                     {formatClp(line.totalClp)}
                   </span>
                 </li>
@@ -383,7 +383,7 @@ export function TiendaCarritoPage(): ReactElement {
                                 >
                                   <Minus aria-hidden="true" className="size-3.5" />
                                 </button>
-                                <span className="min-w-8 text-center font-mono text-xs font-bold tabular-nums">
+                                <span className="min-w-8 text-center tabular-nums text-xs font-bold tabular-nums">
                                   {quantity}
                                 </span>
                                 <button
@@ -410,7 +410,7 @@ export function TiendaCarritoPage(): ReactElement {
                           >
                             <X aria-hidden="true" className="size-4" />
                           </button>
-                          <div className="text-right font-mono tabular-nums">
+                          <div className="text-right tabular-nums tabular-nums">
                             <p className="text-base font-bold text-[var(--ink-primary)]">
                               {formatClp(product.price_clp * quantity)}
                             </p>
@@ -439,7 +439,7 @@ export function TiendaCarritoPage(): ReactElement {
                                 <span className="text-[11px] font-bold uppercase tracking-wide text-[var(--cuadra-accent)]">
                                   Reemplazo disponible
                                 </span>
-                                <span className="rounded-full bg-[var(--cuadra-accent)] px-2 py-0.5 font-mono text-[10px] font-bold text-[var(--cuadra-accent-ink)]">
+                                <span className="rounded-full bg-[var(--cuadra-accent)] px-2 py-0.5 tabular-nums text-[10px] font-bold text-[var(--cuadra-accent-ink)]">
                                   -{rescueOffer.discount_pct}%
                                 </span>
                               </div>
@@ -449,7 +449,7 @@ export function TiendaCarritoPage(): ReactElement {
                               <p className="text-xs text-[var(--ink-secondary)]">
                                 {rescueOffer.reason}
                               </p>
-                              <div className="flex items-baseline gap-2 font-mono text-xs tabular-nums">
+                              <div className="flex items-baseline gap-2 tabular-nums text-xs tabular-nums">
                                 <span className="font-bold text-[var(--ink-primary)]">
                                   {formatClp(rescueOffer.discounted_price_clp)} c/u
                                 </span>
@@ -495,7 +495,7 @@ export function TiendaCarritoPage(): ReactElement {
               className="flex flex-col gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-panel)] p-5 lg:sticky lg:top-24"
             >
               <div className="flex flex-col gap-1">
-                <p className="font-mono text-lg font-bold tabular-nums text-[var(--ink-primary)]">
+                <p className="tabular-nums text-lg font-bold tabular-nums text-[var(--ink-primary)]">
                   {formatClp(subtotalClp)}{" "}
                   <span className="font-sans text-xs font-normal text-[var(--ink-secondary)]">
                     · {cartCount} {cartCount === 1 ? "producto" : "productos"}
@@ -520,7 +520,7 @@ export function TiendaCarritoPage(): ReactElement {
                 <dl className="flex flex-col gap-2 text-xs">
                   <div className="flex items-center justify-between text-[var(--ink-secondary)]">
                     <dt>Subtotal ({cartCount})</dt>
-                    <dd className="font-mono font-medium tabular-nums text-[var(--ink-primary)]">
+                    <dd className="tabular-nums font-medium tabular-nums text-[var(--ink-primary)]">
                       {formatClp(subtotalClp)}
                     </dd>
                   </div>
@@ -530,7 +530,7 @@ export function TiendaCarritoPage(): ReactElement {
                   </div>
                   <div className="mt-2 flex items-center justify-between border-t border-[var(--border-subtle)] pt-3 text-sm font-bold text-[var(--ink-primary)]">
                     <dt>Total estimado</dt>
-                    <dd className="font-mono tabular-nums">{formatClp(subtotalClp)}</dd>
+                    <dd className="tabular-nums tabular-nums">{formatClp(subtotalClp)}</dd>
                   </div>
                 </dl>
               </div>

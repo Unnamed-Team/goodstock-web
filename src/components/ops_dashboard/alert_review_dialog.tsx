@@ -111,9 +111,9 @@ export function AlertReviewDialog({
               value="MARK_RETURNED"
               className="cursor-pointer rounded-lg border px-3 py-2 text-xs font-semibold"
               style={{
-                backgroundColor: "var(--brand-green)",
-                borderColor: "var(--brand-green-border)",
-                color: "var(--brand-green-ink)",
+                backgroundColor: "var(--action)",
+                borderColor: "var(--action)",
+                color: "var(--action-ink)",
               }}
             >
               Confirmar retorno a góndola

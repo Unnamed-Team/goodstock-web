@@ -70,7 +70,7 @@ export function EstadisticasPage(): ReactElement {
       label: "Ingresos rescatados",
       value: formatClp(metrics?.goodstock_rescued_revenue_clp ?? 0),
       sub: `${metrics?.goodstock_rescued_sales ?? 0} ventas convertidas`,
-      tone: "text-[var(--brand-green-text)]",
+      tone: "text-[var(--state-ok)]",
     },
     {
       label: "Pérdidas sin registro",
@@ -110,7 +110,7 @@ export function EstadisticasPage(): ReactElement {
             className="flex flex-col gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-panel)] p-4"
           >
             <span className="text-xs font-medium text-[var(--ink-secondary)]">{kpi.label}</span>
-            <span className={`font-mono text-2xl font-bold tabular-nums ${kpi.tone}`}>
+            <span className={`tabular-nums text-2xl font-bold tabular-nums ${kpi.tone}`}>
               {kpi.value}
             </span>
             <span className="text-[11px] text-[var(--ink-muted)]">{kpi.sub}</span>
@@ -131,8 +131,8 @@ export function EstadisticasPage(): ReactElement {
           </div>
 
           <div className="flex flex-wrap items-center gap-4 text-xs">
-            <span className="inline-flex items-center gap-1.5 text-[var(--brand-green-text)]">
-              <span className="size-2.5 rounded-full bg-[var(--brand-green)]" />
+            <span className="inline-flex items-center gap-1.5 text-[var(--state-ok)]">
+              <span className="size-2.5 rounded-full bg-[var(--action)]" />
               Ventas rescatadas
             </span>
             <span className="inline-flex items-center gap-1.5 text-[var(--signal-critical)]">
@@ -173,7 +173,7 @@ export function EstadisticasPage(): ReactElement {
             <path
               d={chartGeometry.rescuedPath}
               fill="none"
-              stroke="var(--brand-green)"
+              stroke="var(--action)"
               strokeWidth="2.5"
             />
           </svg>
@@ -203,16 +203,16 @@ export function EstadisticasPage(): ReactElement {
                 <td className="px-4 py-2.5 font-medium text-[var(--ink-primary)]">
                   {task.product_name}
                 </td>
-                <td className="px-3 py-2.5 text-right font-mono tabular-nums text-[var(--ink-secondary)]">
+                <td className="px-3 py-2.5 text-right tabular-nums tabular-nums text-[var(--ink-secondary)]">
                   {Math.round(task.stockout_probability * 100)}%
                 </td>
-                <td className="px-3 py-2.5 text-right font-mono tabular-nums text-[var(--ink-secondary)]">
+                <td className="px-3 py-2.5 text-right tabular-nums tabular-nums text-[var(--ink-secondary)]">
                   {formatClp(task.direct_loss_clp)}
                 </td>
-                <td className="px-3 py-2.5 text-right font-mono tabular-nums text-[var(--signal-amber)]">
+                <td className="px-3 py-2.5 text-right tabular-nums tabular-nums text-[var(--signal-amber)]">
                   {formatClp(task.cascade_loss_clp)}
                 </td>
-                <td className="px-3 py-2.5 text-right font-mono font-bold tabular-nums text-[var(--ink-primary)]">
+                <td className="px-3 py-2.5 text-right tabular-nums font-bold tabular-nums text-[var(--ink-primary)]">
                   {formatClp(task.total_cbar_clp)}
                 </td>
                 <td className="px-4 py-2.5 text-[11px] text-[var(--ink-muted)]">

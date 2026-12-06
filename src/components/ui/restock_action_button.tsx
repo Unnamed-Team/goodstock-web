@@ -67,7 +67,7 @@ function barFillClass(
   tone: "bad" | "danger" | "normal",
 ): string {
   if (assignmentStatus === "RESTOCKING") {
-    return "bg-[var(--brand-green)]";
+    return "bg-[var(--action)]";
   }
   switch (tone) {
     case "bad":
@@ -172,7 +172,7 @@ export function RestockActionButton({
         onBlur={closeTooltip}
         className="flex min-h-11 w-full cursor-help flex-col justify-center gap-1 rounded-md px-1 py-0.5 text-left hover:bg-[var(--surface-elevated)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
       >
-        <div className="flex items-baseline justify-between font-mono text-xs tabular-nums">
+        <div className="flex items-baseline justify-between tabular-nums text-xs tabular-nums">
           <span className="text-[var(--ink-secondary)]">Góndola</span>
           <span className={`text-sm font-bold leading-none ${stockNumberColorClass(tone)}`}>
             {observedStock}
@@ -208,11 +208,11 @@ export function RestockActionButton({
             >
               <div className="mb-2 flex items-center justify-between border-b border-[var(--border-subtle)] pb-1.5">
                 <span className="font-semibold text-[var(--ink-primary)]">Total en tienda</span>
-                <span className="font-mono text-sm font-bold tabular-nums text-[var(--ink-primary)]">
+                <span className="tabular-nums text-sm font-bold tabular-nums text-[var(--ink-primary)]">
                   {storeTotalStock} un.
                 </span>
               </div>
-              <dl className="flex flex-col gap-1 font-mono text-[11px] tabular-nums">
+              <dl className="flex flex-col gap-1 tabular-nums text-[11px] tabular-nums">
                 <div className="flex items-center justify-between">
                   <dt className="text-[var(--ink-secondary)]">En trastienda</dt>
                   <dd className="font-semibold text-[var(--ink-primary)]">{backroomStock} un.</dd>
@@ -260,7 +260,7 @@ export function RestockActionButton({
           type="button"
           disabled={isLoading}
           onClick={onDispatch}
-          className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[var(--brand-green-border)] bg-[var(--brand-green)] px-3 text-sm font-semibold text-[var(--brand-green-ink)] hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[var(--action)] bg-[var(--action)] px-3 text-sm font-semibold text-[var(--action-ink)] hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Cog className="size-3.5 shrink-0 stroke-[2.25]" />
           <span>{isLoading ? "Enviando…" : "Enviar reposición"}</span>
@@ -268,7 +268,7 @@ export function RestockActionButton({
       ) : assignmentStatus === "DISPATCHED" ? (
         <div>
           <p role="status" className="flex items-center gap-1.5 px-1 text-sm font-semibold">
-            <Footprints aria-hidden="true" className="size-4 text-[var(--brand-green-text)]" /> En camino
+            <Footprints aria-hidden="true" className="size-4 text-[var(--state-ok)]" /> En camino
           </p>
           <button
             type="button"
@@ -280,7 +280,7 @@ export function RestockActionButton({
           </button>
         </div>
       ) : (
-        <div role="status" className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg bg-[var(--brand-green)]/15 px-3 text-sm font-semibold text-[var(--brand-green-text)]">
+        <div role="status" className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg bg-[var(--action-soft)] px-3 text-sm font-semibold text-[var(--state-ok)]">
           <PackagePlus aria-hidden="true" className="size-4 shrink-0" />
           <span>Reponiendo</span>
         </div>
