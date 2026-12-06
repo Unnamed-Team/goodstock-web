@@ -329,6 +329,11 @@ export type components = {
       "y": number;
       "z": number;
     };
+    WorkspaceSessionResponse: {
+      "workspace_id": string;
+      "created_at_ms": number;
+      "expires_at_ms": number;
+    };
     WsEnvelope: {
       "frame_type": components["schemas"]["WsFrameType"];
       "scenario_id": components["schemas"]["ScenarioId"];
@@ -420,6 +425,9 @@ export type paths = {
   "/api/session": {
     get: operations["get_operator_session"];
     put: operations["update_operator_session"];
+  };
+  "/api/workspaces": {
+    post: operations["create_workspace_session"];
   };
 };
 
@@ -516,7 +524,9 @@ export type operations = {
       query?: {
         "scenario_id"?: components["schemas"]["ScenarioId"];
       };
-      header?: never;
+      header?: {
+        "X-GoodStock-Session"?: string | null;
+      };
       path?: never;
       cookie?: never;
     };
@@ -544,7 +554,9 @@ export type operations = {
       query?: {
         "scenario_id"?: components["schemas"]["ScenarioId"];
       };
-      header?: never;
+      header?: {
+        "X-GoodStock-Session"?: string | null;
+      };
       path?: never;
       cookie?: never;
     };
@@ -567,7 +579,9 @@ export type operations = {
       query?: {
         "scenario_id"?: components["schemas"]["ScenarioId"];
       };
-      header?: never;
+      header?: {
+        "X-GoodStock-Session"?: string | null;
+      };
       path?: never;
       cookie?: never;
     };
@@ -595,7 +609,9 @@ export type operations = {
       query?: {
         "scenario_id"?: components["schemas"]["ScenarioId"];
       };
-      header?: never;
+      header?: {
+        "X-GoodStock-Session"?: string | null;
+      };
       path?: never;
       cookie?: never;
     };
@@ -639,7 +655,9 @@ export type operations = {
       query?: {
         "scenario_id"?: components["schemas"]["ScenarioId"];
       };
-      header?: never;
+      header?: {
+        "X-GoodStock-Session"?: string | null;
+      };
       path?: never;
       cookie?: never;
     };
@@ -667,7 +685,9 @@ export type operations = {
       query?: {
         "scenario_id"?: components["schemas"]["ScenarioId"];
       };
-      header?: never;
+      header?: {
+        "X-GoodStock-Session"?: string | null;
+      };
       path?: never;
       cookie?: never;
     };
@@ -693,7 +713,9 @@ export type operations = {
   ingest_store_event: {
     parameters: {
       query?: never;
-      header?: never;
+      header?: {
+        "X-GoodStock-Session"?: string | null;
+      };
       path?: never;
       cookie?: never;
     };
@@ -725,6 +747,7 @@ export type operations = {
       query?: never;
       header?: {
         "Idempotency-Key"?: string | null;
+        "X-GoodStock-Session"?: string | null;
       };
       path?: never;
       cookie?: never;
@@ -755,7 +778,9 @@ export type operations = {
   accept_order_substitute: {
     parameters: {
       query?: never;
-      header?: never;
+      header?: {
+        "X-GoodStock-Session"?: string | null;
+      };
       path?: never;
       cookie?: never;
     };
@@ -785,7 +810,9 @@ export type operations = {
   review_reconciliation_alert: {
     parameters: {
       query?: never;
-      header?: never;
+      header?: {
+        "X-GoodStock-Session"?: string | null;
+      };
       path: {
         "alert_id": string;
       };
@@ -822,7 +849,9 @@ export type operations = {
   dispatch_restock_task: {
     parameters: {
       query?: never;
-      header?: never;
+      header?: {
+        "X-GoodStock-Session"?: string | null;
+      };
       path: {
         "sku_id": string;
       };
@@ -854,7 +883,9 @@ export type operations = {
   cancel_restock_dispatch: {
     parameters: {
       query?: never;
-      header?: never;
+      header?: {
+        "X-GoodStock-Session"?: string | null;
+      };
       path: {
         "sku_id": string;
       };
@@ -886,7 +917,9 @@ export type operations = {
   reset_scenario: {
     parameters: {
       query?: never;
-      header?: never;
+      header?: {
+        "X-GoodStock-Session"?: string | null;
+      };
       path: {
         "scenario_id": components["schemas"]["ScenarioId"];
       };
@@ -914,7 +947,9 @@ export type operations = {
   simulate_rush_scenario: {
     parameters: {
       query?: never;
-      header?: never;
+      header?: {
+        "X-GoodStock-Session"?: string | null;
+      };
       path: {
         "scenario_id": components["schemas"]["ScenarioId"];
       };
@@ -944,7 +979,9 @@ export type operations = {
       query?: {
         "scenario_id"?: components["schemas"]["ScenarioId"];
       };
-      header?: never;
+      header?: {
+        "X-GoodStock-Session"?: string | null;
+      };
       path?: never;
       cookie?: never;
     };
@@ -972,7 +1009,9 @@ export type operations = {
       query?: {
         "scenario_id"?: components["schemas"]["ScenarioId"];
       };
-      header?: never;
+      header?: {
+        "X-GoodStock-Session"?: string | null;
+      };
       path?: never;
       cookie?: never;
     };
@@ -998,7 +1037,9 @@ export type operations = {
   update_store_settings: {
     parameters: {
       query?: never;
-      header?: never;
+      header?: {
+        "X-GoodStock-Session"?: string | null;
+      };
       path?: never;
       cookie?: never;
     };
@@ -1028,7 +1069,9 @@ export type operations = {
   get_operator_session: {
     parameters: {
       query?: never;
-      header?: never;
+      header?: {
+        "X-GoodStock-Session"?: string | null;
+      };
       path?: never;
       cookie?: never;
     };
@@ -1039,12 +1082,19 @@ export type operations = {
           "application/json": components["schemas"]["OperatorSession"];
         };
       };
+      422: {
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
     };
   };
   update_operator_session: {
     parameters: {
       query?: never;
-      header?: never;
+      header?: {
+        "X-GoodStock-Session"?: string | null;
+      };
       path?: never;
       cookie?: never;
     };
@@ -1062,6 +1112,22 @@ export type operations = {
       422: {
         content: {
           "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_workspace_session: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        content: {
+          "application/json": components["schemas"]["WorkspaceSessionResponse"];
         };
       };
     };

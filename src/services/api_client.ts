@@ -1,5 +1,9 @@
-import createClient from "openapi-fetch";
+import createClient, { type Middleware } from "openapi-fetch";
 import type { components, paths } from "../gen/openapi";
+import {
+  WORKSPACE_HEADER_NAME,
+  ensureWorkspaceId,
+} from "../lib/workspace_session";
 
 export type ApiSchemas = components["schemas"];
 export type ApiError = ApiSchemas["ApiErrorResponse"];
@@ -41,6 +45,7 @@ export type UpdateSessionRequest = ApiSchemas["UpdateSessionRequest"];
 export type UpdateStoreSettingsRequest = ApiSchemas["UpdateStoreSettingsRequest"];
 export type UrgencyLevel = ApiSchemas["UrgencyLevel"];
 export type Vec3 = ApiSchemas["Vec3"];
+export type WorkspaceSessionResponse = ApiSchemas["WorkspaceSessionResponse"];
 export type WsEnvelope = ApiSchemas["WsEnvelope"];
 export type WsInboundTelemetry = ApiSchemas["WsInboundTelemetry"];
 
@@ -64,6 +69,33 @@ export class GoodStockApiError extends Error {
 }
 
 export const apiClient = createClient<paths>({ baseUrl: "" });
+
+const STATELESS_API_PATHS = new Set<string>([
+  "/api/workspaces",
+  "/api/health",
+  "/api/catalog",
+  "/api/scene/anchors",
+]);
+
+const workspaceSessionMiddleware: Middleware = {
+  async onRequest({ request }) {
+    if (typeof window === "undefined") {
+      return request;
+    }
+    const pathname = new URL(request.url, window.location.origin).pathname;
+    if (
+      STATELESS_API_PATHS.has(pathname) ||
+      request.headers.has(WORKSPACE_HEADER_NAME)
+    ) {
+      return request;
+    }
+    const workspaceId = await ensureWorkspaceId();
+    request.headers.set(WORKSPACE_HEADER_NAME, workspaceId);
+    return request;
+  },
+};
+
+apiClient.use(workspaceSessionMiddleware);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;

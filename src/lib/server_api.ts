@@ -4,6 +4,7 @@ import type {
   SkuInventoryState,
 } from "../services/api_client";
 import { SITE_HOSTNAME } from "../seo_routes";
+import { WORKSPACE_HEADER_NAME } from "./workspace_session";
 
 export function resolvePublicOrigin(): string {
   const configured = process.env.GOODSTOCK_PUBLIC_URL?.trim();
@@ -38,12 +39,18 @@ export async function fetchCatalogServer(): Promise<CatalogContract | null> {
 
 export async function fetchInventoryServer(
   scenarioId: ScenarioId = "sim_lider",
+  workspaceId?: string,
 ): Promise<SkuInventoryState[]> {
   try {
+    const headers: Record<string, string> = {};
+    if (workspaceId && workspaceId.trim().length > 0) {
+      headers[WORKSPACE_HEADER_NAME] = workspaceId.trim();
+    }
     const response = await fetch(
       `${resolveInternalApiOrigin()}/api/inventory?scenario_id=${encodeURIComponent(scenarioId)}`,
       {
         cache: "no-store",
+        headers,
         signal: AbortSignal.timeout(2500),
       },
     );

@@ -36,6 +36,7 @@ export type WsConnectionState = "connecting" | "live" | "reconnecting" | "offlin
 type WsClientHandlers = {
   getLastSeq: () => number;
   getScenarioId: () => ScenarioId;
+  getWorkspaceId: () => string | null;
   onStatusChange: (status: WsConnectionState) => void;
   onEnvelope: (envelope: WsEnvelope) => void;
 };
@@ -47,9 +48,17 @@ function computeBackoffMs(attempt: number): number {
   return Math.min(MAX_BACKOFF_MS, BASE_BACKOFF_MS * Math.pow(2, attempt));
 }
 
-function buildWsUrl(scenarioId: ScenarioId, lastSeq: number): string {
+function buildWsUrl(
+  scenarioId: ScenarioId,
+  lastSeq: number,
+  workspaceId: string | null,
+): string {
   const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-  return `${protocol}//${window.location.host}/ws/${encodeURIComponent(scenarioId)}?last_seq=${lastSeq}`;
+  const query = new URLSearchParams({ last_seq: String(lastSeq) });
+  if (workspaceId !== null && workspaceId.length > 0) {
+    query.set("session_id", workspaceId);
+  }
+  return `${protocol}//${window.location.host}/ws/${encodeURIComponent(scenarioId)}?${query.toString()}`;
 }
 
 export class GoodStockWsClient {
@@ -86,7 +95,11 @@ export class GoodStockWsClient {
     }
 
     this.closeActiveSocket();
-    const url = buildWsUrl(scenarioId, this.handlers.getLastSeq());
+    const url = buildWsUrl(
+      scenarioId,
+      this.handlers.getLastSeq(),
+      this.handlers.getWorkspaceId(),
+    );
     const socket = new WebSocket(url);
     socket.binaryType = "arraybuffer";
     this.socket = socket;

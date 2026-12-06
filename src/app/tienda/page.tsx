@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { cookies } from "next/headers";
 import type { ReactElement } from "react";
 import { createRouteMetadata, createRouteViewport } from "../../lib/seo_metadata";
 import {
@@ -6,6 +7,7 @@ import {
   fetchInventoryServer,
   resolvePublicOrigin,
 } from "../../lib/server_api";
+import { WORKSPACE_COOKIE_NAME } from "../../lib/workspace_session";
 import { TiendaPage } from "../../views/tienda";
 import { APP_ROUTES } from "../../routes_config";
 import type { SkuInventoryState } from "../../services/api_client";
@@ -17,9 +19,11 @@ export const metadata: Metadata = createRouteMetadata(APP_ROUTES.tienda);
 
 export default async function TiendaRoute(): Promise<ReactElement> {
   const origin = resolvePublicOrigin();
+  const cookieStore = await cookies();
+  const workspaceId = cookieStore.get(WORKSPACE_COOKIE_NAME)?.value;
   const [catalog, inventoryList] = await Promise.all([
     fetchCatalogServer(),
-    fetchInventoryServer("sim_lider"),
+    fetchInventoryServer("sim_lider", workspaceId),
   ]);
 
   const initialInventoryBySku: Record<string, SkuInventoryState> = {};

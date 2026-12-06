@@ -44,6 +44,7 @@ import {
 } from "../services/operations_service";
 import { GoodStockWsClient } from "../services/ws_client";
 import type { WsConnectionState } from "../services/ws_client";
+import { ensureWorkspaceId, getStoredWorkspaceId } from "./workspace_session";
 
 export type ConnectionStatus = WsConnectionState;
 
@@ -133,6 +134,7 @@ export const useGoodStockStore = create<GoodStockStoreState>((set, get) => {
   const wsClient = new GoodStockWsClient({
     getLastSeq: () => get().lastSeq,
     getScenarioId: () => get().scenarioId,
+    getWorkspaceId: () => getStoredWorkspaceId(),
     onStatusChange: (connectionStatus) => set({ connectionStatus }),
     onEnvelope: (envelope: WsEnvelope): void => {
       const currentState = get();
@@ -253,6 +255,10 @@ export const useGoodStockStore = create<GoodStockStoreState>((set, get) => {
       });
 
       try {
+        await ensureWorkspaceId();
+        if (epoch !== wsClient.getEpoch()) {
+          return;
+        }
         const existingAnchors = get().anchors;
         const [
           catalog,
