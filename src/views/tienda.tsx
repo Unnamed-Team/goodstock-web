@@ -180,22 +180,15 @@ export function TiendaPage({
   };
 
   const handleAddCombo = (skuIds: string[]): void => {
-    let lastAdded: ProductSpec | null = null;
-    for (const skuId of skuIds) {
+    const addable = skuIds.flatMap((skuId): ProductSpec[] => {
       const product = productsBySku[skuId];
       if (product === undefined) {
-        continue;
+        return [];
       }
       const available = inventoryBySku[skuId]?.available_online ?? product.initial_stock;
-      const inCart = cartQtyBySku[skuId] ?? 0;
-      if (available > inCart) {
-        addItem(product, 1, false);
-        lastAdded = product;
-      }
-    }
-    if (lastAdded !== null) {
-      addItem(lastAdded, 0, true);
-    }
+      return available > (cartQtyBySku[skuId] ?? 0) ? [product] : [];
+    });
+    addable.forEach((product, index) => addItem(product, 1, index === addable.length - 1));
   };
 
   const isFilteredView =
