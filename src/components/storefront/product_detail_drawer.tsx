@@ -148,7 +148,7 @@ export function ProductDetailDrawer({
           <ProductImageBox
             imageUrl={product.image_url}
             alt={product.name}
-            className="aspect-square w-full rounded-2xl"
+            className="aspect-square w-full shrink-0 rounded-2xl"
             paddingClassName="p-6"
             iconClassName="size-14 text-[#6f5d54]"
           />
