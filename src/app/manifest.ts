@@ -3,14 +3,14 @@ import { APP_ROUTES } from "../routes_config";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "GoodStock · Operaciones",
+    name: "GoodStock",
     short_name: "GoodStock",
     description:
       "Plataforma operativa de inventario y reposición en tiempo real para retail.",
     start_url: APP_ROUTES.reposiciones,
     display: "standalone",
-    background_color: "#09090b",
-    theme_color: "#22C55E",
+    background_color: "#EEF1F4",
+    theme_color: "#1F4FD1",
     icons: [
       {
         src: "/icon-192.png",

@@ -1,15 +1,15 @@
 export const PALETTE = {
-  background: '#DDE7F5',
+  background: '#DDE3EA',
   floor: '#E9E4D8',
-  wall: '#2F6F73',
-  accent: '#F2B134',
+  wall: '#3A4D66',
+  accent: '#FFC933',
   shelf: '#FFFFFF',
   shelfBase: '#A9AFB8',
-  dark: '#2B3440',
+  dark: '#17222E',
   wood: '#A87B4F',
   cardboard: '#C9975B',
-  reserved: '#2B3440',
-  status: { ok: '#2E9E4F', low: '#E8871E', empty: '#C8323C', review: '#7B4FC9' },
+  reserved: '#17222E',
+  status: { ok: '#1E7A4C', low: '#E0A100', empty: '#C62F2F', review: '#7B4FC9' },
 } as const;
 
 export const LAYOUT = {

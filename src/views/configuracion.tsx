@@ -56,9 +56,9 @@ function StoreSettingsForm({ settings, isBusy, onSave }: SettingsFormProps): Rea
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <label className="flex flex-col gap-1.5 text-xs">
-          <span className="font-medium text-[var(--ink-primary)]">
-            Ventana de conciliación (segundos)
+        <label className="flex flex-col justify-between gap-1.5">
+          <span className="font-bold">
+            Segundos de espera antes de alertar
           </span>
           <input
             type="number"
@@ -66,13 +66,13 @@ function StoreSettingsForm({ settings, isBusy, onSave }: SettingsFormProps): Rea
             max={3600}
             value={windowSeconds}
             onChange={(event) => setWindowSeconds(event.target.value)}
-            className="h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-canvas)] px-3 tabular-nums text-xs text-[var(--ink-primary)]"
+            className="min-h-12 rounded-md border border-[var(--border-strong)] bg-[var(--surface-canvas)] px-3 text-base"
           />
         </label>
 
-        <label className="flex flex-col gap-1.5 text-xs">
-          <span className="font-medium text-[var(--ink-primary)]">
-            Umbral de confianza de cámaras (0.05 – 0.99)
+        <label className="flex flex-col justify-between gap-1.5">
+          <span className="font-bold">
+            Confianza mínima de las cámaras, de 0.05 a 0.99
           </span>
           <input
             type="number"
@@ -81,7 +81,7 @@ function StoreSettingsForm({ settings, isBusy, onSave }: SettingsFormProps): Rea
             max={0.99}
             value={confidenceThreshold}
             onChange={(event) => setConfidenceThreshold(event.target.value)}
-            className="h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-canvas)] px-3 tabular-nums text-xs text-[var(--ink-primary)]"
+            className="min-h-12 rounded-md border border-[var(--border-strong)] bg-[var(--surface-canvas)] px-3 text-base"
           />
         </label>
       </div>
@@ -90,10 +90,10 @@ function StoreSettingsForm({ settings, isBusy, onSave }: SettingsFormProps): Rea
         <button
           type="submit"
           disabled={isBusy}
-          className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-[var(--action)] bg-[var(--action)] px-4 text-xs font-semibold text-[var(--action-ink)] transition-opacity hover:opacity-90 disabled:opacity-50"
+          className="btn btn-primary"
         >
-          <Save className="size-3.5" />
-          <span>Guardar parámetros</span>
+          <Save aria-hidden="true" className="size-4" />
+          <span>Guardar cambios</span>
         </button>
       </div>
     </form>
@@ -164,27 +164,23 @@ export function ConfiguracionPage(): ReactElement {
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h1 className="font-display text-xl font-bold text-[var(--ink-primary)]">
-          Configuración y sistema
-        </h1>
-        <p className="text-sm text-[var(--ink-secondary)]">
-          Apariencia, modo de operación, parámetros de sala y estado del servicio.
-        </p>
+        <h1 className="text-2xl font-extrabold">Configuración</h1>
+        <p className="text-[var(--ink-secondary)]">Apariencia, sala que estás viendo y ajustes de la tienda.</p>
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <section className="flex flex-col gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-panel)] p-4">
-          <h2 className="text-sm font-semibold text-[var(--ink-primary)]">Apariencia</h2>
+        <section className="flex flex-col gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-panel)] p-4">
+          <h2 className="text-lg font-extrabold">Apariencia</h2>
           <div
             role="group"
             aria-label="Selector de tema"
-            className="grid grid-cols-3 gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-1 text-xs"
+            className="segmented"
           >
             {(
               [
-                { id: "light", label: "Claro", icon: <Sun className="size-3.5" /> },
-                { id: "dark", label: "Oscuro", icon: <Moon className="size-3.5" /> },
-                { id: "system", label: "Sistema", icon: <Monitor className="size-3.5" /> },
+                { id: "light", label: "Claro", icon: <Sun className="size-4" /> },
+                { id: "dark", label: "Oscuro", icon: <Moon className="size-4" /> },
+                { id: "system", label: "Sistema", icon: <Monitor className="size-4" /> },
               ] as const
             ).map((option) => (
               <button
@@ -192,11 +188,7 @@ export function ConfiguracionPage(): ReactElement {
                 type="button"
                 aria-pressed={themeMode === option.id}
                 onClick={() => setThemeMode(option.id)}
-                className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-md px-3 py-2 font-medium transition-colors ${
-                  themeMode === option.id
-                    ? "bg-[var(--accent-primary)] text-[var(--accent-primary-ink)]"
-                    : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
-                }`}
+                className="segment inline-flex items-center justify-center gap-1.5"
               >
                 {option.icon}
                 <span>{option.label}</span>
@@ -204,15 +196,15 @@ export function ConfiguracionPage(): ReactElement {
             ))}
           </div>
 
-          <h2 className="mt-2 text-sm font-semibold text-[var(--ink-primary)]">
-            Modo de operación
+          <h2 className="mt-2 text-lg font-extrabold">
+            Sala que estás viendo
           </h2>
-          <div className="grid grid-cols-2 gap-2 text-xs">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <button
               type="button"
               disabled={isBusy}
               onClick={() => handleScenarioSwitch("sim_lider")}
-              className={`cursor-pointer rounded-lg border px-3 py-2.5 text-left font-medium transition-colors ${
+              className={`min-h-12 cursor-pointer rounded-md border-2 px-3 text-left font-bold ${
                 scenarioId === "sim_lider"
                   ? "border-[var(--action)] bg-[var(--action-soft)] text-[var(--ink-primary)]"
                   : "border-[var(--border-subtle)] bg-[var(--surface-canvas)] text-[var(--ink-secondary)]"
@@ -227,7 +219,7 @@ export function ConfiguracionPage(): ReactElement {
                 aria-disabled={liveCameraBlocked || undefined}
                 aria-describedby={liveCameraBlocked ? liveCameraTooltipId : undefined}
                 onClick={() => handleScenarioSwitch("live_camera")}
-                className={`inline-flex w-full items-center gap-2 rounded-lg border px-3 py-2.5 text-left font-medium transition-colors ${
+                className={`inline-flex min-h-12 w-full items-center gap-2 rounded-md border-2 px-3 text-left font-bold ${
                   scenarioId === "live_camera"
                     ? "cursor-pointer border-[var(--action)] bg-[var(--action-soft)] text-[var(--ink-primary)]"
                     : liveCameraBlocked
@@ -235,14 +227,14 @@ export function ConfiguracionPage(): ReactElement {
                       : "cursor-pointer border-[var(--border-subtle)] bg-[var(--surface-canvas)] text-[var(--ink-secondary)]"
                 }`}
               >
-                <Camera className="size-3.5 shrink-0" />
+                <Camera className="size-4 shrink-0" />
                 <span>Cámara en vivo</span>
               </button>
               {liveCameraBlocked ? (
                 <span
                   id={liveCameraTooltipId}
                   role="tooltip"
-                  className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 hidden w-max max-w-56 -translate-x-1/2 rounded-md border border-[var(--border-strong)] bg-[var(--surface-panel)] px-2.5 py-1.5 text-center text-[11px] font-medium text-[var(--ink-secondary)] opacity-0 shadow-md transition-opacity [@media(hover:hover)_and_(pointer:fine)]:md:block [@media(hover:hover)_and_(pointer:fine)]:md:group-hover:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:md:group-focus-within:opacity-100"
+                  className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 hidden w-max max-w-56 -translate-x-1/2 rounded-md border border-[var(--border-strong)] bg-[var(--surface-panel)] px-2.5 py-1.5 text-center text-sm font-medium text-[var(--ink-secondary)] opacity-0 shadow-md transition-opacity [@media(hover:hover)_and_(pointer:fine)]:md:block [@media(hover:hover)_and_(pointer:fine)]:md:group-hover:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:md:group-focus-within:opacity-100"
                 >
                   Señal de cámara no disponible en este momento.
                 </span>
@@ -251,24 +243,24 @@ export function ConfiguracionPage(): ReactElement {
           </div>
         </section>
 
-        <section className="flex flex-col justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-panel)] p-4">
+        <section className="flex flex-col justify-between gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-panel)] p-4">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="flex items-center gap-2 text-sm font-semibold text-[var(--ink-primary)]">
+            <h2 className="flex items-center gap-2 text-lg font-extrabold">
               <Activity className="size-4 text-[var(--state-ok)]" />
               Estado del servicio
             </h2>
             <button
               type="button"
               onClick={() => void refreshApiHealth()}
-              className="cursor-pointer rounded-md border border-[var(--border-subtle)] px-2.5 py-1 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+              className="btn btn-quiet"
             >
               Actualizar
             </button>
           </div>
 
-          <dl className="grid grid-cols-3 gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-3 tabular-nums text-xs tabular-nums">
+          <dl className="grid grid-cols-3 gap-2 rounded-md bg-[var(--surface-elevated)] p-3 tabular-nums">
             <div>
-              <dt className="text-[11px] text-[var(--ink-muted)]">Estado</dt>
+              <dt className="text-sm text-[var(--ink-muted)]">Estado</dt>
               <dd className="font-semibold text-[var(--state-ok)]">
                 {apiHealth !== null
                   ? apiHealth.status === "ok"
@@ -278,22 +270,22 @@ export function ConfiguracionPage(): ReactElement {
               </dd>
             </div>
             <div>
-              <dt className="text-[11px] text-[var(--ink-muted)]">Tiempo activo</dt>
+              <dt className="text-sm text-[var(--ink-muted)]">Tiempo activo</dt>
               <dd className="font-semibold text-[var(--ink-primary)]">
-                {apiHealth !== null ? `${Math.round(apiHealth.uptime_ms / 1000)}s` : "—"}
+                {apiHealth !== null ? `${Math.round(apiHealth.uptime_ms / 1000)} s` : "—"}
               </dd>
             </div>
             <div>
-              <dt className="text-[11px] text-[var(--ink-muted)]">Actualizaciones</dt>
+              <dt className="text-sm text-[var(--ink-muted)]">Actualizaciones</dt>
               <dd className="font-semibold text-[var(--ink-primary)]">{lastSeq}</dd>
             </div>
           </dl>
         </section>
       </div>
 
-      <section className="flex flex-col gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-panel)] p-4">
-        <h2 className="text-sm font-semibold text-[var(--ink-primary)]">
-          Parámetros de control en sala
+      <section className="flex flex-col gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-panel)] p-4">
+        <h2 className="text-lg font-extrabold">
+          Ajustes de la tienda
         </h2>
         {settings !== null ? (
           <StoreSettingsForm
@@ -310,12 +302,12 @@ export function ConfiguracionPage(): ReactElement {
             }
           />
         ) : (
-          <p className="text-xs text-[var(--ink-muted)]">Cargando configuración...</p>
+          <p className="text-[var(--ink-secondary)]">Cargando los ajustes. Si no aparecen, vuelve a cargar la página.</p>
         )}
       </section>
 
-      <details className="group rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-panel)]">
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 p-4 text-sm font-semibold text-[var(--ink-primary)]">
+      <details className="group rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-panel)]">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 p-4 font-bold text-[var(--ink-primary)]">
           <span className="flex items-center gap-2">
             <FlaskConical className="size-4 text-[var(--ink-secondary)]" />
             <span>Herramientas de pruebas y simulación</span>
@@ -328,12 +320,12 @@ export function ConfiguracionPage(): ReactElement {
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-3">
               <div className="space-y-0.5">
                 <div className="flex items-center gap-2">
-                  <p className="text-xs font-semibold text-[var(--ink-primary)]">
+                  <p className="font-bold">
                     Tráfico automático de clientes
                   </p>
                   <span
                     role="status"
-                    className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                    className={`rounded-full px-2 py-0.5 text-sm font-medium ${
                       automaticTrafficEnabled
                         ? "bg-[var(--action-soft)] text-[var(--state-ok)]"
                         : "bg-[var(--surface-elevated)] text-[var(--ink-secondary)]"
@@ -342,7 +334,7 @@ export function ConfiguracionPage(): ReactElement {
                     {automaticTrafficEnabled ? "Activo" : "En pausa"}
                   </span>
                 </div>
-                <p className="text-xs text-[var(--ink-muted)]">
+                <p className="text-sm text-[var(--ink-muted)]">
                   Simula retiros, devoluciones y compras en caja automáticamente.
                 </p>
               </div>
@@ -350,16 +342,12 @@ export function ConfiguracionPage(): ReactElement {
                 type="button"
                 disabled={isBusy}
                 onClick={handleToggleAutomaticTraffic}
-                className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border px-3 text-xs font-semibold disabled:opacity-50 ${
-                  automaticTrafficEnabled
-                    ? "border-[var(--border-subtle)] bg-[var(--surface-panel)] text-[var(--ink-primary)] hover:bg-[var(--surface-elevated)]"
-                    : "border-[var(--action)] bg-[var(--action)] text-[var(--action-ink)] hover:brightness-95"
-                }`}
+                className="btn btn-secondary"
               >
                 {automaticTrafficEnabled ? (
-                  <Pause className="size-3.5" />
+                  <Pause className="size-4" />
                 ) : (
-                  <Play className="size-3.5" />
+                  <Play className="size-4" />
                 )}
                 <span>{automaticTrafficEnabled ? "Pausar tráfico" : "Activar tráfico"}</span>
               </button>
@@ -371,27 +359,27 @@ export function ConfiguracionPage(): ReactElement {
               type="button"
               disabled={isBusy}
               onClick={() => void triggerRushHour()}
-              className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-canvas)] px-3 text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)] disabled:opacity-50"
+              className="btn btn-secondary"
             >
-              <Flame className="size-3.5 text-[var(--signal-amber)]" />
+              <Flame aria-hidden="true" className="size-4" />
               <span>Simular hora punta</span>
             </button>
             <button
               type="button"
               disabled={isBusy}
               onClick={() => void injectPhantomStock()}
-              className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-canvas)] px-3 text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)] disabled:opacity-50"
+              className="btn btn-secondary"
             >
-              <Ghost className="size-3.5 text-[var(--signal-critical)]" />
+              <Ghost aria-hidden="true" className="size-4" />
               <span>Simular diferencia de inventario</span>
             </button>
             <button
               type="button"
               disabled={isBusy}
               onClick={openDialog}
-              className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--signal-critical)]/40 bg-[var(--signal-critical)]/10 px-3 text-xs font-medium text-[var(--signal-critical)] hover:bg-[var(--signal-critical)]/20 disabled:opacity-50"
+              className="btn border-[var(--signal-critical)] text-[var(--signal-critical)]"
             >
-              <RotateCcw className="size-3.5" />
+              <RotateCcw className="size-4" />
               <span>Restablecer tienda de prueba</span>
             </button>
           </div>
@@ -402,7 +390,7 @@ export function ConfiguracionPage(): ReactElement {
         dialogRef={dialogRef}
         brand="panel"
         tone="danger"
-        badge="Acción destructiva"
+        badge="No se puede deshacer"
         icon={<RotateCcw className="size-5" />}
         title="¿Restablecer tienda de prueba?"
         description="Se restablecerán el stock, las alertas pendientes y el historial de esta vista al estado inicial."
