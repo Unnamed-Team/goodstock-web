@@ -127,7 +127,7 @@ export function SesionPage(): ReactElement {
   return (
     <div className="flex max-w-2xl flex-col gap-4">
       <div>
-        <h1 className="text-2xl font-extrabold">Sesión</h1>
+        <h1 className="text-2xl font-bold">Sesión</h1>
         <p className="text-[var(--ink-secondary)]">Quién está de turno y en qué tienda.</p>
       </div>
 

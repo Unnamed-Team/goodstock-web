@@ -20,14 +20,26 @@
 
 .gs-tour .driver-popover-title {
   font-family: var(--font-display-loaded), system-ui, sans-serif;
+  font-stretch: normal;
+  font-weight: 700;
   font-size: 17px;
   letter-spacing: -0.015em;
   padding-inline-end: 22px;
 }
 
-.gs-tour .driver-popover-description { color: var(--ink-secondary); }
-.gs-tour .driver-popover-close-btn { color: var(--ink-secondary); inset: 10px 8px auto auto; }
-.gs-tour .driver-popover-close-btn:hover { color: var(--ink-primary); }
+.gs-tour .driver-popover-description {
+  color: var(--ink-secondary);
+  line-height: 1.5;
+}
+
+.gs-tour .driver-popover-close-btn {
+  color: var(--ink-secondary);
+  inset: 10px 8px auto auto;
+}
+
+.gs-tour .driver-popover-close-btn:hover {
+  color: var(--ink-primary);
+}
 
 .gs-tour .driver-popover-footer-btn {
   border: 1px solid var(--border-subtle);
@@ -36,13 +48,19 @@
   background: var(--surface-elevated);
   font: inherit;
   font-size: 13px;
+  font-weight: 600;
   padding: 7px 10px;
   cursor: pointer;
 }
 
-.gs-tour .driver-popover-footer { border-top: 1px solid var(--border-subtle); padding-top: 12px; }
+.gs-tour .driver-popover-footer {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 12px;
+}
+
 .gs-tour .driver-popover-progress-text {
-  font-family: var(--font-display-loaded), system-ui, sans-serif;
+  font-family: var(--font-sans-loaded), system-ui, sans-serif;
+  font-stretch: normal;
   font-variant-numeric: tabular-nums;
   font-size: 13px;
   color: var(--ink-secondary);
@@ -55,9 +73,27 @@
   font-weight: 600;
 }
 
-.gs-tour .driver-popover-footer-btn:hover { filter: brightness(0.94); }
-.gs-tour button:focus-visible { outline: 2px solid var(--tour-accent); outline-offset: 2px; }
-.gs-tour .driver-popover-arrow-side-left { border-left-color: var(--surface-panel); }
-.gs-tour .driver-popover-arrow-side-right { border-right-color: var(--surface-panel); }
-.gs-tour .driver-popover-arrow-side-top { border-top-color: var(--surface-panel); }
-.gs-tour .driver-popover-arrow-side-bottom { border-bottom-color: var(--surface-panel); }
+.gs-tour .driver-popover-footer-btn:hover {
+  filter: brightness(0.94);
+}
+
+.gs-tour button:focus-visible {
+  outline: 2px solid var(--tour-accent);
+  outline-offset: 2px;
+}
+
+.gs-tour .driver-popover-arrow-side-left {
+  border-left-color: var(--surface-panel);
+}
+
+.gs-tour .driver-popover-arrow-side-right {
+  border-right-color: var(--surface-panel);
+}
+
+.gs-tour .driver-popover-arrow-side-top {
+  border-top-color: var(--surface-panel);
+}
+
+.gs-tour .driver-popover-arrow-side-bottom {
+  border-bottom-color: var(--surface-panel);
+}

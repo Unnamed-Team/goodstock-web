@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { AlertTriangle, ArrowUp, MapPin, PackagePlus } from "lucide-react";
+import { MapPin, ShieldAlert } from "lucide-react";
 import { formatAisle } from "../../lib/format_aisle";
 import type { RestockTask, UrgencyLevel } from "../../services/api_client";
 import { RestockAction, ShelfMeter } from "../ui/restock_action_button";
@@ -9,32 +9,20 @@ type PriorityQueueItemProps = {
   isLead: boolean;
   isSelected: boolean;
   isLoading: boolean;
+  pendingAlertCount: number;
   onSelect: (taskId: string) => void;
   onDispatch: (skuId: string) => void;
   onCancelDispatch: (skuId: string) => void;
-};
-
-type UrgencyStyle = {
-  label: string;
-  tag: string;
-  icon: ReactElement | null;
+  onReviewAlert: (skuId: string) => void;
 };
 
 const quietTag = "bg-[var(--attention-soft)] text-[var(--attention-soft-ink)]";
 
-const urgencyStyles: Record<UrgencyLevel, UrgencyStyle> = {
-  CRITICAL: {
-    label: "Urgencia crítica",
-    tag: "bg-[var(--critical-solid)] text-[var(--critical-solid-ink)]",
-    icon: <AlertTriangle aria-hidden="true" className="size-4 shrink-0" />,
-  },
-  HIGH: {
-    label: "Urgencia alta",
-    tag: "bg-[var(--attention)] text-[var(--attention-ink)]",
-    icon: <ArrowUp aria-hidden="true" className="size-4 shrink-0" />,
-  },
-  MEDIUM: { label: "Urgencia media", tag: quietTag, icon: null },
-  LOW: { label: "Urgencia baja", tag: quietTag, icon: null },
+const urgencyTagClass: Record<UrgencyLevel, string> = {
+  CRITICAL: "bg-[var(--critical-solid)] text-[var(--critical-solid-ink)]",
+  HIGH: "bg-[var(--attention)] text-[var(--attention-ink)]",
+  MEDIUM: quietTag,
+  LOW: quietTag,
 };
 
 export function PriorityQueueItem({
@@ -42,14 +30,16 @@ export function PriorityQueueItem({
   isLead,
   isSelected,
   isLoading,
+  pendingAlertCount,
   onSelect,
   onDispatch,
   onCancelDispatch,
+  onReviewAlert,
 }: PriorityQueueItemProps): ReactElement {
-  const urgency = urgencyStyles[task.urgency];
-  const tagClass = isLead && task.urgency !== "CRITICAL"
-    ? "bg-[var(--attention)] text-[var(--attention-ink)]"
-    : urgency.tag;
+  const tagClass =
+    isLead && task.urgency !== "CRITICAL"
+      ? "bg-[var(--attention)] text-[var(--attention-ink)]"
+      : urgencyTagClass[task.urgency];
 
   return (
     <li
@@ -58,32 +48,30 @@ export function PriorityQueueItem({
       }`}
     >
       <div
-        className={`flex shrink-0 flex-col items-center justify-start gap-1 px-1 pt-4 text-center ${tagClass} ${
-          isLead ? "w-28 sm:w-36" : "w-[4.75rem] sm:w-24"
+        className={`flex shrink-0 flex-col items-center justify-center gap-1.5 px-2 py-3 text-center ${tagClass} ${
+          isLead ? "w-28 sm:w-32" : "w-24 sm:w-28"
         }`}
       >
+        <span className="text-xs font-bold leading-none opacity-90">En sala</span>
+        <span className="font-figure inline-flex items-baseline leading-none">
+          <span className={isLead ? "text-4xl sm:text-5xl" : "text-2xl sm:text-3xl"}>
+            {task.observed_shelf_stock}
+          </span>
+          <span className={isLead ? "text-lg opacity-75 sm:text-xl" : "text-sm opacity-75 sm:text-base"}>
+            /{task.shelf_capacity}
+          </span>
+        </span>
         {task.units_to_restock > 0 ? (
-          <>
-            <span className="text-sm font-bold leading-none">Reponer</span>
-            <span className={`font-figure leading-none ${isLead ? "text-7xl sm:text-8xl" : "text-5xl"}`}>
-              {task.units_to_restock}
-            </span>
-            <span className="text-sm leading-none">
-              {task.units_to_restock === 1 ? "unidad" : "unidades"}
-            </span>
-          </>
+          <span className="text-xs font-semibold leading-tight opacity-90">
+            Reponer {task.units_to_restock}
+          </span>
         ) : (
-          <PackagePlus aria-hidden="true" className="size-8" />
+          <span className="text-xs font-semibold leading-tight opacity-90">Completa</span>
         )}
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col gap-1 px-3 py-3 sm:px-4">
-        {isLead ? (
-          <p className="font-display text-sm font-extrabold text-[var(--action-text)]">
-            Repón esto primero
-          </p>
-        ) : null}
-        <h3 className={`font-bold leading-tight ${isLead ? "text-2xl" : "text-lg"}`}>
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5 px-3 py-3 sm:px-4">
+        <h3 className={`font-bold leading-tight ${isLead ? "text-xl sm:text-2xl" : "text-lg"}`}>
           {task.product_name}
         </h3>
         <button
@@ -91,7 +79,7 @@ export function PriorityQueueItem({
           aria-label={`Ver ${task.product_name} en el mapa, ${formatAisle(task.aisle)}`}
           aria-pressed={isSelected}
           onClick={() => onSelect(task.task_id)}
-          className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 self-start text-left font-bold text-[var(--ink-primary)] underline decoration-[var(--border-strong)] underline-offset-4"
+          className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 self-start text-left text-sm font-bold text-[var(--ink-primary)] underline decoration-[var(--border-strong)] underline-offset-4"
         >
           <MapPin aria-hidden="true" className="size-4 shrink-0" />
           {formatAisle(task.aisle)}
@@ -107,21 +95,28 @@ export function PriorityQueueItem({
           storeTotalStock={task.store_total_stock}
           assignmentStatus={task.assignment_status}
           urgency={task.urgency}
+          showCaption={false}
         />
 
-        <div className={`flex gap-x-3 gap-y-2 ${isLead ? "flex-col" : "flex-wrap items-center justify-between"}`}>
-          <p
-            className={`flex items-center gap-1 text-sm ${
-              task.urgency === "CRITICAL"
-                ? "font-bold text-[var(--signal-critical)]"
-                : task.urgency === "HIGH"
-                  ? "font-bold text-[var(--signal-amber)]"
-                  : "text-[var(--ink-secondary)]"
-            }`}
-          >
-            {urgency.icon}
-            {urgency.label}
-          </p>
+        <div
+          className={`flex gap-x-3 gap-y-2 pt-0.5 ${
+            isLead ? "flex-col" : "flex-wrap items-center justify-between"
+          }`}
+        >
+          {pendingAlertCount > 0 ? (
+            <button
+              type="button"
+              onClick={() => onReviewAlert(task.sku_id)}
+              className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 self-start text-sm font-bold text-[var(--signal-amber)] underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-current"
+            >
+              <ShieldAlert aria-hidden="true" className="size-4 shrink-0" />
+              {pendingAlertCount === 1
+                ? "Verificar diferencia"
+                : `${pendingAlertCount} diferencias por verificar`}
+            </button>
+          ) : (
+            <span aria-hidden="true" className={isLead ? "hidden" : "flex-1"} />
+          )}
           <RestockAction
             observedStock={task.observed_shelf_stock}
             shelfCapacity={task.shelf_capacity}

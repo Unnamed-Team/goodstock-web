@@ -164,13 +164,13 @@ export function ConfiguracionPage(): ReactElement {
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h1 className="text-2xl font-extrabold">Configuración</h1>
+        <h1 className="text-2xl font-bold">Configuración</h1>
         <p className="text-[var(--ink-secondary)]">Apariencia, sala que estás viendo y ajustes de la tienda.</p>
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <section className="flex flex-col gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-panel)] p-4">
-          <h2 className="text-lg font-extrabold">Apariencia</h2>
+          <h2 className="text-lg font-bold">Apariencia</h2>
           <div
             role="group"
             aria-label="Selector de tema"
@@ -196,7 +196,7 @@ export function ConfiguracionPage(): ReactElement {
             ))}
           </div>
 
-          <h2 className="mt-2 text-lg font-extrabold">
+          <h2 className="mt-2 text-lg font-bold">
             Sala que estás viendo
           </h2>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -245,7 +245,7 @@ export function ConfiguracionPage(): ReactElement {
 
         <section className="flex flex-col justify-between gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-panel)] p-4">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="flex items-center gap-2 text-lg font-extrabold">
+            <h2 className="flex items-center gap-2 text-lg font-bold">
               <Activity className="size-4 text-[var(--state-ok)]" />
               Estado del servicio
             </h2>
@@ -284,7 +284,7 @@ export function ConfiguracionPage(): ReactElement {
       </div>
 
       <section className="flex flex-col gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-panel)] p-4">
-        <h2 className="text-lg font-extrabold">
+        <h2 className="text-lg font-bold">
           Ajustes de la tienda
         </h2>
         {settings !== null ? (

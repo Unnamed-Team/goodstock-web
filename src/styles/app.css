@@ -2,6 +2,23 @@
 @import "./tokens.css";
 
 @supports not (scrollbar-color: auto) {
+  .thin-x-scroll {
+    scrollbar-width: auto;
+  }
+
+  .thin-x-scroll::-webkit-scrollbar {
+    height: 6px;
+  }
+
+  .thin-x-scroll::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 999px;
+  }
+
+  .thin-x-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
   ::-webkit-scrollbar {
     width: 12px;
     height: 12px;
@@ -39,8 +56,8 @@ h3,
 h4,
 .font-display {
   font-family: var(--font-display);
-  font-stretch: 112%;
-  letter-spacing: -0.01em;
+  font-stretch: normal;
+  letter-spacing: -0.015em;
 }
 
 .tabular-nums,
@@ -50,10 +67,10 @@ table {
 
 .font-figure {
   font-family: var(--font-display);
-  font-stretch: 72%;
-  font-weight: 800;
+  font-stretch: normal;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0;
+  letter-spacing: -0.02em;
 }
 
 .cuadra {
@@ -210,12 +227,11 @@ table {
     opacity: 0.4;
   }
 
-  .shelf-units {
-    mask-image: repeating-linear-gradient(
-      90deg,
-      #000 0 calc(100% / var(--units) - 2px),
-      transparent 0 calc(100% / var(--units))
-    );
+  .thin-x-scroll {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
   }
 
   .route-line {

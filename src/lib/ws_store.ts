@@ -357,7 +357,7 @@ export const useGoodStockStore = create<GoodStockStoreState>((set, get) => {
     },
 
     selectBay: (bayId: string | null): void => {
-      set({ selectedBayId: bayId });
+      set({ selectedBayId: bayId, selectedTaskId: null });
     },
 
     dispatchRestock: async (skuId: string): Promise<void> => {

@@ -37,7 +37,7 @@ export function AlertReviewDialog({
     >
       <div className="flex flex-col gap-4 overflow-y-auto p-5">
         <div className="flex flex-col gap-1.5">
-          <h2 id={dialogTitleId} className="text-xl font-extrabold">
+          <h2 id={dialogTitleId} className="text-xl font-bold">
             Verificar diferencia
           </h2>
           {activeAlert !== null ? (

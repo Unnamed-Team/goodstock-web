@@ -1,11 +1,10 @@
 import type { ReactElement } from "react";
 import { Package } from "lucide-react";
-import type { BaySkuEntry } from "../../hooks/use_active_bay";
-import { formatAisle } from "../../lib/format_aisle";
-import type { BayAnchor, RestockTask } from "../../services/api_client";
+import type { AisleGroup, BaySkuEntry } from "../../hooks/use_active_bay";
+import type { RestockTask } from "../../services/api_client";
 
 type SelectedBaySummaryProps = {
-  bay: BayAnchor;
+  aisleGroup: AisleGroup;
   skus: BaySkuEntry[];
   tasks: RestockTask[];
   pendingAction: string | null;
@@ -14,7 +13,7 @@ type SelectedBaySummaryProps = {
 };
 
 export function SelectedBaySummary({
-  bay,
+  aisleGroup,
   skus,
   tasks,
   pendingAction,
@@ -26,13 +25,18 @@ export function SelectedBaySummary({
     taskBySku.set(task.sku_id, task);
   }
 
+  const headerLabel =
+    aisleGroup.sections.length > 0
+      ? `${aisleGroup.aisleTitle}, ${aisleGroup.sections.join(" y ")}`
+      : aisleGroup.aisleTitle;
+
   return (
     <div className="flex flex-col gap-2 border-t-2 border-[var(--border-subtle)] pt-3">
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2">
           <Package className="size-4 shrink-0 text-[var(--ink-secondary)]" />
           <p className="truncate text-sm font-semibold text-[var(--ink-primary)]">
-            {formatAisle(bay.aisle)}
+            {headerLabel}
           </p>
         </div>
       </div>
@@ -61,10 +65,13 @@ export function SelectedBaySummary({
                 </p>
                 <p
                   className={`tabular-nums ${
-                    lowShelf ? "font-bold text-[var(--signal-critical)]" : "text-[var(--ink-secondary)]"
+                    lowShelf
+                      ? "font-bold text-[var(--signal-critical)]"
+                      : "text-[var(--ink-secondary)]"
                   }`}
                 >
-                  {observed} de {capacity} en sala, {backroom} en bodega
+                  {observed}/{capacity} en sala, {backroom} en bodega
+                  {entry.sectionLabel !== null ? ` · ${entry.sectionLabel}` : ""}
                 </p>
               </div>
 

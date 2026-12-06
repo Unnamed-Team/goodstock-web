@@ -115,7 +115,7 @@ export function AlertasPage(): ReactElement {
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div>
-          <h1 className="text-2xl font-extrabold">Alertas</h1>
+          <h1 className="text-2xl font-bold">Alertas</h1>
           <p className="text-[var(--ink-secondary)]">
             Diferencias entre la góndola, el sistema y la caja.
           </p>
@@ -145,7 +145,7 @@ export function AlertasPage(): ReactElement {
       {filteredAlerts.length === 0 ? (
         <div className="flex flex-col items-center gap-2 rounded-lg border-2 border-dashed border-[var(--border-strong)] px-4 py-12 text-center">
           <ClipboardCheck aria-hidden="true" className="size-8 text-[var(--ink-secondary)]" />
-          <p className="font-display text-lg font-extrabold">
+          <p className="font-display text-lg font-bold">
             {connectionStatus !== "live"
               ? "Esperando las alertas"
               : filterTab === "pending"

@@ -8,7 +8,6 @@ import "../styles/app.css";
 
 const archivo = Archivo({
   subsets: ["latin"],
-  axes: ["wdth"],
   variable: "--font-display-loaded",
   display: "swap",
 });

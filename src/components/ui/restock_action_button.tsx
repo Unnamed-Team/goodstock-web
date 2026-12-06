@@ -2,6 +2,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useMemo,
   useRef,
   useState,
   type CSSProperties,
@@ -10,6 +11,11 @@ import {
 import { createPortal } from "react-dom";
 import { Check, Footprints, PackagePlus, PackageX, Send } from "lucide-react";
 import type { AssignmentStatus, UrgencyLevel } from "../../services/api_client";
+
+const CELL_SIZE_PX = 9;
+const CELL_GAP_PX = 3;
+const CELL_PITCH_PX = CELL_SIZE_PX + CELL_GAP_PX;
+const MAX_VISIBLE_ROWS = 3;
 
 type ShelfMeterProps = {
   observedStock: number;
@@ -21,6 +27,7 @@ type ShelfMeterProps = {
   storeTotalStock: number;
   assignmentStatus: AssignmentStatus;
   urgency: UrgencyLevel;
+  showCaption?: boolean;
 };
 
 type RestockActionProps = {
@@ -54,7 +61,7 @@ function resolveSeverityTone(
   return urgency === "HIGH" ? "danger" : "normal";
 }
 
-function barFillClass(
+function cellFillClass(
   assignmentStatus: AssignmentStatus,
   tone: "bad" | "danger" | "normal",
 ): string {
@@ -81,17 +88,77 @@ export function ShelfMeter({
   storeTotalStock,
   assignmentStatus,
   urgency,
+  showCaption = true,
 }: ShelfMeterProps): ReactElement {
   const safeCap = Math.max(1, shelfCapacity);
+  const clampedObserved = Math.max(0, Math.min(safeCap, observedStock));
   const resolvedMisplaced = misplacedQty ?? 0;
   const resolvedCartQty = activeCartQty ?? Math.max(0, pendingRemovals - resolvedMisplaced);
-  const pct = Math.max(0, Math.min(100, Math.round((observedStock / safeCap) * 100)));
-  const tone = resolveSeverityTone(observedStock, safeCap, urgency);
+  const tone = resolveSeverityTone(clampedObserved, safeCap, urgency);
+  const activeFill = cellFillClass(assignmentStatus, tone);
 
   const tooltipId = useId();
-  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const triggerRef = useRef<HTMLDivElement | null>(null);
+  const scrollerRef = useRef<HTMLDivElement | null>(null);
+  const lastScrolledStockRef = useRef<number | null>(null);
+  const [containerWidth, setContainerWidth] = useState(0);
   const [tooltipOpen, setTooltipOpen] = useState(false);
   const [coords, setCoords] = useState<TooltipCoords | null>(null);
+
+  useEffect(() => {
+    const el = triggerRef.current;
+    if (el === null) {
+      return;
+    }
+    const updateWidth = (): void => {
+      setContainerWidth(el.clientWidth);
+    };
+    updateWidth();
+    if (typeof ResizeObserver === "undefined") {
+      return;
+    }
+    const observer = new ResizeObserver((entries) => {
+      const entry = entries[0];
+      if (entry !== undefined) {
+        setContainerWidth(entry.contentRect.width);
+      }
+    });
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
+
+  const isOverflowing = useMemo((): boolean => {
+    if (containerWidth <= 0) {
+      return false;
+    }
+    const colsPerView = Math.max(1, Math.floor((containerWidth + CELL_GAP_PX) / CELL_PITCH_PX));
+    const neededRows = Math.ceil(safeCap / colsPerView);
+    return neededRows > MAX_VISIBLE_ROWS;
+  }, [containerWidth, safeCap]);
+
+  useEffect(() => {
+    if (!isOverflowing) {
+      lastScrolledStockRef.current = null;
+      return;
+    }
+    const scroller = scrollerRef.current;
+    if (scroller === null) {
+      return;
+    }
+    if (lastScrolledStockRef.current === clampedObserved) {
+      return;
+    }
+    const isInitial = lastScrolledStockRef.current === null;
+    lastScrolledStockRef.current = clampedObserved;
+    const frontierCol = Math.floor(Math.max(0, clampedObserved - 1) / MAX_VISIBLE_ROWS);
+    const targetLeft = Math.max(0, frontierCol * CELL_PITCH_PX - scroller.clientWidth * 0.65);
+    scroller.scrollTo({
+      left: targetLeft,
+      behavior: isInitial ? "auto" : "smooth",
+    });
+  }, [clampedObserved, isOverflowing]);
 
   const updateCoords = useCallback((): void => {
     const el = triggerRef.current;
@@ -138,15 +205,40 @@ export function ShelfMeter({
     };
   }, [tooltipOpen, updateCoords]);
 
-  const segmented = safeCap <= 48;
+  const gridStyle: CSSProperties = isOverflowing
+    ? {
+        display: "grid",
+        gridTemplateRows: `repeat(${MAX_VISIBLE_ROWS}, ${CELL_SIZE_PX}px)`,
+        gridAutoFlow: "column",
+        gridAutoColumns: `${CELL_SIZE_PX}px`,
+        gap: `${CELL_GAP_PX}px`,
+        inlineSize: "max-content",
+      }
+    : {
+        display: "grid",
+        gridTemplateColumns: `repeat(auto-fill, ${CELL_SIZE_PX}px)`,
+        gridAutoRows: `${CELL_SIZE_PX}px`,
+        gap: `${CELL_GAP_PX}px`,
+        inlineSize: "100%",
+      };
+
+  const units = useMemo(() => Array.from({ length: safeCap }, (_, index) => index), [safeCap]);
 
   return (
-    <div className="w-full">
-      <button
+    <div className="min-w-0 w-full">
+      <div
         ref={triggerRef}
-        type="button"
-        aria-label={`Detalle del stock en góndola, ${observedStock} de ${safeCap}`}
-        aria-describedby={tooltipId}
+        role="progressbar"
+        tabIndex={0}
+        aria-label={`Detalle del stock en góndola, ${clampedObserved} de ${safeCap}`}
+        aria-valuemin={0}
+        aria-valuemax={safeCap}
+        aria-valuenow={clampedObserved}
+        aria-describedby={tooltipOpen ? tooltipId : undefined}
+        onPointerEnter={openTooltip}
+        onPointerLeave={closeTooltip}
+        onFocus={openTooltip}
+        onBlur={closeTooltip}
         onClick={(event) => {
           event.stopPropagation();
           if (tooltipOpen) {
@@ -155,32 +247,39 @@ export function ShelfMeter({
             openTooltip();
           }
         }}
-        onPointerEnter={openTooltip}
-        onPointerLeave={closeTooltip}
-        onFocus={openTooltip}
-        onBlur={closeTooltip}
-        className="flex min-h-11 w-full cursor-help flex-col justify-center gap-1.5 rounded text-left"
+        onKeyDown={(event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            if (tooltipOpen) {
+              closeTooltip();
+            } else {
+              openTooltip();
+            }
+          }
+        }}
+        className="flex w-full cursor-help flex-col justify-center gap-1.5 rounded py-1 text-left"
       >
-        <span
-          role="progressbar"
-          aria-label="Nivel en góndola observado por cámaras"
-          aria-valuemin={0}
-          aria-valuemax={safeCap}
-          aria-valuenow={observedStock}
-          style={{ "--units": safeCap } as CSSProperties}
-          className={`block h-3.5 w-full ${segmented ? "shelf-units" : "rounded-sm"}`}
+        <div
+          ref={scrollerRef}
+          className={isOverflowing ? "thin-x-scroll w-full pb-1" : "w-full"}
         >
-          <span
-            style={{
-              backgroundImage: `linear-gradient(90deg, transparent ${pct}%, var(--surface-sunken) ${pct}%)`,
-            }}
-            className={`block size-full ${barFillClass(assignmentStatus, tone)}`}
-          />
-        </span>
-        <span className="text-sm tabular-nums text-[var(--ink-secondary)]">
-          <strong className="text-[var(--ink-primary)]">{observedStock}</strong> de {safeCap} en sala
-        </span>
-      </button>
+          <span style={gridStyle} aria-hidden="true">
+            {units.map((index) => (
+              <span
+                key={index}
+                className={`block rounded-[2px] ${
+                  index < clampedObserved ? activeFill : "bg-[var(--surface-sunken)]"
+                }`}
+              />
+            ))}
+          </span>
+        </div>
+        {showCaption ? (
+          <span className="text-sm tabular-nums text-[var(--ink-secondary)]">
+            <strong className="text-[var(--ink-primary)]">{clampedObserved}</strong>/{safeCap} en sala
+          </span>
+        ) : null}
+      </div>
 
       {tooltipOpen && coords !== null
         ? createPortal(
@@ -196,7 +295,7 @@ export function ShelfMeter({
             >
               <div className="mb-2 flex items-center justify-between border-b border-[var(--border-subtle)] pb-1.5">
                 <span className="font-semibold text-[var(--ink-primary)]">Total en tienda</span>
-                <span className="tabular-nums text-sm font-bold tabular-nums text-[var(--ink-primary)]">
+                <span className="tabular-nums text-sm font-bold text-[var(--ink-primary)]">
                   {storeTotalStock} un.
                 </span>
               </div>
@@ -207,7 +306,7 @@ export function ShelfMeter({
                 </div>
                 <div className="flex items-center justify-between">
                   <dt className="text-[var(--ink-secondary)]">En góndola</dt>
-                  <dd className="font-medium text-[var(--ink-primary)]">{observedStock} un.</dd>
+                  <dd className="font-medium text-[var(--ink-primary)]">{clampedObserved} un.</dd>
                 </div>
                 <div className="flex items-center justify-between">
                   <dt className="text-[var(--ink-secondary)]">En carros</dt>
@@ -224,7 +323,6 @@ export function ShelfMeter({
             document.body,
           )
         : null}
-
     </div>
   );
 }

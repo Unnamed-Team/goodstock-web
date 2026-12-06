@@ -5,6 +5,7 @@ import {
   AlertTriangle,
   BarChart3,
   Boxes,
+  Compass,
   PackageCheck,
   PanelLeftClose,
   PanelLeftOpen,
@@ -140,7 +141,7 @@ export function PanelLayout({ children }: PanelLayoutProps): ReactElement {
                 className={
                   sidebarCollapsed
                     ? "sr-only"
-                    : "font-display truncate text-lg font-extrabold text-[var(--ink-primary)]"
+                    : "font-display truncate text-lg font-bold text-[var(--ink-primary)]"
                 }
               >
                 GoodStock
@@ -208,6 +209,15 @@ export function PanelLayout({ children }: PanelLayoutProps): ReactElement {
           </div>
 
           <Link
+            href={`${APP_ROUTES.reposiciones}?paso=1`}
+            title={sidebarCollapsed ? "Ver recorrido" : undefined}
+            className={sideLinkClass(false)}
+          >
+            <Compass aria-hidden="true" className="size-5 shrink-0" />
+            <span className={sidebarCollapsed ? "sr-only" : ""}>Ver recorrido</span>
+          </Link>
+
+          <Link
             href={APP_ROUTES.configuracion}
             title={sidebarCollapsed ? "Configuración" : undefined}
             className={sideLinkClass(pathname === APP_ROUTES.configuracion)}
@@ -247,7 +257,7 @@ export function PanelLayout({ children }: PanelLayoutProps): ReactElement {
         <Link href={APP_ROUTES.reposiciones} className="flex min-h-11 min-w-0 items-center gap-2.5">
           <img src="/favicon.svg" alt="" className="block size-8 shrink-0 rounded-md" />
           <span className="flex min-w-0 flex-col leading-tight">
-            <span className="font-display text-base font-extrabold">GoodStock</span>
+            <span className="font-display text-base font-bold">GoodStock</span>
             <span className="flex items-center gap-1.5 text-xs text-[var(--ink-secondary)]">
               <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${statusDotClass}`} />
               <span className="truncate">
@@ -257,6 +267,13 @@ export function PanelLayout({ children }: PanelLayoutProps): ReactElement {
           </span>
         </Link>
         <div className="flex shrink-0 gap-1">
+          <Link
+            href={`${APP_ROUTES.reposiciones}?paso=1`}
+            aria-label="Ver recorrido"
+            className={headerIconClass(false)}
+          >
+            <Compass className="size-5" />
+          </Link>
           <Link
             href={APP_ROUTES.configuracion}
             aria-label="Configuración"
@@ -275,9 +292,6 @@ export function PanelLayout({ children }: PanelLayoutProps): ReactElement {
       </header>
 
       <main className="flex min-w-0 flex-1 flex-col gap-4 p-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:p-6">
-        <Link href={APP_ROUTES.reposiciones + "?paso=1"} className="btn btn-secondary self-end">
-          Ver recorrido
-        </Link>
         {errorBanner !== null ? (
           <div
             role="alert"

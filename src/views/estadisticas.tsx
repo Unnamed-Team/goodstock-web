@@ -1,8 +1,11 @@
 "use client";
 
 import { useMemo, type ReactElement } from "react";
+import { ArrowRight } from "lucide-react";
+import Link from "next/link";
 import { ImpactChart } from "../components/ops_dashboard/impact_chart";
 import { useGoodStockStore } from "../lib/ws_store";
+import { APP_ROUTES } from "../routes_config";
 
 function formatClp(value: number): string {
   return `$${Math.round(value).toLocaleString("es-CL")}`;
@@ -48,7 +51,7 @@ export function EstadisticasPage(): ReactElement {
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h1 className="text-2xl font-extrabold">Estadísticas</h1>
+        <h1 className="text-2xl font-bold">Estadísticas</h1>
         <p className="text-[var(--ink-secondary)]">
           Cuánta plata está en juego y qué se ha recuperado.
         </p>
@@ -58,10 +61,27 @@ export function EstadisticasPage(): ReactElement {
         aria-label="Resumen"
         className="grid overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-panel)] lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
       >
-        <div className="flex flex-col justify-center gap-1 bg-[var(--attention)] p-5 text-[var(--attention-ink)]">
+        <div className="flex flex-col justify-center gap-2 bg-[var(--attention)] p-5 text-[var(--attention-ink)]">
           <h2 className="text-base font-bold">Ventas en riesgo en sala</h2>
-          <p className="font-figure text-6xl leading-none">{formatClp(totalCbarClp)}</p>
-          <p className="text-sm">Producto faltante y compras asociadas</p>
+          <p className="font-figure text-5xl leading-none sm:text-6xl">
+            {formatClp(totalCbarClp)}
+          </p>
+          {totalCbarClp > 0 ? (
+            <div className="mt-1 flex flex-col gap-1.5">
+              <p className="text-sm leading-snug">
+                Hay quiebres en sala afectando estas ventas. Atiende las reposiciones para solucionarlos.
+              </p>
+              <Link
+                href={APP_ROUTES.reposiciones}
+                className="inline-flex min-h-9 items-center gap-1.5 self-start text-sm font-bold text-[var(--attention-ink)] underline decoration-current underline-offset-4 hover:opacity-80"
+              >
+                Ir a reposiciones
+                <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
+              </Link>
+            </div>
+          ) : (
+            <p className="text-sm">No hay ventas en riesgo por ahora.</p>
+          )}
         </div>
         <dl className="divide-y divide-[var(--border-subtle)] px-5">
           {details.map((detail) => (
@@ -77,7 +97,7 @@ export function EstadisticasPage(): ReactElement {
       </section>
 
       <section className="flex flex-col gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-panel)] p-4">
-        <h2 id="impacto-historico" className="text-lg font-extrabold">Cómo ha cambiado</h2>
+        <h2 id="impacto-historico" className="text-lg font-bold">Cómo ha cambiado</h2>
         {metricsHistory.length < 2 ? (
           <div className="flex min-h-32 flex-col items-center justify-center gap-1 rounded-md border-2 border-dashed border-[var(--border-strong)] p-4 text-center">
             <p className="font-bold">
@@ -93,7 +113,7 @@ export function EstadisticasPage(): ReactElement {
       </section>
 
       <section className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-panel)]">
-        <h2 id="riesgo-por-producto" className="border-b border-[var(--border-subtle)] px-4 py-3 text-lg font-extrabold">
+        <h2 id="riesgo-por-producto" className="border-b border-[var(--border-subtle)] px-4 py-3 text-lg font-bold">
           Productos con más plata en riesgo
         </h2>
         {topRiskTasks.length === 0 ? (

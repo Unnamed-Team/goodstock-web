@@ -108,7 +108,7 @@ export function InventarioPage(): ReactElement {
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h1 className="text-2xl font-extrabold">Inventario</h1>
+        <h1 className="text-2xl font-bold">Inventario</h1>
         <p className="text-[var(--ink-secondary)]">
           Cuánto hay de cada producto en sala, en bodega y en el sistema.
         </p>
@@ -152,7 +152,7 @@ export function InventarioPage(): ReactElement {
         <div className="flex flex-col items-center gap-2 rounded-lg border-2 border-dashed border-[var(--border-strong)] px-4 py-12 text-center">
           {products.length === 0 ? (
             <>
-              <p className="font-display text-lg font-extrabold">
+              <p className="font-display text-lg font-bold">
                 {connectionStatus === "live" ? "Todavía no hay productos" : "Esperando el inventario"}
               </p>
               <p className="max-w-sm text-[var(--ink-secondary)]">
@@ -163,7 +163,7 @@ export function InventarioPage(): ReactElement {
             </>
           ) : (
             <>
-              <p className="font-display text-lg font-extrabold">Ningún producto coincide</p>
+              <p className="font-display text-lg font-bold">Ningún producto coincide</p>
               <button type="button" onClick={clearFilters} className="btn btn-secondary">
                 Quitar filtros
               </button>
