@@ -48,7 +48,7 @@ export function SelectedBaySummary({
           const status = task?.assignment_status ?? "IDLE";
           const isLoading =
             pendingAction === `dispatch:${entry.skuId}` ||
-            pendingAction === `cancel_dispatch:${entry.skuId}`;
+            pendingAction === `cancel:${entry.skuId}`;
 
           return (
             <li
