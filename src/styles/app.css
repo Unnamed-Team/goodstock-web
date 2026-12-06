@@ -111,6 +111,32 @@ table {
     text-underline-offset: 3px;
   }
 
+  .segmented {
+    display: flex;
+    gap: 0.25rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: 0.5rem;
+    background-color: var(--surface-panel);
+    padding: 0.25rem;
+  }
+
+  .segment {
+    min-block-size: 2.75rem;
+    flex: 1 1 auto;
+    cursor: pointer;
+    border-radius: 0.25rem;
+    padding-inline: 0.75rem;
+    font-size: 0.9375rem;
+    white-space: nowrap;
+    color: var(--ink-secondary);
+  }
+
+  .segment[aria-pressed="true"] {
+    background-color: var(--ink-primary);
+    color: var(--surface-panel);
+    font-weight: 700;
+  }
+
   .shelf-units {
     mask-image: repeating-linear-gradient(
       90deg,

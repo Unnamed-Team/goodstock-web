@@ -34,11 +34,6 @@ type RestockActionProps = {
   onCancel: () => void;
 };
 
-type RestockProgressControlProps = ShelfMeterProps &
-  RestockActionProps & {
-    size?: "tile" | "compact";
-  };
-
 type TooltipCoords = {
   top: number;
   right: number;
@@ -299,30 +294,5 @@ export function RestockAction({
       <PackagePlus aria-hidden="true" className="size-4 shrink-0" />
       Reponiendo
     </p>
-  );
-}
-
-export function RestockActionButton({
-  size = "tile",
-  isLoading,
-  emphasis,
-  onDispatch,
-  onCancel,
-  ...meter
-}: RestockProgressControlProps): ReactElement {
-  return (
-    <div className={`flex shrink-0 flex-col gap-2 ${size === "compact" ? "w-48" : "w-full sm:w-52"}`}>
-      <ShelfMeter {...meter} />
-      <RestockAction
-        observedStock={meter.observedStock}
-        shelfCapacity={meter.shelfCapacity}
-        backroomStock={meter.backroomStock}
-        assignmentStatus={meter.assignmentStatus}
-        isLoading={isLoading}
-        emphasis={emphasis}
-        onDispatch={onDispatch}
-        onCancel={onCancel}
-      />
-    </div>
   );
 }

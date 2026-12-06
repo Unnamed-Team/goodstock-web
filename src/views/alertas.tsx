@@ -40,6 +40,8 @@ export function AlertasPage(): ReactElement {
   const pendingAction = useGoodStockStore((state) => state.pendingAction);
   const reviewAlert = useGoodStockStore((state) => state.reviewAlert);
 
+  const connectionStatus = useGoodStockStore((state) => state.connectionStatus);
+
   const [filterTab, setFilterTab] = useState<AlertFilterTab>("pending");
   const [dialogState, dispatch] = useReducer(reviewDialogReducer, {
     activeAlert: null,
@@ -111,60 +113,63 @@ export function AlertasPage(): ReactElement {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div>
-          <h1 className="font-display text-xl font-bold text-[var(--ink-primary)]">
-            Alertas de conciliación
-          </h1>
-          <p className="text-sm text-[var(--ink-secondary)]">
-            Diferencias detectadas entre góndola, registro contable y ventas en caja.
+          <h1 className="text-2xl font-extrabold">Alertas</h1>
+          <p className="text-[var(--ink-secondary)]">
+            Diferencias entre la góndola, el sistema y la caja.
           </p>
         </div>
 
-        <div
-          role="group"
-          aria-label="Filtrar alertas"
-          className="inline-flex rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-panel)] p-1 text-xs"
-        >
+        <div role="group" aria-label="Filtrar alertas" className="segmented">
           {(
             [
-              { id: "pending", label: `Por verificar (${pendingCount})` },
-              { id: "resolved", label: `Resueltas (${resolvedCount})` },
-              { id: "all", label: `Todas (${alerts.length})` },
+              { id: "pending", label: "Pendientes", count: pendingCount },
+              { id: "resolved", label: "Resueltas", count: resolvedCount },
+              { id: "all", label: "Todas", count: alerts.length },
             ] as const
           ).map((tab) => (
             <button
               key={tab.id}
               type="button"
+              aria-pressed={filterTab === tab.id}
               onClick={() => setFilterTab(tab.id)}
-              className={`cursor-pointer rounded-md px-3 py-1.5 font-medium transition-colors ${
-                filterTab === tab.id
-                  ? "bg-[var(--accent-primary)] text-[var(--accent-primary-ink)]"
-                  : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
-              }`}
+              className="segment"
             >
-              {tab.label}
+              {tab.label} <span className="tabular-nums">{tab.count}</span>
             </button>
           ))}
         </div>
       </div>
 
       {filteredAlerts.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--surface-panel)] px-4 py-12 text-center">
-          <ClipboardCheck className="size-7 text-[var(--state-ok)]" />
-          <p className="text-sm text-[var(--ink-secondary)]">
-            No hay alertas en esta vista.
+        <div className="flex flex-col items-center gap-2 rounded-lg border-2 border-dashed border-[var(--border-strong)] px-4 py-12 text-center">
+          <ClipboardCheck aria-hidden="true" className="size-8 text-[var(--ink-secondary)]" />
+          <p className="font-display text-lg font-extrabold">
+            {connectionStatus !== "live"
+              ? "Esperando las alertas"
+              : filterTab === "pending"
+                ? "No hay nada por verificar"
+                : filterTab === "resolved"
+                  ? "Todavía no hay alertas resueltas"
+                  : "No hay alertas"}
+          </p>
+          <p className="max-w-sm text-[var(--ink-secondary)]">
+            {connectionStatus !== "live"
+              ? "Si no aparecen en unos segundos, revisa la red y vuelve a cargar la página."
+              : "Si la góndola y el sistema no coinciden, la diferencia aparecerá aquí."}
           </p>
         </div>
       ) : (
         <ul className="m-0 flex list-none flex-col gap-3 p-0">
-          {filteredAlerts.map((alert) => (
+          {filteredAlerts.map((alert, index) => (
             <AlertCard
               key={alert.alert_id}
               alert={alert}
               aisleLabel={productsBySku[alert.sku_id]?.aisle ?? alert.bay_id}
               isSubmitting={pendingAction === `alert:${alert.alert_id}`}
               isActionBlocked={pendingAction !== null}
+              isLead={index === 0}
               onReview={handleOpenReview}
             />
           ))}

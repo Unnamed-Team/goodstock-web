@@ -42,6 +42,10 @@
   --state-ok: light-dark(#1e7a4c, #66cc98);
   --state-ok-soft: light-dark(#e0f0e8, #183c30);
 
+  --series-rescued: light-dark(#1f4fd1, #3d7df0);
+  --series-lost: light-dark(#c62f2f, #d6454a);
+  --series-risk: light-dark(#b07a00, #c08a00);
+
   --scrollbar-track: var(--surface-sunken);
   --scrollbar-thumb: var(--border-strong);
 
