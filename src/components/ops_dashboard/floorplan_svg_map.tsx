@@ -82,7 +82,7 @@ export function FloorplanSvgMap({
           <polyline
             points={routePoints}
             fill="none"
-            stroke="var(--action)"
+            stroke="var(--action-text)"
             strokeWidth="3.5"
             strokeLinecap="round"
             strokeLinejoin="round"

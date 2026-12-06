@@ -2,6 +2,7 @@ import { useCallback } from "react";
 import type { ReactElement } from "react";
 import { MapPin } from "lucide-react";
 import { useActiveBay } from "../../hooks/use_active_bay";
+import { formatAisle } from "../../lib/format_aisle";
 import { useGoodStockStore } from "../../lib/ws_store";
 import { useOpsUiStore } from "../../stores/ops_ui_store";
 import { CamerasGalleryPanel } from "./cameras_gallery_panel";
@@ -44,11 +45,11 @@ export function SpatialTelemetryPanel(): ReactElement {
     return (
       <section
         aria-label="Mapa de sala"
-        className="flex flex-col gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-panel)] p-4"
+        className="flex flex-col gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-panel)] p-4"
       >
-        <h2 className="text-base font-semibold text-[var(--ink-primary)]">Mapa de sala</h2>
+        <h2 className="text-lg font-extrabold">Mapa de sala</h2>
         <div className="flex h-72 items-center justify-center rounded-lg border border-dashed border-[var(--border-subtle)] text-sm text-[var(--ink-secondary)]">
-          Cargando mapa de la tienda...
+          Cargando el mapa. Si no aparece, vuelve a cargar la página.
         </div>
       </section>
     );
@@ -57,10 +58,10 @@ export function SpatialTelemetryPanel(): ReactElement {
   return (
     <section
       aria-label="Mapa de sala"
-      className="flex flex-col gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-panel)] p-4 lg:max-h-[calc(100dvh-5.75rem)] lg:overflow-y-auto"
+      className="flex flex-col gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-panel)] p-4 lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto"
     >
       <div className="flex flex-col gap-2">
-        <h2 className="text-base font-semibold text-[var(--ink-primary)]">Mapa de sala</h2>
+        <h2 className="text-lg font-extrabold">Mapa de sala</h2>
         <SpatialTabs activeTab={spatialTab} onChangeTab={setSpatialTab} />
       </div>
 
@@ -70,9 +71,9 @@ export function SpatialTelemetryPanel(): ReactElement {
         className="relative"
       >
         {activeBay !== null ? (
-          <div className="pointer-events-none absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 rounded-lg border border-zinc-700/80 bg-zinc-950/85 px-2.5 py-1 text-xs font-semibold text-zinc-50 shadow-md backdrop-blur-md">
-            <MapPin className="size-3.5 text-[var(--action)]" />
-            <span>{activeBay.aisle}</span>
+          <div className="pointer-events-none absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 rounded bg-[var(--attention)] px-2.5 py-1 text-sm font-bold text-[var(--attention-ink)]">
+            <MapPin aria-hidden="true" className="size-4" />
+            <span>{formatAisle(activeBay.aisle)}</span>
           </div>
         ) : null}
 

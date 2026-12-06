@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 import { Package } from "lucide-react";
 import type { BaySkuEntry } from "../../hooks/use_active_bay";
+import { formatAisle } from "../../lib/format_aisle";
 import type { BayAnchor, RestockTask } from "../../services/api_client";
 
 type SelectedBaySummaryProps = {
@@ -26,17 +27,17 @@ export function SelectedBaySummary({
   }
 
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-3">
+    <div className="flex flex-col gap-2 border-t-2 border-[var(--border-subtle)] pt-3">
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2">
           <Package className="size-4 shrink-0 text-[var(--ink-secondary)]" />
           <p className="truncate text-sm font-semibold text-[var(--ink-primary)]">
-            {bay.aisle}
+            {formatAisle(bay.aisle)}
           </p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+      <ul className="flex flex-col divide-y divide-[var(--border-subtle)]">
         {skus.map((entry) => {
           const observed = entry.inventory?.observed_shelf_stock ?? 0;
           const capacity = entry.product?.shelf_capacity ?? 0;
@@ -50,20 +51,20 @@ export function SelectedBaySummary({
             pendingAction === `cancel_dispatch:${entry.skuId}`;
 
           return (
-            <div
+            <li
               key={entry.skuId}
-              className="flex items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-panel)] px-2.5 py-2 text-xs"
+              className="flex items-center justify-between gap-3 py-2 text-sm"
             >
               <div className="min-w-0 flex-1">
-                <p className="truncate font-medium text-[var(--ink-primary)]">
+                <p className="font-bold leading-snug text-[var(--ink-primary)]">
                   {entry.product?.name ?? entry.skuId}
                 </p>
                 <p
-                  className={`tabular-nums text-[11px] font-semibold tabular-nums ${
-                    lowShelf ? "text-[var(--signal-critical)]" : "text-[var(--ink-secondary)]"
+                  className={`tabular-nums ${
+                    lowShelf ? "font-bold text-[var(--signal-critical)]" : "text-[var(--ink-secondary)]"
                   }`}
                 >
-                  {observed} / {capacity} · Bodega {backroom}
+                  {observed} de {capacity} en sala, {backroom} en bodega
                 </p>
               </div>
 
@@ -72,20 +73,20 @@ export function SelectedBaySummary({
                   type="button"
                   disabled={isLoading}
                   onClick={() => onCancelDispatch(entry.skuId)}
-                  className="min-h-8 shrink-0 cursor-pointer rounded-md border border-[var(--signal-critical)]/40 px-2 text-[11px] font-semibold text-[var(--signal-critical)] hover:bg-[var(--signal-critical)]/10 disabled:opacity-50"
+                  className="btn btn-quiet shrink-0 px-2 text-sm"
                 >
                   {isLoading ? "Cancelando…" : "Cancelar"}
                 </button>
               ) : status === "RESTOCKING" ? (
-                <span className="shrink-0 rounded-md bg-[var(--action-soft)] px-2 py-1 text-[11px] font-semibold text-[var(--state-ok)]">
+                <span className="shrink-0 rounded-md bg-[var(--state-ok-soft)] px-2 py-1 text-sm font-bold text-[var(--state-ok)]">
                   Reponiendo
                 </span>
               ) : isFull ? (
-                <span className="shrink-0 text-[11px] font-medium text-[var(--ink-muted)]">
+                <span className="shrink-0 text-sm text-[var(--ink-muted)]">
                   Llena
                 </span>
               ) : backroom <= 0 ? (
-                <span className="shrink-0 text-[11px] font-medium text-[var(--signal-amber)]">
+                <span className="shrink-0 text-sm text-[var(--signal-amber)]">
                   Sin bodega
                 </span>
               ) : (
@@ -93,15 +94,15 @@ export function SelectedBaySummary({
                   type="button"
                   disabled={isLoading}
                   onClick={() => onDispatch(entry.skuId)}
-                  className="min-h-8 shrink-0 cursor-pointer rounded-md border border-[var(--action)] bg-[var(--action)] px-2.5 text-[11px] font-semibold text-[var(--action-ink)] hover:brightness-95 disabled:opacity-50"
+                  className="btn btn-secondary shrink-0 px-3 text-sm"
                 >
                   {isLoading ? "Enviando…" : "Enviar"}
                 </button>
               )}
-            </div>
+            </li>
           );
         })}
-      </div>
+      </ul>
     </div>
   );
 }
