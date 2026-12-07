@@ -1,11 +1,14 @@
 "use client";
 
 import { useCallback, useMemo, useReducer, useState, type ReactElement } from "react";
-import { ClipboardCheck } from "lucide-react";
+import { ClipboardCheck, Info } from "lucide-react";
+import Link from "next/link";
 import { AlertCard } from "../components/ops_dashboard/alert_card";
 import { AlertReviewDialog } from "../components/ops_dashboard/alert_review_dialog";
 import { useNativeDialog } from "../hooks/use_native_dialog";
+import { useOperatorAccess } from "../hooks/use_operator_access";
 import { useGoodStockStore } from "../lib/ws_store";
+import { APP_ROUTES } from "../routes_config";
 import type { HumanResolutionAction, ReconciliationAlert } from "../services/api_client";
 
 type AlertFilterTab = "pending" | "resolved" | "all";
@@ -41,6 +44,8 @@ export function AlertasPage(): ReactElement {
   const reviewAlert = useGoodStockStore((state) => state.reviewAlert);
 
   const connectionStatus = useGoodStockStore((state) => state.connectionStatus);
+  const { can, isRestocker, allowedAlertActions } = useOperatorAccess();
+  const canReviewAnyAlert = allowedAlertActions.length > 0;
 
   const [filterTab, setFilterTab] = useState<AlertFilterTab>("pending");
   const [dialogState, dispatch] = useReducer(reviewDialogReducer, {
@@ -142,6 +147,23 @@ export function AlertasPage(): ReactElement {
         </div>
       </div>
 
+      {isRestocker ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[var(--border-subtle)] bg-[var(--surface-panel)] px-3 py-2 text-sm text-[var(--ink-secondary)]">
+          <span className="flex items-center gap-2">
+            <Info aria-hidden="true" className="size-4 shrink-0 text-[var(--ink-muted)]" />
+            <span>
+              Como Reponedor puedes confirmar retornos a góndola. Aprobar ajustes contables o descartar alertas requiere Supervisor.
+            </span>
+          </span>
+          <Link
+            href={APP_ROUTES.sesion}
+            className="font-bold text-[var(--action-text)] underline underline-offset-4"
+          >
+            Cambiar rol
+          </Link>
+        </div>
+      ) : null}
+
       {filteredAlerts.length === 0 ? (
         <div className="flex flex-col items-center gap-2 rounded-lg border-2 border-dashed border-[var(--border-strong)] px-4 py-12 text-center">
           <ClipboardCheck aria-hidden="true" className="size-8 text-[var(--ink-secondary)]" />
@@ -168,7 +190,7 @@ export function AlertasPage(): ReactElement {
               alert={alert}
               aisleLabel={productsBySku[alert.sku_id]?.aisle ?? alert.bay_id}
               isSubmitting={pendingAction === `alert:${alert.alert_id}`}
-              isActionBlocked={pendingAction !== null}
+              isActionBlocked={pendingAction !== null || !canReviewAnyAlert}
               isLead={index === 0}
               onReview={handleOpenReview}
             />
@@ -181,6 +203,9 @@ export function AlertasPage(): ReactElement {
         activeAlert={dialogState.activeAlert}
         aisleLabel={activeAisleLabel}
         note={dialogState.note}
+        canConfirmReturn={can("alerts:confirm_return")}
+        canApproveAdjustment={can("alerts:approve_adjustment")}
+        canDismiss={can("alerts:dismiss")}
         onNoteChange={(note) => dispatch({ type: "SET_NOTE", note })}
         onClose={handleDialogClose}
       />

@@ -22,7 +22,7 @@ export default async function TiendaRoute(): Promise<ReactElement> {
   const cookieStore = await cookies();
   const workspaceId = cookieStore.get(WORKSPACE_COOKIE_NAME)?.value;
   const [catalog, inventoryList] = await Promise.all([
-    fetchCatalogServer(),
+    fetchCatalogServer(workspaceId),
     fetchInventoryServer("sim_lider", workspaceId),
   ]);
 

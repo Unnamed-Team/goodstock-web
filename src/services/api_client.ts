@@ -24,12 +24,18 @@ export type CausalLink = ApiSchemas["CausalLink"];
 export type CheckoutLineResult = ApiSchemas["CheckoutLineResult"];
 export type CheckoutRequest = ApiSchemas["CheckoutRequest"];
 export type CheckoutResponse = ApiSchemas["CheckoutResponse"];
+export type CreateProductRequest = ApiSchemas["CreateProductRequest"];
 export type HealthResponse = ApiSchemas["HealthResponse"];
 export type HumanResolutionAction = ApiSchemas["HumanResolutionAction"];
 export type MetricsHistoryPoint = ApiSchemas["MetricsHistoryPoint"];
 export type MisplacedItem = ApiSchemas["MisplacedItem"];
+export type OperatorAccessState = ApiSchemas["OperatorAccessState"];
+export type OperatorCapability = ApiSchemas["OperatorCapability"];
 export type OperatorRole = ApiSchemas["OperatorRole"];
 export type OperatorSession = ApiSchemas["OperatorSession"];
+export type ProductDeleteResponse = ApiSchemas["ProductDeleteResponse"];
+export type ProductImageUploadResponse = ApiSchemas["ProductImageUploadResponse"];
+export type ProductMutationResponse = ApiSchemas["ProductMutationResponse"];
 export type ProductSpec = ApiSchemas["ProductSpec"];
 export type ReconciliationAlert = ApiSchemas["ReconciliationAlert"];
 export type RescueOffer = ApiSchemas["RescueOffer"];
@@ -41,6 +47,7 @@ export type SkuInventoryState = ApiSchemas["SkuInventoryState"];
 export type StoreAnchorsContract = ApiSchemas["StoreAnchorsContract"];
 export type StoreEventPayload = ApiSchemas["StoreEventPayload"];
 export type StoreSettings = ApiSchemas["StoreSettings"];
+export type UpdateProductRequest = ApiSchemas["UpdateProductRequest"];
 export type UpdateSessionRequest = ApiSchemas["UpdateSessionRequest"];
 export type UpdateStoreSettingsRequest = ApiSchemas["UpdateStoreSettingsRequest"];
 export type UrgencyLevel = ApiSchemas["UrgencyLevel"];
@@ -73,7 +80,6 @@ export const apiClient = createClient<paths>({ baseUrl: "" });
 const STATELESS_API_PATHS = new Set<string>([
   "/api/workspaces",
   "/api/health",
-  "/api/catalog",
   "/api/scene/anchors",
 ]);
 

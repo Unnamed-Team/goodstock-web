@@ -1,5 +1,6 @@
 import type { ApiSchemas, CatalogContract } from "./api_client";
-import { apiClient, unwrapApiResult } from "./api_client";
+import { GoodStockApiError, apiClient, unwrapApiResult } from "./api_client";
+import { WORKSPACE_HEADER_NAME, ensureWorkspaceId } from "../lib/workspace_session";
 
 function isStoreAnchorsContract(value: unknown): value is ApiSchemas["StoreAnchorsContract"] {
   if (typeof value !== "object" || value === null) {
@@ -218,4 +219,80 @@ export async function updateOperatorSession(
       body: payload,
     }),
   );
+}
+
+export async function postCreateProduct(
+  payload: ApiSchemas["CreateProductRequest"],
+): Promise<ApiSchemas["ProductMutationResponse"]> {
+  return unwrapApiResult(
+    await apiClient.POST("/api/products", {
+      body: payload,
+    }),
+  );
+}
+
+export async function putUpdateProduct(
+  skuId: string,
+  payload: ApiSchemas["UpdateProductRequest"],
+): Promise<ApiSchemas["ProductMutationResponse"]> {
+  return unwrapApiResult(
+    await apiClient.PUT("/api/products/{sku_id}", {
+      params: { path: { sku_id: skuId } },
+      body: payload,
+    }),
+  );
+}
+
+export async function deleteProduct(
+  skuId: string,
+  scenarioId: ApiSchemas["ScenarioId"] = "sim_lider",
+): Promise<ApiSchemas["ProductDeleteResponse"]> {
+  return unwrapApiResult(
+    await apiClient.DELETE("/api/products/{sku_id}", {
+      params: {
+        path: { sku_id: skuId },
+        query: { scenario_id: scenarioId },
+      },
+    }),
+  );
+}
+
+export async function uploadProductImage(
+  file: File,
+): Promise<ApiSchemas["ProductImageUploadResponse"]> {
+  const workspaceId = await ensureWorkspaceId();
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const response = await fetch("/api/media/products", {
+    method: "POST",
+    headers: {
+      [WORKSPACE_HEADER_NAME]: workspaceId,
+    },
+    body: formData,
+  });
+
+  if (!response.ok) {
+    let errorCode = "HTTP_ERROR";
+    let message = "No se pudo subir la imagen. Intenta con WebP, PNG o JPEG (máx. 2 MB).";
+    try {
+      const body: unknown = await response.json();
+      if (
+        typeof body === "object" &&
+        body !== null &&
+        "error_code" in body &&
+        "message" in body &&
+        typeof (body as { error_code: unknown }).error_code === "string" &&
+        typeof (body as { message: unknown }).message === "string"
+      ) {
+        errorCode = (body as { error_code: string }).error_code;
+        message = (body as { message: string }).message;
+      }
+    } catch {
+      void 0;
+    }
+    throw new GoodStockApiError(response.status, errorCode, message);
+  }
+
+  return (await response.json()) as ApiSchemas["ProductImageUploadResponse"];
 }

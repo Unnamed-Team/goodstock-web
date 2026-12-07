@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useReducer, type ReactElement } from "react";
 import { PackageCheck } from "lucide-react";
 import { useNativeDialog } from "../../hooks/use_native_dialog";
+import { useOperatorAccess } from "../../hooks/use_operator_access";
 import { useGoodStockStore } from "../../lib/ws_store";
 import type {
   HumanResolutionAction,
@@ -52,6 +53,9 @@ export function PriorityQueue(): ReactElement {
   const dispatchRestock = useGoodStockStore((state) => state.dispatchRestock);
   const cancelDispatch = useGoodStockStore((state) => state.cancelDispatch);
   const reviewAlert = useGoodStockStore((state) => state.reviewAlert);
+  const { can, allowedAlertActions } = useOperatorAccess();
+  const canDispatchRestock = can("restock:dispatch");
+  const canReviewAnyAlert = allowedAlertActions.length > 0;
 
   const [dialogState, dispatchDialog] = useReducer(reviewDialogReducer, {
     activeAlert: null,
@@ -245,6 +249,8 @@ export function PriorityQueue(): ReactElement {
                         pendingAction === `dispatch:${task.sku_id}` ||
                         pendingAction === `cancel:${task.sku_id}`
                       }
+                      canDispatch={canDispatchRestock}
+                      canReviewAlerts={canReviewAnyAlert}
                       pendingAlertCount={skuAlerts?.length ?? 0}
                       onSelect={selectTask}
                       onDispatch={(skuId) => void dispatchRestock(skuId)}
@@ -264,6 +270,9 @@ export function PriorityQueue(): ReactElement {
         activeAlert={dialogState.activeAlert}
         aisleLabel={activeAisleLabel}
         note={dialogState.note}
+        canConfirmReturn={can("alerts:confirm_return")}
+        canApproveAdjustment={can("alerts:approve_adjustment")}
+        canDismiss={can("alerts:dismiss")}
         onNoteChange={(note) => dispatchDialog({ type: "SET_NOTE", note })}
         onClose={handleDialogClose}
       />

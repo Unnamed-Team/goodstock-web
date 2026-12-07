@@ -18,6 +18,7 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useOperationsSession } from "../../hooks/use_operations_session";
+import { useOperatorAccess } from "../../hooks/use_operator_access";
 import { useGoodStockStore } from "../../lib/ws_store";
 import { APP_ROUTES } from "../../routes_config";
 import { useOpsUiStore } from "../../stores/ops_ui_store";
@@ -112,7 +113,10 @@ export function PanelLayout({ children }: PanelLayoutProps): ReactElement {
         : "text-[var(--ink-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink-primary)]"
     }`;
 
-  const roleLabel = operatorSession?.role === "RESTOCKER" ? "Reponedor" : "Supervisor";
+  const roleAccess = useOperatorAccess();
+  const roleLabel =
+    roleAccess.role === "RESTOCKER" ? "Reponedor" : "Supervisor";
+  const roleBadgeText = roleAccess.isPaused ? "En pausa" : roleLabel;
   const headerIconClass = (isActive: boolean): string =>
     `inline-flex size-11 items-center justify-center rounded-md ${
       isActive ? "bg-[var(--action-soft)] text-[var(--action-text)]" : "text-[var(--ink-secondary)]"
@@ -248,8 +252,21 @@ export function PanelLayout({ children }: PanelLayoutProps): ReactElement {
               <span className="truncate font-bold text-[var(--ink-primary)]">
                 {operatorSession?.operator_name ?? "Operador de turno"}
               </span>
-              <span className="truncate text-sm font-normal text-[var(--ink-muted)]">
-                {roleLabel}, {operatorSession?.store_name ?? "tienda"}
+              <span className="mt-0.5 flex items-center gap-1.5 text-xs font-medium text-[var(--ink-muted)]">
+                <span
+                  className={`inline-flex shrink-0 rounded px-1.5 py-0.5 text-[0.6875rem] font-bold ${
+                    roleAccess.isPaused
+                      ? "bg-[var(--attention-soft)] text-[var(--attention-soft-ink)]"
+                      : roleAccess.isRestocker
+                        ? "bg-[var(--surface-sunken)] text-[var(--ink-secondary)]"
+                        : "bg-[var(--action-soft)] text-[var(--action-text)]"
+                  }`}
+                >
+                  {roleBadgeText}
+                </span>
+                <span className="truncate font-normal">
+                  {operatorSession?.store_name ?? "tienda"}
+                </span>
               </span>
             </span>
           </Link>
@@ -295,6 +312,25 @@ export function PanelLayout({ children }: PanelLayoutProps): ReactElement {
       </header>
 
       <main className="flex min-w-0 flex-1 flex-col gap-4 p-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:p-6">
+        {roleAccess.isPaused ? (
+          <div
+            role="status"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[var(--attention)] bg-[var(--attention-soft)] px-3 py-2 text-sm text-[var(--attention-soft-ink)]"
+          >
+            <span className="font-semibold">
+              Tu turno está en pausa (solo lectura). Reanuda el turno para operar en sala.
+            </span>
+            {pathname !== APP_ROUTES.sesion ? (
+              <Link
+                href={APP_ROUTES.sesion}
+                className="font-bold underline underline-offset-4 hover:opacity-80"
+              >
+                Ir a Sesión
+              </Link>
+            ) : null}
+          </div>
+        ) : null}
+
         {errorBanner !== null ? (
           <div
             role="alert"

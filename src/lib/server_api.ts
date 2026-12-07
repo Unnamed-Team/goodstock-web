@@ -22,10 +22,17 @@ export function resolveInternalApiOrigin(): string {
   return "http://127.0.0.1:7860";
 }
 
-export async function fetchCatalogServer(): Promise<CatalogContract | null> {
+export async function fetchCatalogServer(
+  workspaceId?: string,
+): Promise<CatalogContract | null> {
   try {
+    const headers: Record<string, string> = {};
+    if (workspaceId && workspaceId.trim().length > 0) {
+      headers[WORKSPACE_HEADER_NAME] = workspaceId.trim();
+    }
     const response = await fetch(`${resolveInternalApiOrigin()}/api/catalog`, {
       cache: "no-store",
+      headers,
       signal: AbortSignal.timeout(2500),
     });
     if (!response.ok) {

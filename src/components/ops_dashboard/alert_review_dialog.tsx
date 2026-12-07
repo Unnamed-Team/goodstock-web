@@ -9,6 +9,9 @@ type AlertReviewDialogProps = {
   activeAlert: ReconciliationAlert | null;
   aisleLabel: string;
   note: string;
+  canConfirmReturn?: boolean;
+  canApproveAdjustment?: boolean;
+  canDismiss?: boolean;
   onNoteChange: (note: string) => void;
   onClose: (event: SyntheticEvent<HTMLDialogElement>) => void;
 };
@@ -18,6 +21,9 @@ export function AlertReviewDialog({
   activeAlert,
   aisleLabel,
   note,
+  canConfirmReturn = true,
+  canApproveAdjustment = true,
+  canDismiss = true,
   onNoteChange,
   onClose,
 }: AlertReviewDialogProps): ReactElement {
@@ -69,19 +75,46 @@ export function AlertReviewDialog({
           </div>
 
           <div className="flex flex-col gap-2">
-            <button type="submit" value="MARK_RETURNED" className="btn btn-primary">
+            <button
+              type="submit"
+              value="MARK_RETURNED"
+              disabled={!canConfirmReturn}
+              className="btn btn-primary"
+            >
               Confirmar retorno a góndola
             </button>
-            <button type="submit" value="APPROVE_ADJUSTMENT" className="btn btn-secondary">
-              Aprobar ajuste
+            <button
+              type="submit"
+              value="APPROVE_ADJUSTMENT"
+              disabled={!canApproveAdjustment}
+              title={!canApproveAdjustment ? "Disponible solo para Supervisor activo" : undefined}
+              className="btn btn-secondary"
+            >
+              <span>Aprobar ajuste</span>
+              {!canApproveAdjustment ? (
+                <span className="text-xs font-normal text-[var(--ink-muted)]">
+                  (Solo Supervisor)
+                </span>
+              ) : null}
             </button>
             <div className="flex justify-between gap-2">
-            <button type="submit" value="DISMISS" className="btn btn-quiet">
-              Descartar alerta
-            </button>
-            <button type="submit" value="cancel" autoFocus className="btn btn-quiet">
-              Cancelar
-            </button>
+              <button
+                type="submit"
+                value="DISMISS"
+                disabled={!canDismiss}
+                title={!canDismiss ? "Disponible solo para Supervisor activo" : undefined}
+                className="btn btn-quiet"
+              >
+                <span>Descartar alerta</span>
+                {!canDismiss ? (
+                  <span className="text-xs font-normal text-[var(--ink-muted)]">
+                    (Solo Supervisor)
+                  </span>
+                ) : null}
+              </button>
+              <button type="submit" value="cancel" autoFocus className="btn btn-quiet">
+                Cancelar
+              </button>
             </div>
           </div>
         </form>

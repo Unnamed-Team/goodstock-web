@@ -60,6 +60,7 @@ export type StorefrontState = {
   closeDetail: () => void;
   closeAddedDrawer: () => void;
   resetOrderFeedback: () => void;
+  syncCatalogProducts: (products: ProductSpec[]) => void;
   submitOrder: (scenarioId: ScenarioId) => Promise<void>;
   acceptSubstitute: (originalSkuId: string, scenarioId: ScenarioId) => Promise<void>;
 };
@@ -305,6 +306,29 @@ export const useStorefrontStore = create<StorefrontState>((set, get) => ({
       acceptingSubstituteSku: null,
       checkoutError: null,
       unavailableSkus: [],
+    });
+  },
+
+  syncCatalogProducts: (products: ProductSpec[]): void => {
+    const bySku = new Map(products.map((product) => [product.sku_id, product]));
+    set((state) => {
+      const nextItems = state.items
+        .map((line) => {
+          const fresh = bySku.get(line.product.sku_id);
+          return fresh !== undefined ? { ...line, product: fresh } : null;
+        })
+        .filter((line): line is StorefrontLine => line !== null);
+      return {
+        items: nextItems,
+        activeDetailSku:
+          state.activeDetailSku !== null && bySku.has(state.activeDetailSku)
+            ? state.activeDetailSku
+            : null,
+        lastAddedSku:
+          state.lastAddedSku !== null && bySku.has(state.lastAddedSku)
+            ? state.lastAddedSku
+            : null,
+      };
     });
   },
 

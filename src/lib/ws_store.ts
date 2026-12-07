@@ -3,11 +3,16 @@ import type {
   ABMetrics,
   ActiveShopperCart,
   CausalLink,
+  CreateProductRequest,
   HealthResponse,
   HumanResolutionAction,
   MetricsHistoryPoint,
   MisplacedItem,
+  OperatorCapability,
   OperatorSession,
+  ProductDeleteResponse,
+  ProductImageUploadResponse,
+  ProductMutationResponse,
   ProductSpec,
   ReconciliationAlert,
   RestockTask,
@@ -15,12 +20,14 @@ import type {
   SkuInventoryState,
   StoreAnchorsContract,
   StoreSettings,
+  UpdateProductRequest,
   UpdateSessionRequest,
   UpdateStoreSettingsRequest,
   WsEnvelope,
 } from "../services/api_client";
 import { GoodStockApiError } from "../services/api_client";
 import {
+  deleteProduct as deleteCatalogProduct,
   fetchActiveCarts,
   fetchAlerts,
   fetchApiHealth,
@@ -34,16 +41,28 @@ import {
   fetchTasks,
   getCatalog,
   postCancelRestockDispatch,
+  postCreateProduct,
   postDispatchRestock,
   postResetScenario,
   postReviewAlert,
   postSimulateRush,
   postStoreEvent,
+  putUpdateProduct,
   updateOperatorSession,
   updateStoreSettings,
+  uploadProductImage as uploadCatalogProductImage,
 } from "../services/operations_service";
+import { useStorefrontStore } from "../stores/storefront_store";
 import { GoodStockWsClient } from "../services/ws_client";
 import type { WsConnectionState } from "../services/ws_client";
+import {
+  INITIAL_ROLE_MACHINE,
+  canExecute,
+  capabilityForAlertAction,
+  getRestrictionNotice,
+  transitionRoleMachine,
+  type RoleMachineContext,
+} from "./role_state_machine";
 import { ensureWorkspaceId, getStoredWorkspaceId } from "./workspace_session";
 
 export type ConnectionStatus = WsConnectionState;
@@ -72,6 +91,7 @@ export type GoodStockStoreState = {
   metricsHistory: MetricsHistoryPoint[];
   settings: StoreSettings | null;
   operatorSession: OperatorSession | null;
+  roleMachine: RoleMachineContext;
   apiHealth: HealthResponse | null;
   selectedTaskId: string | null;
   selectedBayId: string | null;
@@ -97,6 +117,14 @@ export type GoodStockStoreState = {
   refreshApiHealth: () => Promise<void>;
   saveSettings: (request: UpdateStoreSettingsRequest) => Promise<void>;
   saveSession: (request: UpdateSessionRequest) => Promise<void>;
+  refreshCatalog: () => Promise<void>;
+  createProduct: (request: CreateProductRequest) => Promise<ProductMutationResponse>;
+  updateProduct: (
+    skuId: string,
+    request: UpdateProductRequest,
+  ) => Promise<ProductMutationResponse>;
+  deleteProduct: (skuId: string) => Promise<ProductDeleteResponse>;
+  uploadProductImage: (file: File) => Promise<ProductImageUploadResponse>;
   clearError: () => void;
 };
 
@@ -128,6 +156,21 @@ function formatError(error: unknown): string {
     return error.message;
   }
   return "No se pudo conectar con el servidor. Intenta nuevamente.";
+}
+
+function assertCapabilityOrReport(
+  roleMachine: RoleMachineContext,
+  capability: OperatorCapability,
+  setError: (message: string) => void,
+): boolean {
+  if (canExecute(roleMachine, capability)) {
+    return true;
+  }
+  const notice =
+    getRestrictionNotice(roleMachine, capability) ??
+    "Acción no permitida para el rol actual.";
+  setError(notice);
+  return false;
 }
 
 export const useGoodStockStore = create<GoodStockStoreState>((set, get) => {
@@ -216,6 +259,13 @@ export const useGoodStockStore = create<GoodStockStoreState>((set, get) => {
         lastShelfDrop: detectedDrop,
         connectionStatus: "live",
       });
+
+      if (
+        envelope.frame_type === "CATALOG_UPDATED" ||
+        envelope.frame_type === "SCENARIO_RESET"
+      ) {
+        void get().refreshCatalog();
+      }
     },
   });
 
@@ -237,6 +287,7 @@ export const useGoodStockStore = create<GoodStockStoreState>((set, get) => {
     metricsHistory: [],
     settings: null,
     operatorSession: null,
+    roleMachine: INITIAL_ROLE_MACHINE,
     apiHealth: null,
     selectedTaskId: null,
     selectedBayId: null,
@@ -309,6 +360,10 @@ export const useGoodStockStore = create<GoodStockStoreState>((set, get) => {
           metricsHistory,
           settings,
           operatorSession,
+          roleMachine: transitionRoleMachine(get().roleMachine, {
+            type: "HYDRATE_SESSION",
+            session: operatorSession,
+          }),
           apiHealth,
         });
       } catch (error: unknown) {
@@ -367,6 +422,15 @@ export const useGoodStockStore = create<GoodStockStoreState>((set, get) => {
     },
 
     dispatchRestock: async (skuId: string): Promise<void> => {
+      if (
+        !assertCapabilityOrReport(
+          get().roleMachine,
+          "restock:dispatch",
+          (errorBanner) => set({ errorBanner }),
+        )
+      ) {
+        return;
+      }
       set({ pendingAction: `dispatch:${skuId}`, errorBanner: null });
       try {
         await postDispatchRestock(skuId, {
@@ -380,6 +444,15 @@ export const useGoodStockStore = create<GoodStockStoreState>((set, get) => {
     },
 
     cancelDispatch: async (skuId: string): Promise<void> => {
+      if (
+        !assertCapabilityOrReport(
+          get().roleMachine,
+          "restock:dispatch",
+          (errorBanner) => set({ errorBanner }),
+        )
+      ) {
+        return;
+      }
       set({ pendingAction: `cancel:${skuId}`, errorBanner: null });
       try {
         await postCancelRestockDispatch(skuId, {
@@ -397,6 +470,15 @@ export const useGoodStockStore = create<GoodStockStoreState>((set, get) => {
       action: HumanResolutionAction,
       note: string,
     ): Promise<void> => {
+      if (
+        !assertCapabilityOrReport(
+          get().roleMachine,
+          capabilityForAlertAction(action),
+          (errorBanner) => set({ errorBanner }),
+        )
+      ) {
+        return;
+      }
       set({ pendingAction: `alert:${alertId}`, errorBanner: null });
       try {
         await postReviewAlert(alertId, {
@@ -412,6 +494,15 @@ export const useGoodStockStore = create<GoodStockStoreState>((set, get) => {
     },
 
     triggerRushHour: async (): Promise<void> => {
+      if (
+        !assertCapabilityOrReport(
+          get().roleMachine,
+          "scenarios:simulate",
+          (errorBanner) => set({ errorBanner }),
+        )
+      ) {
+        return;
+      }
       set({ pendingAction: "simulate_rush", errorBanner: null });
       try {
         await postSimulateRush(get().scenarioId);
@@ -423,6 +514,15 @@ export const useGoodStockStore = create<GoodStockStoreState>((set, get) => {
     },
 
     injectPhantomStock: async (skuId?: string): Promise<void> => {
+      if (
+        !assertCapabilityOrReport(
+          get().roleMachine,
+          "scenarios:simulate",
+          (errorBanner) => set({ errorBanner }),
+        )
+      ) {
+        return;
+      }
       const targetSku = skuId ?? DEFAULT_PHANTOM_SKU;
       set({ pendingAction: `phantom:${targetSku}`, errorBanner: null });
       try {
@@ -445,6 +545,15 @@ export const useGoodStockStore = create<GoodStockStoreState>((set, get) => {
     },
 
     resetScenario: async (): Promise<void> => {
+      if (
+        !assertCapabilityOrReport(
+          get().roleMachine,
+          "scenarios:reset",
+          (errorBanner) => set({ errorBanner }),
+        )
+      ) {
+        return;
+      }
       set({ pendingAction: "reset_scenario", errorBanner: null });
       try {
         await postResetScenario(get().scenarioId);
@@ -480,6 +589,15 @@ export const useGoodStockStore = create<GoodStockStoreState>((set, get) => {
     },
 
     saveSettings: async (request: UpdateStoreSettingsRequest): Promise<void> => {
+      if (
+        !assertCapabilityOrReport(
+          get().roleMachine,
+          "settings:update",
+          (errorBanner) => set({ errorBanner }),
+        )
+      ) {
+        return;
+      }
       set({ pendingAction: "save_settings", errorBanner: null });
       try {
         const settings = await updateStoreSettings(request);
@@ -495,12 +613,185 @@ export const useGoodStockStore = create<GoodStockStoreState>((set, get) => {
       set({ pendingAction: "save_session", errorBanner: null });
       try {
         const operatorSession = await updateOperatorSession(request);
-        set({ operatorSession });
+        set((state) => ({
+          operatorSession,
+          roleMachine: transitionRoleMachine(state.roleMachine, {
+            type: "HYDRATE_SESSION",
+            session: operatorSession,
+          }),
+        }));
       } catch (error: unknown) {
         set({ errorBanner: formatError(error) });
       } finally {
         set({ pendingAction: null });
       }
+    },
+
+    refreshCatalog: async (): Promise<void> => {
+      try {
+        const catalog = await getCatalog();
+        set({
+          storeName: catalog.store_name,
+          causalLinks: catalog.causal_links,
+          products: catalog.products,
+          productsBySku: indexProducts(catalog.products),
+        });
+        useStorefrontStore.getState().syncCatalogProducts(catalog.products);
+      } catch (error: unknown) {
+        set({ errorBanner: formatError(error) });
+      }
+    },
+
+    createProduct: async (
+      request: CreateProductRequest,
+    ): Promise<ProductMutationResponse> => {
+      if (
+        !assertCapabilityOrReport(
+          get().roleMachine,
+          "catalog:create",
+          (errorBanner) => set({ errorBanner }),
+        )
+      ) {
+        throw new GoodStockApiError(
+          403,
+          "FORBIDDEN_ROLE_ACTION",
+          getRestrictionNotice(get().roleMachine, "catalog:create") ??
+            "Acción disponible solo para Supervisor.",
+        );
+      }
+      set({ pendingAction: "create_product", errorBanner: null });
+      try {
+        const result = await postCreateProduct(request);
+        set((state) => {
+          const exists = state.products.some(
+            (item) => item.sku_id === result.product.sku_id,
+          );
+          const nextProducts = exists
+            ? state.products.map((item) =>
+                item.sku_id === result.product.sku_id ? result.product : item,
+              )
+            : [...state.products, result.product];
+          return {
+            products: nextProducts,
+            productsBySku: indexProducts(nextProducts),
+            inventoryBySku: {
+              ...state.inventoryBySku,
+              [result.product.sku_id]: result.state,
+            },
+          };
+        });
+        void get().refreshCatalog();
+        return result;
+      } catch (error: unknown) {
+        set({ errorBanner: formatError(error) });
+        throw error;
+      } finally {
+        set({ pendingAction: null });
+      }
+    },
+
+    updateProduct: async (
+      skuId: string,
+      request: UpdateProductRequest,
+    ): Promise<ProductMutationResponse> => {
+      if (
+        !assertCapabilityOrReport(
+          get().roleMachine,
+          "catalog:update",
+          (errorBanner) => set({ errorBanner }),
+        )
+      ) {
+        throw new GoodStockApiError(
+          403,
+          "FORBIDDEN_ROLE_ACTION",
+          getRestrictionNotice(get().roleMachine, "catalog:update") ??
+            "Acción disponible solo para Supervisor.",
+        );
+      }
+      set({ pendingAction: `update:${skuId}`, errorBanner: null });
+      try {
+        const result = await putUpdateProduct(skuId, request);
+        set((state) => {
+          const nextProducts = state.products.map((item) =>
+            item.sku_id === skuId ? result.product : item,
+          );
+          useStorefrontStore.getState().syncCatalogProducts(nextProducts);
+          return {
+            products: nextProducts,
+            productsBySku: indexProducts(nextProducts),
+            inventoryBySku: {
+              ...state.inventoryBySku,
+              [skuId]: result.state,
+            },
+          };
+        });
+        return result;
+      } catch (error: unknown) {
+        set({ errorBanner: formatError(error) });
+        throw error;
+      } finally {
+        set({ pendingAction: null });
+      }
+    },
+
+    deleteProduct: async (skuId: string): Promise<ProductDeleteResponse> => {
+      if (
+        !assertCapabilityOrReport(
+          get().roleMachine,
+          "catalog:delete",
+          (errorBanner) => set({ errorBanner }),
+        )
+      ) {
+        throw new GoodStockApiError(
+          403,
+          "FORBIDDEN_ROLE_ACTION",
+          getRestrictionNotice(get().roleMachine, "catalog:delete") ??
+            "Acción disponible solo para Supervisor.",
+        );
+      }
+      set({ pendingAction: `delete:${skuId}`, errorBanner: null });
+      try {
+        const result = await deleteCatalogProduct(skuId, get().scenarioId);
+        set((state) => {
+          const nextProducts = state.products.filter(
+            (item) => item.sku_id !== skuId,
+          );
+          const nextInventory = { ...state.inventoryBySku };
+          delete nextInventory[skuId];
+          useStorefrontStore.getState().syncCatalogProducts(nextProducts);
+          return {
+            products: nextProducts,
+            productsBySku: indexProducts(nextProducts),
+            inventoryBySku: nextInventory,
+          };
+        });
+        return result;
+      } catch (error: unknown) {
+        set({ errorBanner: formatError(error) });
+        throw error;
+      } finally {
+        set({ pendingAction: null });
+      }
+    },
+
+    uploadProductImage: async (
+      file: File,
+    ): Promise<ProductImageUploadResponse> => {
+      if (
+        !assertCapabilityOrReport(
+          get().roleMachine,
+          "catalog:upload_media",
+          (errorBanner) => set({ errorBanner }),
+        )
+      ) {
+        throw new GoodStockApiError(
+          403,
+          "FORBIDDEN_ROLE_ACTION",
+          getRestrictionNotice(get().roleMachine, "catalog:upload_media") ??
+            "Acción disponible solo para Supervisor.",
+        );
+      }
+      return await uploadCatalogProductImage(file);
     },
 
     clearError: (): void => {

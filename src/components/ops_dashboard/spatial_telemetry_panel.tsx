@@ -1,6 +1,7 @@
 import { useCallback, useMemo, type ReactElement } from "react";
 import { MapPin } from "lucide-react";
 import { useActiveBay, type AisleGroup } from "../../hooks/use_active_bay";
+import { useOperatorAccess } from "../../hooks/use_operator_access";
 import { formatAisle } from "../../lib/format_aisle";
 import { useGoodStockStore } from "../../lib/ws_store";
 import { useOpsUiStore } from "../../stores/ops_ui_store";
@@ -23,6 +24,8 @@ export function SpatialTelemetryPanel(): ReactElement {
   const selectBay = useGoodStockStore((state) => state.selectBay);
   const dispatchRestock = useGoodStockStore((state) => state.dispatchRestock);
   const cancelDispatch = useGoodStockStore((state) => state.cancelDispatch);
+  const { can } = useOperatorAccess();
+  const canDispatchRestock = can("restock:dispatch");
   const {
     activeBay,
     activeCamera,
@@ -170,6 +173,7 @@ export function SpatialTelemetryPanel(): ReactElement {
           skus={activeAisleSkus}
           tasks={tasks}
           pendingAction={pendingAction}
+          canDispatch={canDispatchRestock}
           onDispatch={(skuId) => void dispatchRestock(skuId)}
           onCancelDispatch={(skuId) => void cancelDispatch(skuId)}
         />

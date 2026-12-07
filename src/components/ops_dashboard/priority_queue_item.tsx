@@ -9,6 +9,8 @@ type PriorityQueueItemProps = {
   isLead: boolean;
   isSelected: boolean;
   isLoading: boolean;
+  canDispatch?: boolean;
+  canReviewAlerts?: boolean;
   pendingAlertCount: number;
   onSelect: (taskId: string) => void;
   onDispatch: (skuId: string) => void;
@@ -30,6 +32,8 @@ export function PriorityQueueItem({
   isLead,
   isSelected,
   isLoading,
+  canDispatch = true,
+  canReviewAlerts = true,
   pendingAlertCount,
   onSelect,
   onDispatch,
@@ -106,8 +110,9 @@ export function PriorityQueueItem({
           {pendingAlertCount > 0 ? (
             <button
               type="button"
+              disabled={!canReviewAlerts}
               onClick={() => onReviewAlert(task.sku_id)}
-              className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 self-start text-sm font-bold text-[var(--signal-amber)] underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-current"
+              className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 self-start text-sm font-bold text-[var(--signal-amber)] underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-current disabled:cursor-not-allowed disabled:opacity-50"
             >
               <ShieldAlert aria-hidden="true" className="size-4 shrink-0" />
               {pendingAlertCount === 1
@@ -123,6 +128,7 @@ export function PriorityQueueItem({
             backroomStock={task.backroom_stock}
             assignmentStatus={task.assignment_status}
             isLoading={isLoading}
+            canDispatch={canDispatch}
             emphasis={isLead ? "primary" : "secondary"}
             onDispatch={() => {
               onSelect(task.task_id);

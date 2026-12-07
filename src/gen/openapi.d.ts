@@ -65,6 +65,9 @@ export type components = {
       "camera_focus": components["schemas"]["Vec3"];
       "route_waypoints": components["schemas"]["Vec3"][];
     };
+    Body_upload_product_image: {
+      "file": string;
+    };
     CameraAnchor: {
       "camera_id": string;
       "label": string;
@@ -109,6 +112,25 @@ export type components = {
       "results": components["schemas"]["CheckoutLineResult"][];
       "inventory_seq": number;
     };
+    CreateProductRequest: {
+      "sku_id"?: string | null;
+      "name": string;
+      "brand": string;
+      "category": string;
+      "price_clp": number;
+      "unit_margin_clp"?: number | null;
+      "shelf_capacity": number;
+      "initial_stock"?: number | null;
+      "backroom_stock"?: number | null;
+      "bay_id": string;
+      "aisle"?: string | null;
+      "aisle_distance_m"?: number | null;
+      "restock_seconds"?: number;
+      "hourly_velocity"?: number;
+      "substitute_sku_ids"?: string[];
+      "image_url"?: string;
+      "scenario_id"?: components["schemas"]["ScenarioId"];
+    };
     EventIngestResponse: {
       "event_id": string;
       "deduplicated": boolean;
@@ -151,6 +173,8 @@ export type components = {
       "status": "MISPLACED" | "RETRIEVAL_DISPATCHED" | "RECOVERED";
       "created_at_ms": number;
     };
+    OperatorAccessState: "SUPERVISOR_ACTIVE" | "RESTOCKER_ACTIVE" | "SHIFT_PAUSED";
+    OperatorCapability: "restock:dispatch" | "alerts:confirm_return" | "alerts:approve_adjustment" | "alerts:dismiss" | "catalog:create" | "catalog:update" | "catalog:delete" | "catalog:upload_media" | "settings:update" | "scenarios:simulate" | "scenarios:reset" | "session:edit_store";
     OperatorRole: "SUPERVISOR" | "RESTOCKER";
     OperatorSession: {
       "session_id": string;
@@ -158,7 +182,24 @@ export type components = {
       "role": components["schemas"]["OperatorRole"];
       "store_name": string;
       "active": boolean;
+      "access_state": components["schemas"]["OperatorAccessState"];
+      "capabilities": components["schemas"]["OperatorCapability"][];
       "updated_at_ms": number;
+    };
+    ProductDeleteResponse: {
+      "sku_id": string;
+      "deleted": boolean;
+      "seq": number;
+    };
+    ProductImageUploadResponse: {
+      "image_url": string;
+      "content_type": string;
+      "size_bytes": number;
+    };
+    ProductMutationResponse: {
+      "product": components["schemas"]["ProductSpec"];
+      "state": components["schemas"]["SkuInventoryState"];
+      "seq": number;
     };
     ProductSpec: {
       "sku_id": string;
@@ -304,6 +345,24 @@ export type components = {
     UpdateProductImageRequest: {
       "image_url": string;
     };
+    UpdateProductRequest: {
+      "name": string;
+      "brand": string;
+      "category": string;
+      "price_clp": number;
+      "unit_margin_clp"?: number | null;
+      "shelf_capacity": number;
+      "bay_id": string;
+      "aisle"?: string | null;
+      "aisle_distance_m"?: number | null;
+      "restock_seconds"?: number;
+      "hourly_velocity"?: number;
+      "substitute_sku_ids"?: string[];
+      "image_url"?: string;
+      "observed_shelf_stock"?: number | null;
+      "backroom_stock"?: number | null;
+      "scenario_id"?: components["schemas"]["ScenarioId"];
+    };
     UpdateSessionRequest: {
       "operator_name": string;
       "role": components["schemas"]["OperatorRole"];
@@ -347,7 +406,7 @@ export type components = {
       "metrics": components["schemas"]["ABMetrics"];
       "ack_event_id": string | null;
     };
-    WsFrameType: "STATE_SNAPSHOT" | "INVENTORY_UPDATED" | "ALERT_UPDATED" | "SCENARIO_RESET" | "EVENT_ACK";
+    WsFrameType: "STATE_SNAPSHOT" | "INVENTORY_UPDATED" | "ALERT_UPDATED" | "CATALOG_UPDATED" | "SCENARIO_RESET" | "EVENT_ACK";
     WsInboundTelemetry: {
       "kind": "INGEST_EVENT" | "PING" | "REQUEST_SNAPSHOT";
       "scenario_id": components["schemas"]["ScenarioId"];
@@ -363,12 +422,23 @@ export type paths = {
   };
   "/api/products": {
     get: operations["list_products"];
+    post: operations["create_product"];
+  };
+  "/api/products/{sku_id}": {
+    put: operations["update_product"];
+    delete: operations["delete_product"];
   };
   "/api/catalog": {
     get: operations["get_store_catalog"];
   };
   "/api/products/{sku_id}/image": {
     put: operations["update_product_image"];
+  };
+  "/api/media/products": {
+    post: operations["upload_product_image"];
+  };
+  "/api/media/products/{workspace_id}/{filename}": {
+    get: operations["get_product_media_file"];
   };
   "/api/inventory": {
     get: operations["list_inventory"];
@@ -453,7 +523,9 @@ export type operations = {
       query?: {
         "scenario_id"?: components["schemas"]["ScenarioId"];
       };
-      header?: never;
+      header?: {
+        "X-GoodStock-Session"?: string | null;
+      };
       path?: never;
       cookie?: never;
     };
@@ -471,10 +543,125 @@ export type operations = {
       };
     };
   };
+  create_product: {
+    parameters: {
+      query?: never;
+      header?: {
+        "X-GoodStock-Session"?: string | null;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateProductRequest"];
+      };
+    };
+    responses: {
+      201: {
+        content: {
+          "application/json": components["schemas"]["ProductMutationResponse"];
+        };
+      };
+      403: {
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
+        };
+      };
+      409: {
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
+        };
+      };
+      422: {
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
+        };
+      };
+    };
+  };
+  update_product: {
+    parameters: {
+      query?: never;
+      header?: {
+        "X-GoodStock-Session"?: string | null;
+      };
+      path: {
+        "sku_id": string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateProductRequest"];
+      };
+    };
+    responses: {
+      200: {
+        content: {
+          "application/json": components["schemas"]["ProductMutationResponse"];
+        };
+      };
+      403: {
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
+        };
+      };
+      404: {
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
+        };
+      };
+      422: {
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
+        };
+      };
+    };
+  };
+  delete_product: {
+    parameters: {
+      query?: {
+        "scenario_id"?: components["schemas"]["ScenarioId"];
+      };
+      header?: {
+        "X-GoodStock-Session"?: string | null;
+      };
+      path: {
+        "sku_id": string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        content: {
+          "application/json": components["schemas"]["ProductDeleteResponse"];
+        };
+      };
+      403: {
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
+        };
+      };
+      404: {
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
+        };
+      };
+      422: {
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   get_store_catalog: {
     parameters: {
       query?: never;
-      header?: never;
+      header?: {
+        "X-GoodStock-Session"?: string | null;
+      };
       path?: never;
       cookie?: never;
     };
@@ -485,12 +672,21 @@ export type operations = {
           "application/json": components["schemas"]["CatalogContract"];
         };
       };
+      422: {
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
     };
   };
   update_product_image: {
     parameters: {
-      query?: never;
-      header?: never;
+      query?: {
+        "scenario_id"?: components["schemas"]["ScenarioId"];
+      };
+      header?: {
+        "X-GoodStock-Session"?: string | null;
+      };
       path: {
         "sku_id": string;
       };
@@ -507,6 +703,11 @@ export type operations = {
           "application/json": components["schemas"]["ProductSpec"];
         };
       };
+      403: {
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
+        };
+      };
       404: {
         content: {
           "application/json": components["schemas"]["ApiErrorResponse"];
@@ -515,6 +716,72 @@ export type operations = {
       422: {
         content: {
           "application/json": components["schemas"]["ApiErrorResponse"];
+        };
+      };
+    };
+  };
+  upload_product_image: {
+    parameters: {
+      query?: never;
+      header?: {
+        "X-GoodStock-Session"?: string | null;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": components["schemas"]["Body_upload_product_image"];
+      };
+    };
+    responses: {
+      200: {
+        content: {
+          "application/json": components["schemas"]["ProductImageUploadResponse"];
+        };
+      };
+      403: {
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
+        };
+      };
+      413: {
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
+        };
+      };
+      422: {
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
+        };
+      };
+    };
+  };
+  get_product_media_file: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        "workspace_id": string;
+        "filename": string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        content: {
+          "application/json": unknown;
+        };
+      };
+      404: {
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
+        };
+      };
+      422: {
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
         };
       };
     };
@@ -829,6 +1096,11 @@ export type operations = {
           "application/json": components["schemas"]["ReconciliationAlert"];
         };
       };
+      403: {
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
+        };
+      };
       404: {
         content: {
           "application/json": components["schemas"]["ApiErrorResponse"];
@@ -868,6 +1140,11 @@ export type operations = {
           "application/json": components["schemas"]["RestockDispatchResponse"];
         };
       };
+      403: {
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
+        };
+      };
       404: {
         content: {
           "application/json": components["schemas"]["ApiErrorResponse"];
@@ -902,6 +1179,11 @@ export type operations = {
           "application/json": components["schemas"]["RestockDispatchResponse"];
         };
       };
+      403: {
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
+        };
+      };
       404: {
         content: {
           "application/json": components["schemas"]["ApiErrorResponse"];
@@ -932,6 +1214,11 @@ export type operations = {
           "application/json": components["schemas"]["ScenarioResetResponse"];
         };
       };
+      403: {
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
+        };
+      };
       404: {
         content: {
           "application/json": components["schemas"]["ApiErrorResponse"];
@@ -960,6 +1247,11 @@ export type operations = {
       200: {
         content: {
           "application/json": components["schemas"]["RushSimulationResponse"];
+        };
+      };
+      403: {
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
         };
       };
       404: {
@@ -1052,6 +1344,11 @@ export type operations = {
       200: {
         content: {
           "application/json": components["schemas"]["StoreSettings"];
+        };
+      };
+      403: {
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
         };
       };
       404: {

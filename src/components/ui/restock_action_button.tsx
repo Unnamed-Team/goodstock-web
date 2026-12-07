@@ -36,6 +36,7 @@ type RestockActionProps = {
   backroomStock: number;
   assignmentStatus: AssignmentStatus;
   isLoading: boolean;
+  canDispatch?: boolean;
   emphasis?: "primary" | "secondary";
   onDispatch: () => void;
   onCancel: () => void;
@@ -333,11 +334,13 @@ export function RestockAction({
   backroomStock,
   assignmentStatus,
   isLoading,
+  canDispatch = true,
   emphasis = "secondary",
   onDispatch,
   onCancel,
 }: RestockActionProps): ReactElement {
   const isFull = observedStock >= Math.max(1, shelfCapacity);
+  const isDisabled = isLoading || !canDispatch;
 
   if (assignmentStatus === "IDLE" && isFull) {
     return (
@@ -361,7 +364,7 @@ export function RestockAction({
     return (
       <button
         type="button"
-        disabled={isLoading}
+        disabled={isDisabled}
         onClick={onDispatch}
         className={`btn ${emphasis === "primary" ? "btn-primary min-h-13 w-full text-base" : "btn-secondary"}`}
       >
@@ -377,7 +380,7 @@ export function RestockAction({
         <p role="status" className="flex items-center gap-1.5 text-sm font-bold text-[var(--state-ok)]">
           <Footprints aria-hidden="true" className="size-4" /> En camino
         </p>
-        <button type="button" disabled={isLoading} onClick={onCancel} className="btn btn-quiet">
+        <button type="button" disabled={isDisabled} onClick={onCancel} className="btn btn-quiet">
           {isLoading ? "Cancelando…" : "Cancelar envío"}
         </button>
       </div>

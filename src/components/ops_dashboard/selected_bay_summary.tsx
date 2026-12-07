@@ -8,6 +8,7 @@ type SelectedBaySummaryProps = {
   skus: BaySkuEntry[];
   tasks: RestockTask[];
   pendingAction: string | null;
+  canDispatch?: boolean;
   onDispatch: (skuId: string) => void;
   onCancelDispatch: (skuId: string) => void;
 };
@@ -17,6 +18,7 @@ export function SelectedBaySummary({
   skus,
   tasks,
   pendingAction,
+  canDispatch = true,
   onDispatch,
   onCancelDispatch,
 }: SelectedBaySummaryProps): ReactElement {
@@ -78,7 +80,7 @@ export function SelectedBaySummary({
               {status === "DISPATCHED" ? (
                 <button
                   type="button"
-                  disabled={isLoading}
+                  disabled={isLoading || !canDispatch}
                   onClick={() => onCancelDispatch(entry.skuId)}
                   className="btn btn-quiet shrink-0 px-2 text-sm"
                 >
@@ -99,7 +101,7 @@ export function SelectedBaySummary({
               ) : (
                 <button
                   type="button"
-                  disabled={isLoading}
+                  disabled={isLoading || !canDispatch}
                   onClick={() => onDispatch(entry.skuId)}
                   className="btn btn-secondary shrink-0 px-3 text-sm"
                 >

@@ -1,7 +1,14 @@
 "use client";
 
-import { useState, type FormEvent, type ReactElement } from "react";
-import { Save, UserCheck } from "lucide-react";
+import { useMemo, useState, type FormEvent, type ReactElement } from "react";
+import { Check, Lock, Save, UserCheck } from "lucide-react";
+import {
+  ALL_CAPABILITIES,
+  CAPABILITY_DESCRIPTIONS,
+  INITIAL_ROLE_MACHINE,
+  canExecute,
+  transitionRoleMachine,
+} from "../lib/role_state_machine";
 import { useGoodStockStore } from "../lib/ws_store";
 import type { OperatorRole, OperatorSession } from "../services/api_client";
 
@@ -21,6 +28,23 @@ function SessionEditorForm({ session, isBusy, onSave }: SessionFormProps): React
   const [role, setRole] = useState<OperatorRole>(session.role);
   const [storeName, setStoreName] = useState(session.store_name);
   const [active, setActive] = useState(session.active);
+
+  const previewMachine = useMemo(() => {
+    const hydrated = transitionRoleMachine(INITIAL_ROLE_MACHINE, {
+      type: "HYDRATE_SESSION",
+      session,
+    });
+    const withRole = transitionRoleMachine(hydrated, {
+      type: "SWITCH_ROLE",
+      role,
+    });
+    return transitionRoleMachine(withRole, {
+      type: "SET_SHIFT_ACTIVE",
+      active,
+    });
+  }, [active, role, session]);
+
+  const canEditStore = canExecute(previewMachine, "session:edit_store");
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
@@ -48,10 +72,16 @@ function SessionEditorForm({ session, isBusy, onSave }: SessionFormProps): React
             type="text"
             required
             maxLength={64}
+            disabled={!canEditStore}
             value={storeName}
             onChange={(event) => setStoreName(event.target.value)}
-            className="min-h-12 rounded-md border border-[var(--border-strong)] bg-[var(--surface-canvas)] px-3 text-base"
+            className="min-h-12 rounded-md border border-[var(--border-strong)] bg-[var(--surface-canvas)] px-3 text-base disabled:cursor-not-allowed disabled:opacity-60"
           />
+          {!canEditStore ? (
+            <span className="text-xs text-[var(--ink-muted)]">
+              Solo un Supervisor activo puede cambiar el nombre de la sucursal.
+            </span>
+          ) : null}
         </label>
       </div>
 
@@ -63,12 +93,12 @@ function SessionEditorForm({ session, isBusy, onSave }: SessionFormProps): React
               {
                 id: "SUPERVISOR",
                 title: "Supervisor",
-                desc: "Envía reposiciones, revisa alertas y ajusta la tienda.",
+                desc: "Control total: catálogo, ajustes, simulaciones, alertas y reposiciones.",
               },
               {
                 id: "RESTOCKER",
                 title: "Reponedor",
-                desc: "Repone en los pasillos y confirma lo hecho.",
+                desc: "Consulta todos los paneles, despacha reposiciones y confirma retornos.",
               },
             ] as const
           ).map((option) => (
@@ -94,7 +124,7 @@ function SessionEditorForm({ session, isBusy, onSave }: SessionFormProps): React
         <div>
           <p className="font-bold">Turno activo en sala</p>
           <p className="text-[var(--ink-muted)]">
-            Desmárcalo para pausar o cerrar tu turno.
+            Desmárcalo para pasar a modo solo lectura (turno en pausa).
           </p>
         </div>
         <input
@@ -104,6 +134,48 @@ function SessionEditorForm({ session, isBusy, onSave }: SessionFormProps): React
           className="size-6 shrink-0 accent-[var(--action)]"
         />
       </label>
+
+      <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2">
+          <span className="text-sm font-bold text-[var(--ink-primary)]">
+            Permisos en modo{" "}
+            {previewMachine.state === "SHIFT_PAUSED"
+              ? "Turno en pausa"
+              : previewMachine.role === "RESTOCKER"
+                ? "Reponedor"
+                : "Supervisor"}
+          </span>
+          <span className="text-xs font-semibold text-[var(--ink-muted)]">
+            {previewMachine.capabilities.length}/{ALL_CAPABILITIES.length} acciones operativas
+          </span>
+        </div>
+        <ul className="mt-2.5 grid grid-cols-1 gap-1.5 text-sm sm:grid-cols-2">
+          {ALL_CAPABILITIES.map((cap) => {
+            const allowed = canExecute(previewMachine, cap);
+            return (
+              <li
+                key={cap}
+                className={`flex items-start gap-2 ${
+                  allowed ? "text-[var(--ink-primary)]" : "text-[var(--ink-muted)]"
+                }`}
+              >
+                {allowed ? (
+                  <Check
+                    aria-hidden="true"
+                    className="mt-0.5 size-4 shrink-0 text-[var(--state-ok)]"
+                  />
+                ) : (
+                  <Lock
+                    aria-hidden="true"
+                    className="mt-0.5 size-3.5 shrink-0 text-[var(--ink-muted)]"
+                  />
+                )}
+                <span>{CAPABILITY_DESCRIPTIONS[cap]}</span>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
 
       <div className="flex justify-end">
         <button

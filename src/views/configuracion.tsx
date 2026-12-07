@@ -15,6 +15,7 @@ import {
   Flame,
   FlaskConical,
   Ghost,
+  Lock,
   Monitor,
   Moon,
   Pause,
@@ -23,22 +24,31 @@ import {
   Save,
   Sun,
 } from "lucide-react";
+import Link from "next/link";
 import { ConfirmDialog } from "../components/ui/confirm_dialog";
 import { useNativeDialog } from "../hooks/use_native_dialog";
+import { useOperatorAccess } from "../hooks/use_operator_access";
 import { useGoodStockStore } from "../lib/ws_store";
+import { APP_ROUTES } from "../routes_config";
 import type { ScenarioId, StoreSettings } from "../services/api_client";
 import { useOpsUiStore } from "../stores/ops_ui_store";
 
 type SettingsFormProps = {
   settings: StoreSettings;
   isBusy: boolean;
+  canEdit: boolean;
   onSave: (
     reconciliationWindowSeconds: number,
     lowConfidenceThreshold: number,
   ) => Promise<void>;
 };
 
-function StoreSettingsForm({ settings, isBusy, onSave }: SettingsFormProps): ReactElement {
+function StoreSettingsForm({
+  settings,
+  isBusy,
+  canEdit,
+  onSave,
+}: SettingsFormProps): ReactElement {
   const [windowSeconds, setWindowSeconds] = useState(
     String(settings.reconciliation_window_seconds),
   );
@@ -48,6 +58,9 @@ function StoreSettingsForm({ settings, isBusy, onSave }: SettingsFormProps): Rea
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
+    if (!canEdit) {
+      return;
+    }
     const parsedWindow = Math.min(3600, Math.max(5, Number(windowSeconds) || 60));
     const parsedConfidence = Math.min(0.99, Math.max(0.05, Number(confidenceThreshold) || 0.6));
     void onSave(parsedWindow, parsedConfidence);
@@ -64,9 +77,10 @@ function StoreSettingsForm({ settings, isBusy, onSave }: SettingsFormProps): Rea
             type="number"
             min={5}
             max={3600}
+            disabled={!canEdit}
             value={windowSeconds}
             onChange={(event) => setWindowSeconds(event.target.value)}
-            className="min-h-12 rounded-md border border-[var(--border-strong)] bg-[var(--surface-canvas)] px-3 text-base"
+            className="min-h-12 rounded-md border border-[var(--border-strong)] bg-[var(--surface-canvas)] px-3 text-base disabled:cursor-not-allowed disabled:opacity-60"
           />
         </label>
 
@@ -79,9 +93,10 @@ function StoreSettingsForm({ settings, isBusy, onSave }: SettingsFormProps): Rea
             step="0.01"
             min={0.05}
             max={0.99}
+            disabled={!canEdit}
             value={confidenceThreshold}
             onChange={(event) => setConfidenceThreshold(event.target.value)}
-            className="min-h-12 rounded-md border border-[var(--border-strong)] bg-[var(--surface-canvas)] px-3 text-base"
+            className="min-h-12 rounded-md border border-[var(--border-strong)] bg-[var(--surface-canvas)] px-3 text-base disabled:cursor-not-allowed disabled:opacity-60"
           />
         </label>
       </div>
@@ -89,7 +104,7 @@ function StoreSettingsForm({ settings, isBusy, onSave }: SettingsFormProps): Rea
       <div className="flex justify-end">
         <button
           type="submit"
-          disabled={isBusy}
+          disabled={isBusy || !canEdit}
           className="btn btn-primary"
         >
           <Save aria-hidden="true" className="size-4" />
@@ -134,6 +149,10 @@ export function ConfiguracionPage(): ReactElement {
   }, [refreshApiHealth]);
 
   const isBusy = pendingAction !== null;
+  const { can, isPaused } = useOperatorAccess();
+  const canUpdateSettings = can("settings:update");
+  const canSimulate = can("scenarios:simulate");
+  const canResetScenario = can("scenarios:reset");
   const liveCameraConnected = apiHealth?.live_camera_connected ?? false;
   const liveCameraBlocked = !liveCameraConnected && scenarioId !== "live_camera";
   const automaticTrafficEnabled =
@@ -287,11 +306,30 @@ export function ConfiguracionPage(): ReactElement {
         <h2 className="text-lg font-bold">
           Ajustes de la tienda
         </h2>
+        {!canUpdateSettings ? (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[var(--border-subtle)] bg-[var(--surface-canvas)] px-3 py-2 text-sm text-[var(--ink-secondary)]">
+            <span className="flex items-center gap-2">
+              <Lock aria-hidden="true" className="size-4 shrink-0 text-[var(--ink-muted)]" />
+              <span>
+                {isPaused
+                  ? "Turno en pausa. Reanuda tu turno en Sesión para modificar estos ajustes."
+                  : "Solo un Supervisor activo puede modificar estos ajustes."}
+              </span>
+            </span>
+            <Link
+              href={APP_ROUTES.sesion}
+              className="font-bold text-[var(--action-text)] underline underline-offset-4"
+            >
+              Ir a Sesión
+            </Link>
+          </div>
+        ) : null}
         {settings !== null ? (
           <StoreSettingsForm
             key={`${settings.scenario_id}:${settings.updated_at_ms}`}
             settings={settings}
             isBusy={isBusy}
+            canEdit={canUpdateSettings}
             onSave={(reconciliationWindowSeconds, lowConfidenceThreshold) =>
               saveSettings({
                 scenario_id: scenarioId,
@@ -316,6 +354,25 @@ export function ConfiguracionPage(): ReactElement {
         </summary>
 
         <div className="flex flex-col gap-3 border-t border-[var(--border-subtle)] p-4">
+          {!canUpdateSettings || !canSimulate || !canResetScenario ? (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[var(--border-subtle)] bg-[var(--surface-canvas)] px-3 py-2 text-sm text-[var(--ink-secondary)]">
+              <span className="flex items-center gap-2">
+                <Lock aria-hidden="true" className="size-4 shrink-0 text-[var(--ink-muted)]" />
+                <span>
+                  {isPaused
+                    ? "Turno en pausa. Reanuda el turno en Sesión para ejecutar pruebas."
+                    : "Herramientas administrativas reservadas para un Supervisor activo."}
+                </span>
+              </span>
+              <Link
+                href={APP_ROUTES.sesion}
+                className="font-bold text-[var(--action-text)] underline underline-offset-4"
+              >
+                Cambiar rol
+              </Link>
+            </div>
+          ) : null}
+
           {scenarioId === "sim_lider" && settings !== null ? (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-3">
               <div className="space-y-0.5">
@@ -340,7 +397,7 @@ export function ConfiguracionPage(): ReactElement {
               </div>
               <button
                 type="button"
-                disabled={isBusy}
+                disabled={isBusy || !canUpdateSettings}
                 onClick={handleToggleAutomaticTraffic}
                 className="btn btn-secondary"
               >
@@ -357,7 +414,7 @@ export function ConfiguracionPage(): ReactElement {
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
-              disabled={isBusy}
+              disabled={isBusy || !canSimulate}
               onClick={() => void triggerRushHour()}
               className="btn btn-secondary"
             >
@@ -366,7 +423,7 @@ export function ConfiguracionPage(): ReactElement {
             </button>
             <button
               type="button"
-              disabled={isBusy}
+              disabled={isBusy || !canSimulate}
               onClick={() => void injectPhantomStock()}
               className="btn btn-secondary"
             >
@@ -375,9 +432,9 @@ export function ConfiguracionPage(): ReactElement {
             </button>
             <button
               type="button"
-              disabled={isBusy}
+              disabled={isBusy || !canResetScenario}
               onClick={openDialog}
-              className="btn border-[var(--signal-critical)] text-[var(--signal-critical)]"
+              className="btn border-[var(--signal-critical)] text-[var(--signal-critical)] disabled:opacity-45"
             >
               <RotateCcw className="size-4" />
               <span>Restablecer tienda de prueba</span>
