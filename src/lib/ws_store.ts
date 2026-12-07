@@ -6,6 +6,7 @@ import type {
   CreateProductRequest,
   HealthResponse,
   HumanResolutionAction,
+  McpConfigResponse,
   MetricsHistoryPoint,
   MisplacedItem,
   OperatorCapability,
@@ -20,6 +21,7 @@ import type {
   SkuInventoryState,
   StoreAnchorsContract,
   StoreSettings,
+  UpdateMcpConfigRequest,
   UpdateProductRequest,
   UpdateSessionRequest,
   UpdateStoreSettingsRequest,
@@ -32,6 +34,7 @@ import {
   fetchAlerts,
   fetchApiHealth,
   fetchInventory,
+  fetchMcpConfig,
   fetchMetrics,
   fetchMetricsHistory,
   fetchMisplacedItems,
@@ -48,6 +51,9 @@ import {
   postSimulateRush,
   postStoreEvent,
   putUpdateProduct,
+  revokeMcpToken as deleteWorkspaceMcpToken,
+  rotateMcpToken as postRotateWorkspaceMcpToken,
+  updateMcpConfig as putWorkspaceMcpConfig,
   updateOperatorSession,
   updateStoreSettings,
   uploadProductImage as uploadCatalogProductImage,
@@ -90,6 +96,8 @@ export type GoodStockStoreState = {
   metrics: ABMetrics | null;
   metricsHistory: MetricsHistoryPoint[];
   settings: StoreSettings | null;
+  mcpConfig: McpConfigResponse | null;
+  freshMcpToken: string | null;
   operatorSession: OperatorSession | null;
   roleMachine: RoleMachineContext;
   apiHealth: HealthResponse | null;
@@ -116,6 +124,10 @@ export type GoodStockStoreState = {
   refreshMetricsHistory: () => Promise<void>;
   refreshApiHealth: () => Promise<void>;
   saveSettings: (request: UpdateStoreSettingsRequest) => Promise<void>;
+  saveMcpConfig: (request: UpdateMcpConfigRequest) => Promise<void>;
+  rotateMcpToken: () => Promise<void>;
+  revokeMcpToken: () => Promise<void>;
+  clearFreshMcpToken: () => void;
   saveSession: (request: UpdateSessionRequest) => Promise<void>;
   refreshCatalog: () => Promise<void>;
   createProduct: (request: CreateProductRequest) => Promise<ProductMutationResponse>;
@@ -129,6 +141,44 @@ export type GoodStockStoreState = {
 };
 
 const DEFAULT_PHANTOM_SKU = "SKU-PAN-COMPLETO";
+const MCP_TOKEN_STORAGE_PREFIX = "goodstock:mcp_token:";
+
+function readStoredMcpToken(workspaceId: string, expectedPrefix: string | null | undefined): string | null {
+  if (typeof window === "undefined") {
+    return null;
+  }
+  try {
+    const raw = window.localStorage.getItem(`${MCP_TOKEN_STORAGE_PREFIX}${workspaceId}`);
+    if (raw === null || raw.length === 0) {
+      return null;
+    }
+    if (expectedPrefix && expectedPrefix.length >= 4) {
+      const barePrefix = expectedPrefix.replace(/\.{3}$/, "");
+      if (!raw.startsWith(barePrefix)) {
+        return null;
+      }
+    }
+    return raw;
+  } catch {
+    return null;
+  }
+}
+
+function writeStoredMcpToken(workspaceId: string, token: string | null): void {
+  if (typeof window === "undefined") {
+    return;
+  }
+  try {
+    const key = `${MCP_TOKEN_STORAGE_PREFIX}${workspaceId}`;
+    if (token === null) {
+      window.localStorage.removeItem(key);
+    } else {
+      window.localStorage.setItem(key, token);
+    }
+  } catch {
+    void 0;
+  }
+}
 
 function indexProducts(products: ProductSpec[]): Record<string, ProductSpec> {
   const bySku: Record<string, ProductSpec> = {};
@@ -286,6 +336,8 @@ export const useGoodStockStore = create<GoodStockStoreState>((set, get) => {
     metrics: null,
     metricsHistory: [],
     settings: null,
+    mcpConfig: null,
+    freshMcpToken: null,
     operatorSession: null,
     roleMachine: INITIAL_ROLE_MACHINE,
     apiHealth: null,
@@ -320,6 +372,7 @@ export const useGoodStockStore = create<GoodStockStoreState>((set, get) => {
           anchors,
           metricsHistory,
           settings,
+          mcpConfig,
           operatorSession,
           apiHealth,
           activeCarts,
@@ -335,6 +388,7 @@ export const useGoodStockStore = create<GoodStockStoreState>((set, get) => {
             : fetchStoreAnchors(),
           fetchMetricsHistory(targetScenario),
           fetchStoreSettings(targetScenario),
+          fetchMcpConfig(),
           fetchOperatorSession(),
           fetchApiHealth(),
           fetchActiveCarts(targetScenario),
@@ -343,6 +397,34 @@ export const useGoodStockStore = create<GoodStockStoreState>((set, get) => {
 
         if (epoch !== wsClient.getEpoch()) {
           return;
+        }
+
+        let resolvedMcpConfig = mcpConfig;
+        let restoredMcpToken = resolvedMcpConfig.has_token
+          ? readStoredMcpToken(
+              resolvedMcpConfig.workspace_id,
+              resolvedMcpConfig.token_prefix,
+            )
+          : null;
+
+        if (
+          !resolvedMcpConfig.has_token &&
+          operatorSession.capabilities.includes("mcp:manage")
+        ) {
+          try {
+            const provisioned = await postRotateWorkspaceMcpToken();
+            if (epoch !== wsClient.getEpoch()) {
+              return;
+            }
+            writeStoredMcpToken(
+              provisioned.config.workspace_id,
+              provisioned.token,
+            );
+            resolvedMcpConfig = provisioned.config;
+            restoredMcpToken = provisioned.token;
+          } catch {
+            void 0;
+          }
         }
 
         set({
@@ -359,6 +441,8 @@ export const useGoodStockStore = create<GoodStockStoreState>((set, get) => {
           metrics,
           metricsHistory,
           settings,
+          mcpConfig: resolvedMcpConfig,
+          freshMcpToken: restoredMcpToken,
           operatorSession,
           roleMachine: transitionRoleMachine(get().roleMachine, {
             type: "HYDRATE_SESSION",
@@ -607,6 +691,81 @@ export const useGoodStockStore = create<GoodStockStoreState>((set, get) => {
       } finally {
         set({ pendingAction: null });
       }
+    },
+
+    saveMcpConfig: async (request: UpdateMcpConfigRequest): Promise<void> => {
+      if (
+        !assertCapabilityOrReport(
+          get().roleMachine,
+          "mcp:manage",
+          (errorBanner) => set({ errorBanner }),
+        )
+      ) {
+        return;
+      }
+      set({ pendingAction: "save_mcp_config", errorBanner: null });
+      try {
+        const mcpConfig = await putWorkspaceMcpConfig(request);
+        set({ mcpConfig });
+      } catch (error: unknown) {
+        set({ errorBanner: formatError(error) });
+      } finally {
+        set({ pendingAction: null });
+      }
+    },
+
+    rotateMcpToken: async (): Promise<void> => {
+      if (
+        !assertCapabilityOrReport(
+          get().roleMachine,
+          "mcp:manage",
+          (errorBanner) => set({ errorBanner }),
+        )
+      ) {
+        return;
+      }
+      set({ pendingAction: "rotate_mcp_token", errorBanner: null });
+      try {
+        const result = await postRotateWorkspaceMcpToken();
+        writeStoredMcpToken(result.config.workspace_id, result.token);
+        set({
+          mcpConfig: result.config,
+          freshMcpToken: result.token,
+        });
+      } catch (error: unknown) {
+        set({ errorBanner: formatError(error) });
+      } finally {
+        set({ pendingAction: null });
+      }
+    },
+
+    revokeMcpToken: async (): Promise<void> => {
+      if (
+        !assertCapabilityOrReport(
+          get().roleMachine,
+          "mcp:manage",
+          (errorBanner) => set({ errorBanner }),
+        )
+      ) {
+        return;
+      }
+      set({ pendingAction: "revoke_mcp_token", errorBanner: null });
+      try {
+        const mcpConfig = await deleteWorkspaceMcpToken();
+        writeStoredMcpToken(mcpConfig.workspace_id, null);
+        set({
+          mcpConfig,
+          freshMcpToken: null,
+        });
+      } catch (error: unknown) {
+        set({ errorBanner: formatError(error) });
+      } finally {
+        set({ pendingAction: null });
+      }
+    },
+
+    clearFreshMcpToken: (): void => {
+      set({ freshMcpToken: null });
     },
 
     saveSession: async (request: UpdateSessionRequest): Promise<void> => {

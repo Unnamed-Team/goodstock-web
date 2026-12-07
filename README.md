@@ -10,6 +10,15 @@ Dentro de **`/panel`** el equipo de tienda centraliza en tiempo real la cola de 
 
 > **Entorno de demostración — Cuadra (`/tienda`):** este repositorio incluye adicionalmente a **Cuadra**, una tienda virtual ficticia que funciona como caso demostrativo interactivo. No es el producto que vendemos, sino un escaparate en vivo para ilustrar cómo un comercio cliente integra su propio e-commerce con los servicios, el motor de conciliación y el panel de GoodStock para reflejar stock real al instante y rescatar ventas cuando un producto se agota en el carrito.
 
+## Servidor MCP para Agentes IA
+
+Desde **`/panel/mcp`** *(exclusivo para usuarios con rol activo de `Supervisor`)*, cada tienda puede exponer su operación viva hacia agentes IA externos mediante el **Servidor MCP** integrado:
+
+- **Token único y rotación segura:** permite regenerar el único token de acceso de la sucursal (revocando el anterior automáticamente) y pausar o reactivar el endpoint `/mcp` en un clic.
+- **Matriz de permisos uniforme:** ofrece toggles de 3 espacios por módulo (`Desactivado`, `Solo lectura`, `Lectura y escritura` cuando aplica, o `No aplica`) y una fila dedicada para habilitar o bloquear la eliminación de productos (`Permitido`).
+- **Conexión inmediata y documentación viva:** al generar un token, la interfaz entrega bloques listos para copiar en formato JSON (`Authorization: Bearer`), link directo (`/mcp?token=...`) y comando CLI, además de exponer el endpoint y capacidades en `/llms.txt` y en el recorrido guiado inicial del panel.
+- **Reflejo en tiempo real:** cada cambio o reposición ejecutada por el agente IA se refleja al instante tanto en `/panel` como en la disponibilidad de Cuadra (`/tienda`) vía WebSocket.
+
 ## Tecnologías
 
 - **Framework y UI:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, Lucide

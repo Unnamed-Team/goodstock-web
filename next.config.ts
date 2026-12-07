@@ -61,6 +61,14 @@ const nextConfig: NextConfig = {
         destination: `${internalApi}/api/:path*`,
       },
       {
+        source: "/mcp",
+        destination: `${internalApi}/mcp`,
+      },
+      {
+        source: "/mcp/:path*",
+        destination: `${internalApi}/mcp/:path*`,
+      },
+      {
         source: "/docs",
         destination: `${internalApi}/docs`,
       },

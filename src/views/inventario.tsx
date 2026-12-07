@@ -168,12 +168,7 @@ export function InventarioPage(): ReactElement {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold">Inventario</h1>
-          <p className="text-[var(--ink-secondary)]">
-            Cuánto hay de cada producto en sala, en bodega y en el sistema.
-          </p>
-        </div>
+        <h1 className="text-2xl font-bold">Inventario</h1>
 
         {canCreateCatalog ? (
           <button
@@ -192,7 +187,7 @@ export function InventarioPage(): ReactElement {
           <span className="flex items-center gap-2">
             <Info aria-hidden="true" className="size-4 shrink-0 text-[var(--ink-muted)]" />
             <span>
-              Vista de reponedor: consulta de stock y reposición. Para editar el catálogo cambia a Supervisor.
+              Modo Reponedor: puedes revisar el stock y enviar reposiciones. Para editar productos cambia a Supervisor.
             </span>
           </span>
           <Link
@@ -215,7 +210,7 @@ export function InventarioPage(): ReactElement {
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Buscar producto, SKU o pasillo"
+            placeholder="Buscar producto, código o pasillo"
             className="min-h-12 w-full rounded-md border border-[var(--border-strong)] bg-[var(--surface-panel)] pr-3 pl-10 text-base placeholder:text-[var(--ink-muted)]"
           />
         </label>
@@ -253,8 +248,8 @@ export function InventarioPage(): ReactElement {
               <p className="max-w-sm text-[var(--ink-secondary)]">
                 {connectionStatus === "live"
                   ? canCreateCatalog || canResetCatalog
-                    ? "Agrega un producto nuevo a tu catálogo o restaura el catálogo demo."
-                    : "Un Supervisor activo puede añadir productos o restaurar el catálogo demo."
+                    ? "Agrega un producto nuevo a tu tienda o restaura los de ejemplo."
+                    : "Solo un Supervisor activo puede agregar productos o restaurar los de ejemplo."
                   : "Si no aparece en unos segundos, revisa la red y vuelve a cargar la página."}
               </p>
               {connectionStatus === "live" && (canCreateCatalog || canResetCatalog) ? (
@@ -277,7 +272,7 @@ export function InventarioPage(): ReactElement {
                       className="btn btn-secondary"
                     >
                       <RotateCcw aria-hidden="true" className="size-4" />
-                      <span>Restablecer catálogo demo</span>
+                      <span>Restaurar productos de ejemplo</span>
                     </button>
                   ) : null}
                 </div>

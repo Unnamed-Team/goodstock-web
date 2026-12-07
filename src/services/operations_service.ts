@@ -221,6 +221,28 @@ export async function updateOperatorSession(
   );
 }
 
+export async function fetchMcpConfig(): Promise<ApiSchemas["McpConfigResponse"]> {
+  return unwrapApiResult(await apiClient.GET("/api/mcp/config"));
+}
+
+export async function updateMcpConfig(
+  payload: ApiSchemas["UpdateMcpConfigRequest"],
+): Promise<ApiSchemas["McpConfigResponse"]> {
+  return unwrapApiResult(
+    await apiClient.PUT("/api/mcp/config", {
+      body: payload,
+    }),
+  );
+}
+
+export async function rotateMcpToken(): Promise<ApiSchemas["McpTokenRotatedResponse"]> {
+  return unwrapApiResult(await apiClient.POST("/api/mcp/token"));
+}
+
+export async function revokeMcpToken(): Promise<ApiSchemas["McpConfigResponse"]> {
+  return unwrapApiResult(await apiClient.DELETE("/api/mcp/token"));
+}
+
 export async function postCreateProduct(
   payload: ApiSchemas["CreateProductRequest"],
 ): Promise<ApiSchemas["ProductMutationResponse"]> {

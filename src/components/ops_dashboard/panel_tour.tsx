@@ -98,6 +98,13 @@ const stops: Stop[] = [
       "Ajusta la apariencia del panel y los parámetros de verificación según las condiciones de la tienda.",
   },
   {
+    path: routes.mcp,
+    target: "#mcp-server-section",
+    title: "Conecta tu IA (Servidor MCP)",
+    description:
+      "Como Supervisor puedes copiar tu token MCP, elegir qué puede ver o modificar tu asistente IA y conectarlo en vivo a la tienda.",
+  },
+  {
     path: routes.sesion,
     target: "main section",
     title: "Sesión y turno",
@@ -120,7 +127,7 @@ const stops: Stop[] = [
   },
 ];
 
-const seenKey = "goodstock:recorrido-panel:v2";
+const seenKey = "goodstock:recorrido-panel:v3";
 
 export function PanelTour(): null {
   const router = useRouter();

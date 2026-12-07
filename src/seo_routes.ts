@@ -89,6 +89,18 @@ export const SEO_ROUTES: readonly SeoRouteEntry[] = [
     changefreq: "weekly",
   },
   {
+    path: APP_ROUTES.mcp,
+    title: "Servidor MCP | GoodStock",
+    description:
+      "Credenciales de acceso y permisos por módulo del servidor MCP para conectar agentes IA.",
+    imagePath: "/og/og-goodstock.webp",
+    themeColor: "#1F4FD1",
+    robots: "noindex, nofollow",
+    includeInSitemap: false,
+    priority: 0.2,
+    changefreq: "weekly",
+  },
+  {
     path: APP_ROUTES.sesion,
     title: "Sesión operativa | GoodStock",
     description: "Perfil de operador y sucursal activa en GoodStock.",

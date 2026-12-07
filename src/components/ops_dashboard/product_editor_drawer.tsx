@@ -649,7 +649,7 @@ export function ProductEditorDrawer({
                 ) : null}
               </div>
               <p className="text-xs text-[var(--ink-muted)]">
-                WebP, PNG o JPEG hasta 2 MB. Si queda sin imagen, la tienda muestra un ícono automático.
+                Imagen WebP, PNG o JPG (máx. 2 MB). Si no subes una, se mostrará un ícono por defecto.
               </p>
             </div>
           </div>
@@ -671,14 +671,14 @@ export function ProductEditorDrawer({
 
         <details className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-3">
           <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-bold text-[var(--ink-secondary)]">
-            <span>Parámetros avanzados</span>
+            <span>Opciones avanzadas</span>
             <ChevronDown aria-hidden="true" className="size-4" />
           </summary>
 
           <div className="mt-3 flex flex-col gap-3">
             <label className="flex flex-col gap-1">
               <span className="text-xs font-bold text-[var(--ink-secondary)]">
-                Código SKU {mode === "edit" ? "(solo lectura)" : "(opcional)"}
+                Código del producto {mode === "edit" ? "(no editable)" : "(opcional)"}
               </span>
               <input
                 type="text"
@@ -742,7 +742,7 @@ export function ProductEditorDrawer({
             {candidateSubstitutes.length > 0 ? (
               <div className="flex flex-col gap-1.5">
                 <span className="text-xs font-bold text-[var(--ink-secondary)]">
-                  Sustitutos sugeridos si se agota online
+                  Alternativas sugeridas si se agota online
                 </span>
                 <div className="grid max-h-36 gap-1 overflow-y-auto rounded border border-[var(--border-subtle)] bg-[var(--surface-panel)] p-2">
                   {candidateSubstitutes.map((candidate) => {

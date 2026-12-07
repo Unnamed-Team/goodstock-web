@@ -16,6 +16,7 @@ export type ConfirmDialogProps = {
   badge?: string;
   icon?: ReactNode;
   dismissible?: boolean;
+  emphasizeCancel?: boolean;
   onClose: (event: SyntheticEvent<HTMLDialogElement>) => void;
 };
 
@@ -30,6 +31,7 @@ export function ConfirmDialog({
   badge,
   icon,
   dismissible = true,
+  emphasizeCancel = false,
   onClose,
 }: ConfirmDialogProps): ReactElement {
   const titleId = useId();
@@ -165,14 +167,22 @@ export function ConfirmDialog({
             type="submit"
             value="cancel"
             autoFocus
-            className={`inline-flex min-h-11 cursor-pointer items-center justify-center border border-[var(--border-strong)] bg-[var(--surface-panel)] px-4 text-sm font-medium text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-elevated)] ${radiusButtonClass}`}
+            className={`inline-flex min-h-11 cursor-pointer items-center justify-center px-4 text-sm transition-colors ${radiusButtonClass} ${
+              emphasizeCancel
+                ? "bg-[var(--action)] font-semibold text-[var(--action-ink)] hover:brightness-95"
+                : "border border-[var(--border-strong)] bg-[var(--surface-panel)] font-medium text-[var(--ink-primary)] hover:bg-[var(--surface-elevated)]"
+            }`}
           >
             {cancelLabel}
           </button>
           <button
             type="submit"
             value="confirm"
-            className={`inline-flex min-h-11 cursor-pointer items-center justify-center px-5 text-sm font-semibold transition-colors ${radiusButtonClass} ${confirmButtonClass}`}
+            className={`inline-flex min-h-11 cursor-pointer items-center justify-center px-5 text-sm transition-colors ${radiusButtonClass} ${
+              emphasizeCancel
+                ? "border border-[var(--border-strong)] bg-[var(--surface-panel)] font-medium text-[var(--ink-primary)] hover:bg-[var(--surface-elevated)]"
+                : `font-semibold ${confirmButtonClass}`
+            }`}
           >
             {confirmLabel}
           </button>

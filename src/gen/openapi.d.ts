@@ -150,6 +150,42 @@ export type components = {
       "live_camera_connected": boolean;
     };
     HumanResolutionAction: "APPROVE_ADJUSTMENT" | "MARK_RETURNED" | "DISMISS";
+    McpAccessLevel: "off" | "read" | "read_write";
+    McpConfigResponse: {
+      "workspace_id": string;
+      "enabled": boolean;
+      "has_token": boolean;
+      "token_prefix": string | null;
+      "token_created_at_ms": number | null;
+      "last_used_at_ms": number | null;
+      "total_calls": number;
+      "permissions": components["schemas"]["McpPermissions"];
+      "active_tools": components["schemas"]["McpToolSummary"][];
+      "updated_at_ms": number;
+    };
+    McpModuleId: "catalog" | "inventory" | "restock" | "alerts" | "metrics" | "store_layout" | "settings";
+    McpPermissions: {
+      "catalog"?: components["schemas"]["McpAccessLevel"];
+      "allow_catalog_delete"?: boolean;
+      "inventory"?: components["schemas"]["McpAccessLevel"];
+      "restock"?: components["schemas"]["McpAccessLevel"];
+      "alerts"?: components["schemas"]["McpAccessLevel"];
+      "metrics"?: components["schemas"]["McpReadOnlyLevel"];
+      "store_layout"?: components["schemas"]["McpReadOnlyLevel"];
+      "settings"?: components["schemas"]["McpAccessLevel"];
+    };
+    McpReadOnlyLevel: "off" | "read";
+    McpTokenRotatedResponse: {
+      "token": string;
+      "config": components["schemas"]["McpConfigResponse"];
+    };
+    McpToolMode: "read" | "write" | "delete";
+    McpToolSummary: {
+      "name": string;
+      "module": components["schemas"]["McpModuleId"];
+      "mode": components["schemas"]["McpToolMode"];
+      "description": string;
+    };
     MetricsHistoryPoint: {
       "scenario_id": components["schemas"]["ScenarioId"];
       "seq": number;
@@ -174,7 +210,7 @@ export type components = {
       "created_at_ms": number;
     };
     OperatorAccessState: "SUPERVISOR_ACTIVE" | "RESTOCKER_ACTIVE" | "SHIFT_PAUSED";
-    OperatorCapability: "restock:dispatch" | "alerts:confirm_return" | "alerts:approve_adjustment" | "alerts:dismiss" | "catalog:create" | "catalog:update" | "catalog:delete" | "catalog:upload_media" | "settings:update" | "scenarios:simulate" | "scenarios:reset" | "session:edit_store";
+    OperatorCapability: "restock:dispatch" | "alerts:confirm_return" | "alerts:approve_adjustment" | "alerts:dismiss" | "catalog:create" | "catalog:update" | "catalog:delete" | "catalog:upload_media" | "settings:update" | "scenarios:simulate" | "scenarios:reset" | "session:edit_store" | "mcp:manage";
     OperatorRole: "SUPERVISOR" | "RESTOCKER";
     OperatorSession: {
       "session_id": string;
@@ -342,6 +378,10 @@ export type components = {
       "shopper_sim_enabled": boolean;
       "updated_at_ms": number;
     };
+    UpdateMcpConfigRequest: {
+      "enabled": boolean;
+      "permissions": components["schemas"]["McpPermissions"];
+    };
     UpdateProductImageRequest: {
       "image_url": string;
     };
@@ -495,6 +535,14 @@ export type paths = {
   "/api/session": {
     get: operations["get_operator_session"];
     put: operations["update_operator_session"];
+  };
+  "/api/mcp/config": {
+    get: operations["get_mcp_config"];
+    put: operations["update_mcp_config"];
+  };
+  "/api/mcp/token": {
+    post: operations["rotate_mcp_token"];
+    delete: operations["revoke_mcp_token"];
   };
   "/api/workspaces": {
     post: operations["create_workspace_session"];
@@ -1404,6 +1452,117 @@ export type operations = {
       200: {
         content: {
           "application/json": components["schemas"]["OperatorSession"];
+        };
+      };
+      422: {
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_mcp_config: {
+    parameters: {
+      query?: never;
+      header?: {
+        "X-GoodStock-Session"?: string | null;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        content: {
+          "application/json": components["schemas"]["McpConfigResponse"];
+        };
+      };
+      422: {
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_mcp_config: {
+    parameters: {
+      query?: never;
+      header?: {
+        "X-GoodStock-Session"?: string | null;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateMcpConfigRequest"];
+      };
+    };
+    responses: {
+      200: {
+        content: {
+          "application/json": components["schemas"]["McpConfigResponse"];
+        };
+      };
+      403: {
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
+        };
+      };
+      422: {
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  rotate_mcp_token: {
+    parameters: {
+      query?: never;
+      header?: {
+        "X-GoodStock-Session"?: string | null;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      201: {
+        content: {
+          "application/json": components["schemas"]["McpTokenRotatedResponse"];
+        };
+      };
+      403: {
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
+        };
+      };
+      422: {
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  revoke_mcp_token: {
+    parameters: {
+      query?: never;
+      header?: {
+        "X-GoodStock-Session"?: string | null;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        content: {
+          "application/json": components["schemas"]["McpConfigResponse"];
+        };
+      };
+      403: {
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
         };
       };
       422: {

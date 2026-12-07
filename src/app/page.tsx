@@ -40,7 +40,7 @@ export default function HomePage(): ReactElement {
         Qué reponer primero y dónde está
       </h1>
       <p className="text-lg text-[var(--ink-secondary)]">
-        El panel de sala ordena las reposiciones, avisa las diferencias de stock y muestra cada producto en el mapa de la tienda.
+        El panel de sala ordena las reposiciones, avisa las diferencias de stock, muestra cada producto en el mapa y expone un servidor MCP para agentes IA.
       </p>
       <div className="flex w-full flex-col gap-3 sm:flex-row">
         <Link href={APP_ROUTES.reposiciones} className="btn btn-primary min-h-13">

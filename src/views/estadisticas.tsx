@@ -50,12 +50,7 @@ export function EstadisticasPage(): ReactElement {
 
   return (
     <div className="flex flex-col gap-4">
-      <div>
-        <h1 className="text-2xl font-bold">Estadísticas</h1>
-        <p className="text-[var(--ink-secondary)]">
-          Cuánta plata está en juego y qué se ha recuperado.
-        </p>
-      </div>
+      <h1 className="text-2xl font-bold">Estadísticas</h1>
 
       <section
         aria-label="Resumen"

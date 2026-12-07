@@ -86,7 +86,7 @@ function StoreSettingsForm({
 
         <label className="flex flex-col justify-between gap-1.5">
           <span className="font-bold">
-            Confianza mínima de las cámaras, de 0.05 a 0.99
+            Sensibilidad mínima de las cámaras (0.05 a 0.99)
           </span>
           <input
             type="number"
@@ -182,10 +182,7 @@ export function ConfiguracionPage(): ReactElement {
 
   return (
     <div className="flex flex-col gap-4">
-      <div>
-        <h1 className="text-2xl font-bold">Configuración</h1>
-        <p className="text-[var(--ink-secondary)]">Apariencia, sala que estás viendo y ajustes de la tienda.</p>
-      </div>
+      <h1 className="text-2xl font-bold">Configuración</h1>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <section className="flex flex-col gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-panel)] p-4">
@@ -266,7 +263,7 @@ export function ConfiguracionPage(): ReactElement {
           <div className="flex items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-lg font-bold">
               <Activity className="size-4 text-[var(--state-ok)]" />
-              Estado del servicio
+              Estado del sistema
             </h2>
             <button
               type="button"
@@ -295,7 +292,7 @@ export function ConfiguracionPage(): ReactElement {
               </dd>
             </div>
             <div>
-              <dt className="text-sm text-[var(--ink-muted)]">Actualizaciones</dt>
+              <dt className="text-sm text-[var(--ink-muted)]">Movimientos registrados</dt>
               <dd className="font-semibold text-[var(--ink-primary)]">{lastSeq}</dd>
             </div>
           </dl>
@@ -361,7 +358,7 @@ export function ConfiguracionPage(): ReactElement {
                 <span>
                   {isPaused
                     ? "Turno en pausa. Reanuda el turno en Sesión para ejecutar pruebas."
-                    : "Herramientas administrativas reservadas para un Supervisor activo."}
+                    : "Solo un Supervisor activo puede usar estas pruebas."}
                 </span>
               </span>
               <Link

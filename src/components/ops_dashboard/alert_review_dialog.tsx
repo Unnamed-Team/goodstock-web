@@ -90,7 +90,7 @@ export function AlertReviewDialog({
               title={!canApproveAdjustment ? "Disponible solo para Supervisor activo" : undefined}
               className="btn btn-secondary"
             >
-              <span>Aprobar ajuste</span>
+              <span>Corregir stock del sistema</span>
               {!canApproveAdjustment ? (
                 <span className="text-xs font-normal text-[var(--ink-muted)]">
                   (Solo Supervisor)

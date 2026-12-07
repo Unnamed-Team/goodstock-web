@@ -119,12 +119,7 @@ export function AlertasPage(): ReactElement {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">Alertas</h1>
-          <p className="text-[var(--ink-secondary)]">
-            Diferencias entre la góndola, el sistema y la caja.
-          </p>
-        </div>
+        <h1 className="text-2xl font-bold">Alertas</h1>
 
         <div role="group" aria-label="Filtrar alertas" className="segmented">
           {(
@@ -152,7 +147,7 @@ export function AlertasPage(): ReactElement {
           <span className="flex items-center gap-2">
             <Info aria-hidden="true" className="size-4 shrink-0 text-[var(--ink-muted)]" />
             <span>
-              Como Reponedor puedes confirmar retornos a góndola. Aprobar ajustes contables o descartar alertas requiere Supervisor.
+              Como Reponedor puedes confirmar si el producto volvió a la góndola. Para corregir el stock o descartar la alerta cambia a Supervisor.
             </span>
           </span>
           <Link

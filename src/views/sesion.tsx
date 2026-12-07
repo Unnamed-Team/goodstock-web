@@ -1,10 +1,8 @@
 "use client";
 
-import { useMemo, useState, type FormEvent, type ReactElement } from "react";
-import { Check, Lock, Save, UserCheck } from "lucide-react";
+import { useState, type FormEvent, type ReactElement } from "react";
+import { Save, UserCheck } from "lucide-react";
 import {
-  ALL_CAPABILITIES,
-  CAPABILITY_DESCRIPTIONS,
   INITIAL_ROLE_MACHINE,
   canExecute,
   transitionRoleMachine,
@@ -27,28 +25,22 @@ function SessionEditorForm({ session, isBusy, onSave }: SessionFormProps): React
   const [operatorName, setOperatorName] = useState(session.operator_name);
   const [role, setRole] = useState<OperatorRole>(session.role);
   const [storeName, setStoreName] = useState(session.store_name);
-  const [active, setActive] = useState(session.active);
 
-  const previewMachine = useMemo(() => {
-    const hydrated = transitionRoleMachine(INITIAL_ROLE_MACHINE, {
+  const previewMachine = transitionRoleMachine(
+    transitionRoleMachine(INITIAL_ROLE_MACHINE, {
       type: "HYDRATE_SESSION",
       session,
-    });
-    const withRole = transitionRoleMachine(hydrated, {
+    }),
+    {
       type: "SWITCH_ROLE",
       role,
-    });
-    return transitionRoleMachine(withRole, {
-      type: "SET_SHIFT_ACTIVE",
-      active,
-    });
-  }, [active, role, session]);
-
+    },
+  );
   const canEditStore = canExecute(previewMachine, "session:edit_store");
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
-    void onSave(operatorName, role, storeName, active);
+    void onSave(operatorName, role, storeName, true);
   };
 
   return (
@@ -120,63 +112,6 @@ function SessionEditorForm({ session, isBusy, onSave }: SessionFormProps): React
         </div>
       </div>
 
-      <label className="flex cursor-pointer items-center justify-between gap-3 rounded-md border border-[var(--border-subtle)] bg-[var(--surface-canvas)] px-3.5 py-3">
-        <div>
-          <p className="font-bold">Turno activo en sala</p>
-          <p className="text-[var(--ink-muted)]">
-            Desmárcalo para pasar a modo solo lectura (turno en pausa).
-          </p>
-        </div>
-        <input
-          type="checkbox"
-          checked={active}
-          onChange={(event) => setActive(event.target.checked)}
-          className="size-6 shrink-0 accent-[var(--action)]"
-        />
-      </label>
-
-      <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-3.5">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2">
-          <span className="text-sm font-bold text-[var(--ink-primary)]">
-            Permisos en modo{" "}
-            {previewMachine.state === "SHIFT_PAUSED"
-              ? "Turno en pausa"
-              : previewMachine.role === "RESTOCKER"
-                ? "Reponedor"
-                : "Supervisor"}
-          </span>
-          <span className="text-xs font-semibold text-[var(--ink-muted)]">
-            {previewMachine.capabilities.length}/{ALL_CAPABILITIES.length} acciones operativas
-          </span>
-        </div>
-        <ul className="mt-2.5 grid grid-cols-1 gap-1.5 text-sm sm:grid-cols-2">
-          {ALL_CAPABILITIES.map((cap) => {
-            const allowed = canExecute(previewMachine, cap);
-            return (
-              <li
-                key={cap}
-                className={`flex items-start gap-2 ${
-                  allowed ? "text-[var(--ink-primary)]" : "text-[var(--ink-muted)]"
-                }`}
-              >
-                {allowed ? (
-                  <Check
-                    aria-hidden="true"
-                    className="mt-0.5 size-4 shrink-0 text-[var(--state-ok)]"
-                  />
-                ) : (
-                  <Lock
-                    aria-hidden="true"
-                    className="mt-0.5 size-3.5 shrink-0 text-[var(--ink-muted)]"
-                  />
-                )}
-                <span>{CAPABILITY_DESCRIPTIONS[cap]}</span>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-
       <div className="flex justify-end">
         <button
           type="submit"
@@ -198,10 +133,7 @@ export function SesionPage(): ReactElement {
 
   return (
     <div className="flex max-w-2xl flex-col gap-4">
-      <div>
-        <h1 className="text-2xl font-bold">Sesión</h1>
-        <p className="text-[var(--ink-secondary)]">Quién está de turno y en qué tienda.</p>
-      </div>
+      <h1 className="text-2xl font-bold">Sesión</h1>
 
       <section className="flex flex-col gap-4 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-panel)] p-4">
         <div className="flex items-center gap-2.5 border-b border-[var(--border-subtle)] pb-3">

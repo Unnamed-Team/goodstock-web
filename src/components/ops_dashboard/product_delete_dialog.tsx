@@ -94,8 +94,8 @@ export function ProductDeleteDialog({
               <p className="text-sm text-[var(--ink-secondary)]">
                 Vas a quitar{" "}
                 <strong className="text-[var(--ink-primary)]">{product.name}</strong>{" "}
-                ({product.sku_id}) de la tienda y de los pasillos de esta sesión. Podrás restaurar
-                el catálogo completo desde Configuración si lo necesitas.
+                de la tienda y sus pasillos. Si lo necesitas después, puedes restaurar
+                los productos iniciales desde Configuración.
               </p>
             ) : null}
           </div>

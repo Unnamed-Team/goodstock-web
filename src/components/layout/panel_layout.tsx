@@ -4,6 +4,7 @@ import { useEffect, useMemo, type ReactElement, type ReactNode } from "react";
 import {
   AlertTriangle,
   BarChart3,
+  Bot,
   Boxes,
   CircleHelp,
   PackageCheck,
@@ -46,8 +47,6 @@ export function PanelLayout({ children }: PanelLayoutProps): ReactElement {
     hydratePreferences();
   }, [hydratePreferences]);
 
-  const scenarioId = useGoodStockStore((state) => state.scenarioId);
-  const connectionStatus = useGoodStockStore((state) => state.connectionStatus);
   const tasks = useGoodStockStore((state) => state.tasks);
   const alerts = useGoodStockStore((state) => state.alerts);
   const operatorSession = useGoodStockStore((state) => state.operatorSession);
@@ -89,20 +88,6 @@ export function PanelLayout({ children }: PanelLayoutProps): ReactElement {
       icon: <BarChart3 className="size-5 shrink-0" />,
     },
   ];
-
-  const scenarioLabel = scenarioId === "sim_lider" ? "Sala principal" : "Cámara en vivo";
-  const connectionLabel =
-    connectionStatus === "live"
-      ? "En vivo"
-      : connectionStatus === "offline"
-        ? "Sin conexión"
-        : "Conectando";
-  const statusDotClass =
-    connectionStatus === "live"
-      ? "bg-[var(--state-ok)]"
-      : connectionStatus === "offline"
-        ? "bg-[var(--signal-critical)]"
-        : "bg-[var(--attention)] ring-1 ring-[var(--signal-amber)]";
 
   const sideLinkClass = (isActive: boolean): string =>
     `flex min-h-11 items-center gap-3 rounded-md px-3 text-[0.9375rem] ${
@@ -199,31 +184,6 @@ export function PanelLayout({ children }: PanelLayoutProps): ReactElement {
         </div>
 
         <div className="flex flex-col gap-1 border-t border-[var(--border-subtle)] p-3">
-          <div
-            className={`mb-1 flex items-center gap-2 py-1.5 text-sm ${
-              sidebarCollapsed ? "flex-col justify-center px-0" : "justify-between pr-1 pl-3"
-            }`}
-          >
-            <div
-              title={`${scenarioLabel}: ${connectionLabel}`}
-              className="flex min-w-0 items-center gap-2.5"
-            >
-              <span aria-hidden="true" className={`size-2.5 shrink-0 rounded-full ${statusDotClass}`} />
-              <span className={sidebarCollapsed ? "sr-only" : "flex min-w-0 flex-col leading-tight"}>
-                <span className="truncate font-bold">{connectionLabel}</span>
-                <span className="truncate text-[var(--ink-muted)]">{scenarioLabel}</span>
-              </span>
-            </div>
-            <Link
-              href={`${APP_ROUTES.reposiciones}?paso=1`}
-              aria-label="Ver recorrido"
-              title="Ver recorrido"
-              className="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-[var(--ink-muted)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink-primary)]"
-            >
-              <CircleHelp aria-hidden="true" className="size-4" />
-            </Link>
-          </div>
-
           <Link
             href={APP_ROUTES.configuracion}
             title={sidebarCollapsed ? "Configuración" : undefined}
@@ -231,6 +191,15 @@ export function PanelLayout({ children }: PanelLayoutProps): ReactElement {
           >
             <Settings className="size-5 shrink-0" />
             <span className={sidebarCollapsed ? "sr-only" : ""}>Configuración</span>
+          </Link>
+
+          <Link
+            href={APP_ROUTES.mcp}
+            title={sidebarCollapsed ? "MCP" : undefined}
+            className={sideLinkClass(pathname === APP_ROUTES.mcp)}
+          >
+            <Bot className="size-5 shrink-0" />
+            <span className={sidebarCollapsed ? "sr-only" : ""}>MCP</span>
           </Link>
 
           <Link
@@ -242,49 +211,52 @@ export function PanelLayout({ children }: PanelLayoutProps): ReactElement {
             <span className={sidebarCollapsed ? "sr-only" : ""}>Tienda virtual</span>
           </Link>
 
-          <Link
-            href={APP_ROUTES.sesion}
-            title={sidebarCollapsed ? "Sesión" : undefined}
-            className={sideLinkClass(pathname === APP_ROUTES.sesion)}
+          <div
+            className={`flex items-center gap-1 ${
+              sidebarCollapsed ? "flex-col" : "justify-between"
+            }`}
           >
-            <UserCircle2 className="size-5 shrink-0" />
-            <span className={sidebarCollapsed ? "sr-only" : "flex min-w-0 flex-col leading-tight"}>
-              <span className="truncate font-bold text-[var(--ink-primary)]">
-                {operatorSession?.operator_name ?? "Operador de turno"}
-              </span>
-              <span className="mt-0.5 flex items-center gap-1.5 text-xs font-medium text-[var(--ink-muted)]">
-                <span
-                  className={`inline-flex shrink-0 rounded px-1.5 py-0.5 text-[0.6875rem] font-bold ${
-                    roleAccess.isPaused
-                      ? "bg-[var(--attention-soft)] text-[var(--attention-soft-ink)]"
-                      : roleAccess.isRestocker
-                        ? "bg-[var(--surface-sunken)] text-[var(--ink-secondary)]"
-                        : "bg-[var(--action-soft)] text-[var(--action-text)]"
-                  }`}
-                >
-                  {roleBadgeText}
+            <Link
+              href={APP_ROUTES.sesion}
+              title={sidebarCollapsed ? "Sesión" : undefined}
+              className={`${sideLinkClass(pathname === APP_ROUTES.sesion)} min-w-0 flex-1`}
+            >
+              <UserCircle2 className="size-5 shrink-0" />
+              <span className={sidebarCollapsed ? "sr-only" : "flex min-w-0 flex-col leading-tight"}>
+                <span className="truncate font-bold text-[var(--ink-primary)]">
+                  {operatorSession?.operator_name ?? "Operador de turno"}
                 </span>
-                <span className="truncate font-normal">
-                  {operatorSession?.store_name ?? "tienda"}
+                <span className="mt-0.5 flex items-center text-xs font-medium text-[var(--ink-muted)]">
+                  <span
+                    className={`inline-flex shrink-0 rounded px-1.5 py-0.5 text-[0.6875rem] font-bold ${
+                      roleAccess.isPaused
+                        ? "bg-[var(--attention-soft)] text-[var(--attention-soft-ink)]"
+                        : roleAccess.isRestocker
+                          ? "bg-[var(--surface-sunken)] text-[var(--ink-secondary)]"
+                          : "bg-[var(--action-soft)] text-[var(--action-text)]"
+                    }`}
+                  >
+                    {roleBadgeText}
+                  </span>
                 </span>
               </span>
-            </span>
-          </Link>
+            </Link>
+            <Link
+              href={`${APP_ROUTES.reposiciones}?paso=1`}
+              aria-label="Ver recorrido"
+              title="Ver recorrido"
+              className="inline-flex size-9 shrink-0 items-center justify-center rounded-md text-[var(--ink-muted)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink-primary)]"
+            >
+              <CircleHelp aria-hidden="true" className="size-4" />
+            </Link>
+          </div>
         </div>
       </aside>
 
       <header className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--surface-panel)] py-1.5 pr-2 pl-4 md:hidden">
         <Link href={APP_ROUTES.reposiciones} className="flex min-h-11 min-w-0 items-center gap-2.5">
           <img src="/favicon.svg" alt="" className="block size-8 shrink-0 rounded-md" />
-          <span className="flex min-w-0 flex-col leading-tight">
-            <span className="font-display text-base font-bold">GoodStock</span>
-            <span className="flex items-center gap-1.5 text-xs text-[var(--ink-secondary)]">
-              <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${statusDotClass}`} />
-              <span className="truncate">
-                {connectionLabel}, {scenarioLabel.toLowerCase()}
-              </span>
-            </span>
-          </span>
+          <span className="font-display text-base font-bold">GoodStock</span>
         </Link>
         <div className="flex shrink-0 gap-1">
           <Link
@@ -300,6 +272,13 @@ export function PanelLayout({ children }: PanelLayoutProps): ReactElement {
             className={headerIconClass(pathname === APP_ROUTES.configuracion)}
           >
             <Settings className="size-5" />
+          </Link>
+          <Link
+            href={APP_ROUTES.mcp}
+            aria-label="MCP"
+            className={headerIconClass(pathname === APP_ROUTES.mcp)}
+          >
+            <Bot className="size-5" />
           </Link>
           <Link
             href={APP_ROUTES.sesion}

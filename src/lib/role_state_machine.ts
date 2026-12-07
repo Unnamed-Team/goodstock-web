@@ -34,6 +34,7 @@ export const ALL_CAPABILITIES: readonly OperatorCapability[] = [
   "scenarios:simulate",
   "scenarios:reset",
   "session:edit_store",
+  "mcp:manage",
 ];
 
 export const CAPABILITIES_BY_STATE: Record<
@@ -58,6 +59,7 @@ export const CAPABILITY_DESCRIPTIONS: Record<OperatorCapability, string> = {
   "scenarios:simulate": "Ejecutar simulaciones de prueba",
   "scenarios:reset": "Restablecer tienda de prueba",
   "session:edit_store": "Cambiar el nombre de la sucursal",
+  "mcp:manage": "Administrar el servidor MCP y tokens IA",
 };
 
 export const INITIAL_ROLE_MACHINE: RoleMachineContext = {

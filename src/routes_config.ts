@@ -7,6 +7,7 @@ export const APP_ROUTES = {
   inventario: "/panel/inventario",
   estadisticas: "/panel/estadisticas",
   configuracion: "/panel/configuracion",
+  mcp: "/panel/mcp",
   sesion: "/panel/sesion",
   tienda: "/tienda",
   tiendaCarrito: "/tienda/carrito",
